@@ -35,7 +35,7 @@ type Props = {
   rows?: ReturnType<typeof positions>;
   missing: boolean;
   trace: (s: { name: string; z: number }) => void;
-  sky: () => void;
+  sky: (target?: import("./Microwave").Sightline) => void;
 };
 const minRedshift = Math.log1p(emissionAtRadius(100)!.z);
 const count = (n: number) => n.toLocaleString("en-US");
@@ -466,7 +466,7 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
           >
             Farthest JADES observation
           </button>
-          <button onClick={sky}>Microwave sky ↗</button>
+          <button onClick={() => sky()}>Microwave sky ↗</button>
         </div>
         {picked && epochData && lookup && (
           <div className="volumeRead" aria-live="polite">
@@ -505,6 +505,13 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
               onClick={() => trace({ name: marked(picked), z: picked.z })}
             >
               Follow this light ↗
+            </button>{" "}
+            <button
+              onClick={() =>
+                sky({ name: marked(picked), lon: lookup.l, lat: lookup.b })
+              }
+            >
+              Compare this direction ↗
             </button>
           </div>
         )}

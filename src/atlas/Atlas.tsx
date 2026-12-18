@@ -9,7 +9,7 @@ import { Lens } from "../field/LensExplorer";
 import { Field } from "../field/Field";
 import { Horizon } from "../sky/Horizon";
 import { loadQuasars, positions, distanceAt } from "./quasars";
-import { Microwave } from "../sky/Microwave";
+import { Microwave, type Sightline } from "../sky/Microwave";
 import { useSurvey } from "./useSurvey";
 import { Collection, targetNames } from "../ui/Collection";
 import planetFrames from "../../data/curated/planets.json";
@@ -122,7 +122,7 @@ export function Atlas({ exit }: { exit: () => void }) {
   }, [slice]);
   const [voidTarget, aimVoid] = useState("");
   const [voids, showVoids] = useState(false);
-  const [sky, showSky] = useState<boolean | "cold">(false);
+  const [sky, showSky] = useState<boolean | "cold" | Sightline>(false);
   const [lens, showLens] = useState(false);
   const [field, showField] = useState(false),
     [fieldSource, traceField] = useState<{ name: string; z: number }>();
@@ -549,6 +549,7 @@ export function Atlas({ exit }: { exit: () => void }) {
       )}
       {sky && (
         <Microwave
+          sightline={typeof sky === "object" ? sky : undefined}
           cold={sky === "cold"}
           fromHorizon={!!horizon}
           close={() => showSky(false)}
@@ -585,7 +586,7 @@ export function Atlas({ exit }: { exit: () => void }) {
             rows={qs}
             missing={missing}
             close={() => showHorizon(false)}
-            openSky={() => showSky(true)}
+            openSky={(target) => showSky(target ?? true)}
             source={
               field || lens
                 ? fieldSource

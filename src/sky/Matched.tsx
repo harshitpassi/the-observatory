@@ -301,7 +301,7 @@ export function Matched({
                 value={offset}
                 onChange={(e) => turn(+e.target.value)}
               />{" "}
-              {offset}°
+              {+offset.toFixed(2)}°
             </label>
             {mode !== 2 && (
               <>

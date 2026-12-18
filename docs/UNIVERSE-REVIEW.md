@@ -8,7 +8,7 @@ Run `npm start` after the data setup and production build. Open the local app, c
 
 1. Select **Farthest JADES observation**. The reported redshift is 13.2 in this selection. Use **Follow this light** and confirm that the timeline retains the target and redshift. Compare emission age, light travel time and comoving distance. The target is a record in a limited field. No claim of a universe-wide record is intended.
 2. Return through **3D surveys**. Select all DES slices and wait for 30/30. Expect 2,840,782 observations across all six layers. Zoom to **Galaxies** and reduce slice thickness. Check whether the limited DES footprint and 2dFGRS strips remain distinguishable. Duplicate observations, survey overlaps, peculiar motions and photometric uncertainties limit interpretation.
-3. Switch between Planck and WMAP at the horizon. The displayed far hemisphere has a common 5° beam. The temperature beside a selected observation samples its actual direction, even for a foreground point that projects onto a different part of the far hemisphere. Masked values should remain missing.
+3. Choose **Compare this direction**. For the selected JADES grade C record, check ℓ = 223.53°, b = −54.40°, WMAP −0.37 µK and Planck +2.91 µK. Move the crosshair and use **Return to sightline**. Switch between Planck and WMAP at the horizon. The displayed far hemisphere has a common 5° beam. The temperature beside a selected observation samples its actual direction, even for a foreground point that projects onto a different part of the far hemisphere. Masked values should remain missing.
 
 ## Check a claimed underdensity
 
@@ -31,6 +31,7 @@ From the prepared repository run the following commands. The reference generator
 npm run build
 npm test
 npm run data:verify
+PLAYWRIGHT_BROWSERS_PATH=.browsers node tools/atlas/survey-journey.mjs
 .venv-field/bin/python -B tools/atlas/check_des_cone.py
 .venv-field/bin/python -B tools/atlas/volume_references.py
 git diff -- reports/volume-references.json

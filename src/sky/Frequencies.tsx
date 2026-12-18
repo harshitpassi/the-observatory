@@ -235,7 +235,7 @@ export function Frequencies({
                     value={offset}
                     onChange={(e) => turn(+e.target.value)}
                   />{" "}
-                  {offset}°
+                  {+offset.toFixed(2)}°
                 </label>
                 <span>
                   {sequential ? "0" : "−" + limit.toLocaleString("en-US")}

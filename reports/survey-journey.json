@@ -1,0 +1,20 @@
+{
+  "externalRequests": [],
+  "reducedMotion": true,
+  "evidence": [
+    {
+      "width": 1440,
+      "height": 900,
+      "pair": "ℓ 223.53° · b -54.40°　WMAP -0.37　Planck 2.91　Δ 3.28 µK",
+      "record": "JADES DR4 goods-s-ultradeep_20128771\n\nRA 53.14988° · Dec -27.77650° · z 13.20000 · NIRSpec C\n\n33.27 Gly comoving · 13.471 billion years ago · universe age 0.320 Gyr\n\nSame sky direction · Planck 2.9 µK · 5° beam\n\nNIRSpec grades A–C in the XDF footprint. Repeated observations are retained. Source ↗\n\nLocate Follow this light ↗ Compare this direction ↗",
+      "overflow": 0
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "pair": "ℓ 223.53° · b -54.40°　WMAP -0.37　Planck 2.91　Δ 3.28 µK",
+      "record": "JADES DR4 goods-s-ultradeep_20128771\n\nRA 53.14988° · Dec -27.77650° · z 13.20000 · NIRSpec C\n\n33.27 Gly comoving · 13.471 billion years ago · universe age 0.320 Gyr\n\nSame sky direction · Planck 2.9 µK · 5° beam\n\nNIRSpec grades A–C in the XDF footprint. Repeated observations are retained. Source ↗\n\nLocate Follow this light ↗ Compare this direction ↗",
+      "overflow": 0
+    }
+  ]
+}

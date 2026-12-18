@@ -60,7 +60,7 @@ export function Horizon({
   fromField?: boolean;
   fromLens?: boolean;
   startVolume?: boolean;
-  openSky: () => void;
+  openSky: (target?: import("./Microwave").Sightline) => void;
   rows?: ReturnType<typeof positions>;
   missing: boolean;
   source?: { name: string; z: number };
@@ -172,7 +172,12 @@ export function Horizon({
         </div>
       )}
       {volume ? null : history ? (
-        <Timeline source={target ?? source} z={z} select={set} sky={openSky} />
+        <Timeline
+          source={target ?? source}
+          z={z}
+          select={set}
+          sky={() => openSky()}
+        />
       ) : (
         <div className="horizonGrid">
           <div className="shells">
@@ -363,7 +368,9 @@ export function Horizon({
                 </div>
               ))}
             </div>
-            <button onClick={openSky}>Explore the microwave sky ↗</button>
+            <button onClick={() => openSky()}>
+              Explore the microwave sky ↗
+            </button>
           </div>
         </div>
       )}

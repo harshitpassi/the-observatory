@@ -14,29 +14,37 @@ const layers = {
   Q_STOKES: "Planck · Q",
   U_STOKES: "Planck · U",
 };
+export type Sightline = { name: string; lon: number; lat: number };
 export function Microwave({
+  sightline,
   close,
   fromHorizon,
   cold,
 }: {
   close: () => void;
+  sightline?: Sightline;
   fromHorizon?: boolean;
   cold?: boolean;
 }) {
+  const [resetId, resetPair] = useState(0);
   const ref = useRef<HTMLCanvasElement>(null);
   const [layer, choose] = useState<Layer>("WMAP"),
     [chart, plot] = useState<false | "power" | "matched" | "bands">(
-      cold ? "matched" : false,
+      cold || sightline ? "matched" : false,
     ),
     [mask, showMask] = useState(false);
   const [center, zoom] = useState<Center>(),
     [local, move] = useState([0.5, 0.5]);
   const [values, set] = useState<Float32Array>(),
     [error, fail] = useState(false),
-    [offset, turn] = useState(cold ? coldSpot.lon : 0),
+    [offset, turn] = useState(sightline?.lon ?? (cold ? coldSpot.lon : 0)),
     [range, scale] = useState(250),
     [global, select] = useState(
-      cold ? skyPosition(coldSpot.lon, coldSpot.lat, coldSpot.lon) : [0.5, 0.5],
+      sightline
+        ? skyPosition(sightline.lon, sightline.lat, sightline.lon)
+        : cold
+          ? skyPosition(coldSpot.lon, coldSpot.lat, coldSpot.lon)
+          : [0.5, 0.5],
     );
   const satellite = layer !== "WMAP",
     pol = layer === "Q_STOKES" || layer === "U_STOKES",
@@ -101,6 +109,24 @@ export function Microwave({
           ← {fromHorizon ? "Observable universe" : "Cosmic atlas"}
         </button>
       </div>
+      {sightline && (
+        <p>
+          Survey direction · {sightline.name} · ℓ {sightline.lon.toFixed(2)}° ·
+          b {sightline.lat.toFixed(2)}°{" "}
+          <button
+            onClick={() => {
+              zoom(undefined);
+              plot("matched");
+              resetPair((n) => n + 1);
+              turn(sightline.lon);
+              select(skyPosition(sightline.lon, sightline.lat, sightline.lon));
+            }}
+          >
+            Return to sightline
+          </button>{" "}
+          Shared direction alone does not imply a physical association.
+        </p>
+      )}
       <div className="skyTabs">
         {(Object.keys(layers) as Layer[]).map((key) => (
           <button
@@ -138,6 +164,7 @@ export function Microwave({
         <Frequencies xy={global} select={select} offset={offset} turn={turn} />
       ) : chart === "matched" ? (
         <Matched
+          key={resetId}
           cold={cold}
           xy={global}
           select={select}
@@ -227,7 +254,7 @@ export function Microwave({
                   value={offset}
                   onChange={(e) => turn(+e.target.value)}
                 />
-                {offset}°
+                {+offset.toFixed(2)}°
               </label>
             ) : (
               <span>10° field · NSIDE 2048</span>
