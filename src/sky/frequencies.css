@@ -1,0 +1,96 @@
+.frequencyLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 26%);
+  gap: 3vw;
+  align-items: center;
+  max-width: 1450px;
+  margin: 2.2vh auto;
+}
+.frequency .skyMap:not(.skyPatch) {
+  width: 100%;
+  margin: 0 auto 2vh;
+}
+.frequency .skycontrols {
+  gap: 10px;
+}
+.frequency .emission {
+  background: linear-gradient(
+    90deg,
+    #081023,
+    #1c315c,
+    #286b8f,
+    #30a5ad,
+    #9dd2a6,
+    #f6c565,
+    #fff4cc
+  );
+}
+.bandPanel {
+  text-align: left;
+  background: #0a1017;
+  border: 1px solid #23313e;
+  padding: 20px;
+  border-radius: 12px;
+}
+.bandPanel h2 {
+  font:
+    27px Georgia,
+    serif;
+  margin: 9px 0;
+}
+.bandPanel small {
+  font:
+    11px ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  color: #9ab8cc;
+}
+.frequency .bandPanel p,
+.frequencyLayout > div:first-child p {
+  font-size: 12px;
+  color: #a9bdce;
+}
+.atlas button.spectrumRow {
+  display: grid;
+  grid-template-columns: 65px 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  width: 100%;
+  font-size: 13px;
+  padding: 9px 8px;
+  margin: 5px 0;
+  color: #ccdae7;
+}
+.atlas .spectrumRow[aria-pressed="true"] {
+  border-color: #eac08390;
+  background: #2d251c;
+  color: #ffe1ba;
+}
+.spectrumRow strong {
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.barWell {
+  height: 5px;
+  background: #ffffff14;
+  border-radius: 2px;
+}
+.barWell i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+@media (max-width: 920px) {
+  .frequencyLayout {
+    display: block;
+  }
+  .frequency .skyMap:not(.skyPatch) {
+    width: min(100%, 76vh);
+  }
+  .bandPanel {
+    max-width: 530px;
+    margin: 16px auto;
+  }
+}

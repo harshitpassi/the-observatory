@@ -14,7 +14,7 @@
     "benchmark": "BENCH=1 npm run test:e2e",
     "data:sync": "tsx tools/ingest/index.ts sync",
     "data:review": "tsx tools/ingest/index.ts review",
-    "data:verify": "tsx tools/ingest/index.ts verify && node tools/atlas/verify.mjs && node tools/field/verify.mjs && node tools/atlas/vast.mjs --verify && node tools/atlas/verify-planck.mjs && node tools/atlas/verify-matched.mjs",
+    "data:verify": "tsx tools/ingest/index.ts verify && node tools/atlas/verify.mjs && node tools/field/verify.mjs && node tools/atlas/vast.mjs --verify && node tools/atlas/verify-planck.mjs && node tools/atlas/verify-matched.mjs && node tools/atlas/bands.mjs --verify",
     "ephemeris:build": "node tools/ephemeris/build.mjs && python3 tools/ephemeris/site.py && tsx tools/ephemeris/check.ts",
     "data:maps": "tsx tools/ingest/index.ts maps",
     "inspect:render": "tsx tools/render/inspect.ts",
@@ -31,7 +31,8 @@
     "data:voids": "node tools/atlas/vast.mjs",
     "data:jades": "node tools/field/build.mjs --jades",
     "data:planck": "node tools/field/build.mjs --planck",
-    "data:matched": "node tools/field/build.mjs --matched"
+    "data:matched": "node tools/field/build.mjs --matched",
+    "data:bands": "node tools/atlas/bands.mjs"
   },
   "keywords": [],
   "author": "",

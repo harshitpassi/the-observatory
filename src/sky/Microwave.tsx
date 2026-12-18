@@ -1,8 +1,10 @@
+import { coldSpot } from "./profile";
 import { useEffect, useRef, useState } from "react";
-import { renderSky, skyAt, patchAt } from "./healpix";
+import { renderSky, skyAt, patchAt, skyPosition } from "./healpix";
 import { loadMap, size, type Layer, type Center } from "./planck";
 import wmap from "../../reports/wmap.json";
 import planck from "../../reports/planck.json";
+import { Frequencies } from "./Frequencies";
 import { Matched } from "./Matched";
 import { Spectra } from "./Spectra";
 import "./sky.css";
@@ -15,21 +17,27 @@ const layers = {
 export function Microwave({
   close,
   fromHorizon,
+  cold,
 }: {
   close: () => void;
   fromHorizon?: boolean;
+  cold?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [layer, choose] = useState<Layer>("WMAP"),
-    [chart, plot] = useState<false | "power" | "matched">(false),
+    [chart, plot] = useState<false | "power" | "matched" | "bands">(
+      cold ? "matched" : false,
+    ),
     [mask, showMask] = useState(false);
   const [center, zoom] = useState<Center>(),
     [local, move] = useState([0.5, 0.5]);
   const [values, set] = useState<Float32Array>(),
     [error, fail] = useState(false),
-    [offset, turn] = useState(0),
+    [offset, turn] = useState(cold ? coldSpot.lon : 0),
     [range, scale] = useState(250),
-    [global, select] = useState([0.5, 0.5]);
+    [global, select] = useState(
+      cold ? skyPosition(coldSpot.lon, coldSpot.lat, coldSpot.lon) : [0.5, 0.5],
+    );
   const satellite = layer !== "WMAP",
     pol = layer === "Q_STOKES" || layer === "U_STOKES",
     source = satellite ? planck : wmap;
@@ -80,11 +88,13 @@ export function Microwave({
         <div>
           <small>THE OBSERVATORY / MICROWAVE SKY</small>
           <h1>
-            {chart === "matched"
-              ? "One sky, two missions"
-              : chart
-                ? "The sound of the early universe"
-                : "The oldest light we can see"}
+            {chart === "bands"
+              ? "The Milky Way in microwaves"
+              : chart === "matched"
+                ? "One sky, two missions"
+                : chart
+                  ? "The sound of the early universe"
+                  : "The oldest light we can see"}
           </h1>
         </div>
         <button autoFocus onClick={close}>
@@ -111,6 +121,9 @@ export function Microwave({
             {layers[key]}
           </button>
         ))}
+        <button aria-pressed={chart === "bands"} onClick={() => plot("bands")}>
+          Frequencies
+        </button>
         <button
           aria-pressed={chart === "matched"}
           onClick={() => plot("matched")}
@@ -121,8 +134,16 @@ export function Microwave({
           Angular power
         </button>
       </div>
-      {chart === "matched" ? (
-        <Matched xy={global} select={select} offset={offset} turn={turn} />
+      {chart === "bands" ? (
+        <Frequencies xy={global} select={select} offset={offset} turn={turn} />
+      ) : chart === "matched" ? (
+        <Matched
+          cold={cold}
+          xy={global}
+          select={select}
+          offset={offset}
+          turn={turn}
+        />
       ) : chart ? (
         <Spectra />
       ) : (

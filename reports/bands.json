@@ -1,0 +1,270 @@
+{
+  "source": "NASA LAMBDA · WMAP DR5 nine-year release",
+  "ordering": "Galactic NESTED",
+  "bands": [
+    {
+      "name": "K",
+      "ghz": 23,
+      "observed": "e52905bbdc76fc8b9ff0e562eb9db0ff4382f40c4e85f2fdbdfbdc6887187ad2",
+      "foreground": [
+        "bae96c2c4eedd8ec039083bc8e0ec90eedd49bb2524a3f399d84a241202138bb",
+        "51ff55c2b59a60841e0db5abc97c8879637077880b12c42764a3557b8ad7a47f",
+        "2907ba9ef56391d4f7eb9468f0aa1e75b6de0a676004a87cae9c0f6bdd87cff0",
+        "dd8eafbf862a2454cf4c234f9ea1ecab63a6fa5991eae1ce9c979148cac1b16c"
+      ]
+    },
+    {
+      "name": "Ka",
+      "ghz": 33,
+      "observed": "1050da2db9844dbdbd65951aae3fd4f7f770aecf4bfae4adad695689c2c47f00",
+      "foreground": [
+        "a46ed596c44d83f7e2990d8c0245b384ec030aff530ef254e789bb0e5f10f0c1",
+        "07d01d07821f18ccb08f2335e7eb9c96ff9d3a9ca1f7ae72972738665a6187e1",
+        "af0b044d2d62f28cb0ee0ffd7843d27ed1430f60e28692b6c1201f9f3e26cc45",
+        "1d805c33de57c9fd97569ee54e29bccde01a5d64f6c7c7e1c7bb7744388815c5"
+      ]
+    },
+    {
+      "name": "Q",
+      "ghz": 41,
+      "observed": "23d1100d02f39940e4de97223edf9d129435b786ca1807bca5b8d994fe8449b9",
+      "foreground": [
+        "0110e542a6bb93e6c3123754b8f616da9c05aa30969e5f5efe752320f7aae13e",
+        "ae012c916b3c786e377590ed2f6758fce49633141f680294c23c01b86e0327bf",
+        "1c713327eb2f0351122ea9ee3aeb0b6504f4a7a2661aac67ff5b99bcae751747",
+        "82a0bb6c4ae1aa4089a72b73e9e803644d68be65a0fd0105c02a0b5b995fea32"
+      ]
+    },
+    {
+      "name": "V",
+      "ghz": 61,
+      "observed": "dfecf0e62f129412f11c330b0681228ca86d291a5f483db600820d4c0a674a5b",
+      "foreground": [
+        "54b1094f6b901ebc610b7fbaa3913d11554c193fd4ef2980895b7387c3d48075",
+        "f737ed8262de644370f374d12ae8c44c958cb35d34cb702531de3c5f02ca64a1",
+        "46f5af08186747f80a794b9c621f74f41693b683fd4cf595db054ca36170f028",
+        "3a12243ebd5c1d2035783c074abf74af3f2fa39ed2ead4eeb0c386a44d96f713"
+      ]
+    },
+    {
+      "name": "W",
+      "ghz": 94,
+      "observed": "ca02a057c1cd56167a6fca266c7e65f83f6997483711f82b7d8500d2422bb8ce",
+      "foreground": [
+        "37b2e780c98b37b0a5b685b7f21ebdf4762a09575352f566f931d5fcf145fd2a",
+        "f9785a39664463ca24110e0b59fedfb66b58ca2706e5926339044c9d02a9868f",
+        "f3d9765694b750bf16926c557d19e6d053ab8ee89180133e2aeb7590346e7a85",
+        "4908eb33708930ff66f3726d08141451bc64b807cf9552116d637a593238c6e1"
+      ]
+    }
+  ],
+  "components": [
+    "synch",
+    "freefree",
+    "spinning_dust",
+    "thermal_dust"
+  ],
+  "peak": "e96f384b36ff9f21719e8a4804377191144304a1e91224602d7780592e6d3d4e",
+  "models": [
+    {
+      "id": "base",
+      "name": "c",
+      "hash": "d8ac867a17224ffcaa4f5b6d5cee25feef609f0773beb5c7e52dbce960cbe2b4",
+      "rejected": 1315,
+      "badVariance": 0
+    },
+    {
+      "id": "sdcnm",
+      "name": "e",
+      "hash": "422b4a01492854a1e71774cc2c6441f6d5ea4fdf22023d682e95556de7f914a4",
+      "rejected": 740,
+      "badVariance": 0
+    },
+    {
+      "id": "fs",
+      "name": "f",
+      "hash": "7920499012d856beb2b6c0f8ef15c1441c22875d3053a381bae967dcb5627bbc",
+      "rejected": 1636,
+      "badVariance": 0
+    },
+    {
+      "id": "fss",
+      "name": "g",
+      "hash": "cd44bbd6eeb8b71e27f941e4b5712f3bd42c831274fc406ae59a8725f9ba5fd1",
+      "rejected": 1642,
+      "badVariance": 0
+    }
+  ],
+  "sources": {
+    "wmap_band_smth_imap_r9_9yr_K_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/smoothed/wmap_band_smth_imap_r9_9yr_K_v5.fits",
+      "sha256": "ba57909204835a3b75822845750f6de13a0f3db981292ce2dd20d2db587dd7a9",
+      "nside": 512
+    },
+    "wmap_K_mem_synch_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_K_mem_synch_9yr_v5.fits",
+      "sha256": "01f2830cd3bfb032cb0ab4d2e785371090d349a456031a18b331c1296b13e1f7",
+      "nside": 128
+    },
+    "wmap_K_mem_freefree_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_K_mem_freefree_9yr_v5.fits",
+      "sha256": "690baa6abbdc6aee050c2edeb8b0365c36bcaec042d9873d02c00697d46bce84",
+      "nside": 128
+    },
+    "wmap_K_mem_spinning_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_K_mem_spinning_dust_9yr_v5.fits",
+      "sha256": "c67f90cf54cccead8a00982b1be5456cd5ef492c3c22952742ad954b63cab28d",
+      "nside": 128
+    },
+    "wmap_K_mem_thermal_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_K_mem_thermal_dust_9yr_v5.fits",
+      "sha256": "1db888a61a137b2bbc56f3314a41030d6e3ef3dac98c680556f3e4118eace84e",
+      "nside": 128
+    },
+    "wmap_band_smth_imap_r9_9yr_Ka_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/smoothed/wmap_band_smth_imap_r9_9yr_Ka_v5.fits",
+      "sha256": "d3e685df0aea8cd2bc67f1384308117ffaeadbc826659ce968811cf651588a11",
+      "nside": 512
+    },
+    "wmap_Ka_mem_synch_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Ka_mem_synch_9yr_v5.fits",
+      "sha256": "f000966df3a777fa4587f1f206c8a3aca66e8668c89840b07fe0db2a25d037cc",
+      "nside": 128
+    },
+    "wmap_Ka_mem_freefree_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Ka_mem_freefree_9yr_v5.fits",
+      "sha256": "a7ee13a14cfd9f1b26375a848f8e39ff7809d9728c01fdb9a4419630439312d6",
+      "nside": 128
+    },
+    "wmap_Ka_mem_spinning_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Ka_mem_spinning_dust_9yr_v5.fits",
+      "sha256": "7d5f2a7d01a0eeaab2a827274eca28c2c849516b8d1b53b1ecccadb1af6b0067",
+      "nside": 128
+    },
+    "wmap_Ka_mem_thermal_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Ka_mem_thermal_dust_9yr_v5.fits",
+      "sha256": "a011e6bec63ba22b6ee0a63f0103b3b5473ebed8657db9315075fb3f52d20b92",
+      "nside": 128
+    },
+    "wmap_band_smth_imap_r9_9yr_Q_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/smoothed/wmap_band_smth_imap_r9_9yr_Q_v5.fits",
+      "sha256": "63f41d8e2864028ee2c50a9309b955f31db2ff84cbb0bcc34892ace6b0c54049",
+      "nside": 512
+    },
+    "wmap_Q_mem_synch_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Q_mem_synch_9yr_v5.fits",
+      "sha256": "2de619c8836b80b7e3785099427c55c94d2ee1017baf31f85faa756a11cb58c3",
+      "nside": 128
+    },
+    "wmap_Q_mem_freefree_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Q_mem_freefree_9yr_v5.fits",
+      "sha256": "8de8c16acaa5c96b96968d9ec7f7c5a8f7912f330a2de6da42b09d9cdbe2d7fa",
+      "nside": 128
+    },
+    "wmap_Q_mem_spinning_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Q_mem_spinning_dust_9yr_v5.fits",
+      "sha256": "ba480401a6facb8d3dc97c95fb87373334309ade1641869ebaab170f8ba313a4",
+      "nside": 128
+    },
+    "wmap_Q_mem_thermal_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_Q_mem_thermal_dust_9yr_v5.fits",
+      "sha256": "4d7017a39b0e583b632578a45a59bed827ef9026ec58899c8b10b8ebaba42c6f",
+      "nside": 128
+    },
+    "wmap_band_smth_imap_r9_9yr_V_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/smoothed/wmap_band_smth_imap_r9_9yr_V_v5.fits",
+      "sha256": "4f62d7eb9937e9bdb9eebe585a8e28a54ec90ea5e08b4a78781f45a177399ae6",
+      "nside": 512
+    },
+    "wmap_V_mem_synch_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_V_mem_synch_9yr_v5.fits",
+      "sha256": "72906bfa61cd4236a5d3e04c423142f30f4a4a9fcb8ca3be721a1720f49ab7aa",
+      "nside": 128
+    },
+    "wmap_V_mem_freefree_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_V_mem_freefree_9yr_v5.fits",
+      "sha256": "cb935f250a253216ef6c1d7c032b7791dc1bdb56bf9a79226cf311f734feddfd",
+      "nside": 128
+    },
+    "wmap_V_mem_spinning_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_V_mem_spinning_dust_9yr_v5.fits",
+      "sha256": "eb47a8ee20efe9c39c8b5220768b43c62be18337738608d47ad5e1f12fce8ba7",
+      "nside": 128
+    },
+    "wmap_V_mem_thermal_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_V_mem_thermal_dust_9yr_v5.fits",
+      "sha256": "7ff346e12bb71f51e41dd77d29b9c4c201608f1dd02f65a63d6aa391e3d3d39e",
+      "nside": 128
+    },
+    "wmap_band_smth_imap_r9_9yr_W_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/smoothed/wmap_band_smth_imap_r9_9yr_W_v5.fits",
+      "sha256": "0b91520c3b01ff933df6d18dfd36806ed61f666f51c329665da598d6be3378ae",
+      "nside": 512
+    },
+    "wmap_W_mem_synch_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_W_mem_synch_9yr_v5.fits",
+      "sha256": "102d8dc5dccd597a1646864903f56d98b17e38c9b5f9c84b447c04e7cc7bf435",
+      "nside": 128
+    },
+    "wmap_W_mem_freefree_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_W_mem_freefree_9yr_v5.fits",
+      "sha256": "e960f5b7409f15f33240d6f0e1598216d2d6d114cb6b3b7f9558d5287db37b14",
+      "nside": 128
+    },
+    "wmap_W_mem_spinning_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_W_mem_spinning_dust_9yr_v5.fits",
+      "sha256": "07437e8bc52a8ab869993f4e5d535dd35710bbfc3ce758b3acb038ae6a917f04",
+      "nside": 128
+    },
+    "wmap_W_mem_thermal_dust_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_W_mem_thermal_dust_9yr_v5.fits",
+      "sha256": "fc318f593ca6b0554ac91b67c00806d4d902509dd81ab9cca06ca1770e498dc8",
+      "nside": 128
+    },
+    "wmap_mem_spinning_dust_peak_frequency_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mem_maps/wmap_mem_spinning_dust_peak_frequency_9yr_v5.fits",
+      "sha256": "36036f5eedda202570158eae6abf057a236b15867d9f84797f57cbeb26e28f50",
+      "nside": 128
+    },
+    "wmap_mcmc_base_cmb_temp_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_base_cmb_temp_9yr_v5.fits",
+      "sha256": "f0188c4683ebf717364769f486aac13dc0a4e412bf7749de5850723e00e11618",
+      "nside": 64
+    },
+    "wmap_mcmc_base_flag_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_base_flag_9yr_v5.fits",
+      "sha256": "819674723f21e5ef95d43786e3af8ad3243ea08c6f9ef15daeb6632c18597a27",
+      "nside": 64
+    },
+    "wmap_mcmc_sdcnm_cmb_temp_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_sdcnm_cmb_temp_9yr_v5.fits",
+      "sha256": "b9cf77a5cc083174793573ac54f940e79aca9fe4fa920400c585d0e2ce0708e6",
+      "nside": 64
+    },
+    "wmap_mcmc_sdcnm_flag_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_sdcnm_flag_9yr_v5.fits",
+      "sha256": "cb7d58feba6973dcdb82c10e5f73f5d7b96c59860cec4beeca920ba4f4cfbeb7",
+      "nside": 64
+    },
+    "wmap_mcmc_fs_cmb_temp_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_fs_cmb_temp_9yr_v5.fits",
+      "sha256": "6b19b48357b6388e5d91bfb09e3dbf7c07704407faa6be07d6d581268ed17636",
+      "nside": 64
+    },
+    "wmap_mcmc_fs_flag_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_fs_flag_9yr_v5.fits",
+      "sha256": "a959ad699cbddb4060e50a592f8844c5ec6bdd1404092b69dd53baa49173d2dc",
+      "nside": 64
+    },
+    "wmap_mcmc_fss_cmb_temp_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_fss_cmb_temp_9yr_v5.fits",
+      "sha256": "fe997c5213756bcf1423a2979815222753e82b78bc750d4d50107d0e5d78d785",
+      "nside": 64
+    },
+    "wmap_mcmc_fss_flag_9yr_v5.fits": {
+      "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/mcmc_maps/wmap_mcmc_fss_flag_9yr_v5.fits",
+      "sha256": "8bb8e35c5a3829b557f2788955467280d2cdfa61bb1c2b8628f32d31037ad457",
+      "nside": 64
+    }
+  }
+}

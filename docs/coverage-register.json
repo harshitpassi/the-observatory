@@ -211,7 +211,7 @@
           "use": "VoidFinder components, directional mask, VIDE and REVOLVER definitions"
         }
       ],
-      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Density corrections and survey-specific profiles remain open."
+      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Eridanus links to the matched Cold Spot aperture profile and its opposite field. Density corrections and survey-specific profiles remain open."
     },
     {
       "id": "S6",
@@ -283,7 +283,7 @@
           "use": "Last scattering and observational limits"
         }
       ],
-      "implementation": "WMAP ILC temperature, approximate background cosmology and photon propagation timeline. Planck PR3 SMICA I/Q/U, confidence masks, native tiles and published TT/TE/EE spectra with fit residuals. Matched WMAP and Planck temperature, residuals, shared mask and cross-power at multipoles 2–17 with a forward-modelled comparison. Frequency and foreground maps and pixel uncertainty products remain open."
+      "implementation": "WMAP ILC temperature, approximate background cosmology and photon propagation timeline. Planck PR3 SMICA I/Q/U, confidence masks, native tiles and published TT/TE/EE spectra with fit residuals. Matched WMAP and Planck temperature, residuals, shared mask and cross-power at multipoles 2–17 with a forward-modelled comparison. Five WMAP intensity bands, four MEM foreground components at each frequency, spinning dust peak and four MCMC temperature models with fit flags and pixel uncertainties. Planck pixel uncertainties remain open."
     },
     {
       "id": "S8",

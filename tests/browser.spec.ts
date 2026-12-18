@@ -466,3 +466,67 @@ test("Matched missions · common beam, masked residuals and cross-power", async 
   await button("WMAP · ΔT").click();
   await expect(read).toContainText("35.043°");
 });
+
+test("WMAP bands · observed sky, MEM foregrounds and MCMC flags", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByRole("button", { name: "Microwave sky" }).click();
+  const sky = page.locator(".microwave"),
+    panel = sky.locator(".bandPanel");
+  const button = (name: string) =>
+    sky.getByRole("button", { name, exact: true });
+  await button("Frequencies").click();
+  await expect(panel).toContainText("131,636.32");
+  await expect(panel).toContainText("Map color clipped");
+  await sky.getByLabel("Display range").selectOption("2");
+  await expect(panel).not.toContainText("Map color clipped");
+  await button("W · 94 GHz").click();
+  await expect(panel).toContainText("12,183.22");
+  await button("Foregrounds").click();
+  await button("Thermal dust").click();
+  await expect(panel).toContainText("5,550.81");
+  await expect(panel).toContainText("µK antenna");
+  await button("Free-free").click();
+  await expect(panel).toContainText("75,486.89");
+  await button("Spinning dust").click();
+  await expect(panel).toContainText("Fitted peak · 19.05 GHz");
+  await button("Fit uncertainty").click();
+  await expect(panel).toContainText("271.87 ± 57.90");
+  await panel.locator(".spectrumRow").first().click();
+  await expect(panel).toContainText("Excluded · chain flag 1");
+  await button("Chain mean").click();
+  await expect(panel).toContainText("Excluded · chain flag 1");
+  await sky.getByLabel("WMAP frequency map").focus();
+  for (let i = 0; i < 24; i++) await page.keyboard.press("ArrowUp");
+  await expect(panel).toContainText("-24.72 ± 6.76");
+  await button("Observed sky").click();
+  await expect(panel).toContainText("637.45");
+  await expect(panel).toContainText("27.78°");
+});
+
+test("Eridanus · Cold Spot aperture means and opposite field match Astropy", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Eridanus supervoid", { exact: true }).click();
+  await page.getByText("Inspect Cold Spot ↗").click();
+  const sky = page.locator(".microwave"),
+    read = sky.locator(".skyread");
+  await expect(read).toContainText("Planck -89.06");
+  await expect(read).toContainText("WMAP -90.14");
+  await expect(sky.getByText(/365 of 373 pixel centers/)).toBeVisible();
+  await sky.getByLabel("Aperture radius").fill("15");
+  await expect(read).toContainText("Planck -3.58");
+  await expect(read).toContainText("WMAP -5.81");
+  await sky.getByText("Opposite direction", { exact: true }).click();
+  await expect(read).toContainText("Planck 15.94");
+  await expect(read).toContainText("WMAP 16.10");
+  await sky.getByText("Locate on whole sky ↗").click();
+  await expect(read).toContainText("29.00° · b 57.00°");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Inspect Cold Spot ↗")).toBeVisible();
+});

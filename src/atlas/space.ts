@@ -1,3 +1,4 @@
+import { coldSpot } from "../sky/profile";
 import { Vector3 as V, Matrix3 } from "three";
 import bodies from "../../data/curated/solar.json";
 export const LY = 9460730472580.8,
@@ -117,7 +118,7 @@ export const features: Mark[] = [
   {
     name: "Eridanus",
     kind: "Supervoid · model",
-    pos: gal(209, -57).multiplyScalar(comoving(0.22)),
+    pos: gal(coldSpot.lon, coldSpot.lat).multiplyScalar(comoving(0.22)),
     span: 2650 * MPC,
     radius: (220 / 0.7) * MPC,
     note: "One published fit places a broad underdensity at z ≈ 0.22 with radius 220 ± 50 h⁻¹ Mpc. The outline is a model. The nearby survey cannot establish its boundary. Later studies find a more complex profile.",

@@ -20,6 +20,7 @@ npm run data:quasars
 npm run data:sky
 npm run data:planck
 npm run data:matched
+npm run data:bands
 npm run data:field
 npm run data:jades
 npm run data:voids
@@ -108,6 +109,23 @@ Run `npm run data:matched` after preparing both original maps. With a custom FIE
 5. `npm run data:verify` checks the input and output hashes, common footprint and statistics. tools/atlas/verify-matched.mjs separately recovers all three spectra by summing spherical harmonics over the saved pixel centers to within 0.0001 µK². It runs without healpy.
 
 
+
+### WMAP frequencies, foregrounds and fit uncertainty
+
+Open Microwave sky → Frequencies. Select a direction by clicking or by using the arrow keys on the map. The map and side panel follow that direction through each change of band or model. A band switch preserves the display range. The selected map clips its colors at the legend endpoints. The values in the panel retain the original dynamic range.
+
+- [Observed sky](https://lambda.gsfc.nasa.gov/product/wmap/dr5/maps_band_smth_r9_i_9yr_get.html) shows the nine-year, one-degree-smoothed WMAP intensity maps in thermodynamic µK. The five nominal band centers are 23, 33, 41, 61 and 94 GHz. They include foregrounds. The figures are differential temperatures relative to the mission map zero level.
+- [Maximum entropy foregrounds](https://lambda.gsfc.nasa.gov/product/wmap/dr5/mem_maps_info.html) provide synchrotron, free-free, spinning dust and thermal dust estimates in antenna µK at each frequency. The spinning dust panel also reports the fitted peak frequency. Components depend on template priors and spectral assumptions. Comparing absolute values to the thermodynamic maps requires bandpass and unit conversion.
+- [MCMC fits](https://lambda.gsfc.nasa.gov/product/wmap/dr5/mcmc_maps_info.html) show the CMB temperature chain mean, maximum likelihood estimate and square root of the marginalized variance in thermodynamic µK. Models c, e, f and g use different foreground assumptions. The displayed standard deviation is conditional on each model. It cannot be transferred to the ILC, Planck or MEM maps. All nonzero processing flags and invalid variances exclude the pixel. Select an excluded model to see why.
+- The three products retain their native Galactic NESTED HEALPix grids at NSIDE 512, 128 and 64 respectively. The same direction can cover different solid angles in these grids. No extra smoothing or interpolation is applied. The map renderer uses nearest pixels.
+
+Run `npm run data:bands` to prepare 34 checksum-pinned original files and 30 local binary products. The builder and `npm run data:verify` check the original headers, source hashes and every derived file. Run `python tools/atlas/check_bands.py` in the field environment to compare all 20,643,840 stored values against an independent Astropy FITS read.
+
+### Eridanus and the Cold Spot
+
+Select Eridanus supervoid → Inspect Cold Spot, or choose Compare missions → Cold Spot. Both paths use the [DES sightline](https://academic.oup.com/mnras/article/510/1/216/6468992) at Galactic longitude 209° and latitude −57°. The temperature map covers 44° across its center. Set an aperture from 1° to 20° to measure the cumulative mean over retained, equal-area HEALPix pixel centers. Slate gaps lack shared support. Try the [5° and 15° apertures](https://arxiv.org/abs/1405.1566) and the opposite direction. Locate on whole sky carries the field center into the split view.
+
+The curves use the matched 5° maps described above. They measure temperature fluctuations, separate from galaxy density, and do not reproduce a wavelet detection statistic. Apertures overlap and the pixels are correlated. Neither the alignment with a foreground underdensity nor a comparison with a single opposite field establishes causality or statistical significance.
 
 ## Run browser checks continuously
 

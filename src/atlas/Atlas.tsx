@@ -60,7 +60,7 @@ const sources = [
 ];
 export function Atlas({ exit }: { exit: () => void }) {
   const [voids, showVoids] = useState(false);
-  const [sky, showSky] = useState(false);
+  const [sky, showSky] = useState<boolean | "cold">(false);
   const [field, showField] = useState(false),
     [fieldSource, traceField] = useState<{ name: string; z: number }>();
   const [horizon, showHorizon] = useState(false);
@@ -347,7 +347,13 @@ export function Atlas({ exit }: { exit: () => void }) {
   return (
     <div className="atlas">
       {voids && <VoidExplorer close={() => showVoids(false)} />}
-      {sky && <Microwave fromHorizon={horizon} close={() => showSky(false)} />}
+      {sky && (
+        <Microwave
+          cold={sky === "cold"}
+          fromHorizon={horizon}
+          close={() => showSky(false)}
+        />
+      )}
       {field && (
         <div inert={horizon}>
           <Field
@@ -360,7 +366,7 @@ export function Atlas({ exit }: { exit: () => void }) {
         </div>
       )}
       {horizon && (
-        <div inert={sky}>
+        <div inert={!!sky}>
           <Horizon
             fromField={field}
             rows={qs}
@@ -377,7 +383,7 @@ export function Atlas({ exit }: { exit: () => void }) {
           />
         </div>
       )}
-      <div className="atlasWorld" inert={sky || horizon || field || voids}>
+      <div className="atlasWorld" inert={!!sky || horizon || field || voids}>
         {album && (
           <Collection initialTarget={album} onClose={() => showAlbum("")} />
         )}
@@ -585,6 +591,16 @@ export function Atlas({ exit }: { exit: () => void }) {
           {selected && (
             <>
               <small>{selected.kind}</small>
+              {selected.name === "Eridanus" && (
+                <button
+                  onClick={() => {
+                    stop();
+                    showSky("cold");
+                  }}
+                >
+                  Inspect Cold Spot ↗
+                </button>
+              )}
               {selected.redshift !== undefined && (
                 <button
                   onClick={() => {

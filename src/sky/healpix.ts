@@ -52,6 +52,15 @@ const colors = [
   [193, 62, 37],
   [80, 12, 38],
 ];
+const emissionColors = [
+  [8, 16, 35],
+  [28, 49, 92],
+  [40, 107, 143],
+  [48, 165, 173],
+  [157, 210, 166],
+  [246, 197, 101],
+  [255, 244, 204],
+];
 export function renderSky(
   ctx: CanvasRenderingContext2D,
   values: Float32Array,
@@ -61,7 +70,10 @@ export function renderSky(
   maskOnly = false,
   native = false,
   parentBits = 0,
+  transfer?: (value: number) => number,
+  sequential = false,
 ) {
+  const palette = sequential ? emissionColors : colors;
   const { width: w, height: h } = ctx.canvas,
     img = ctx.createImageData(w, h);
   for (let j = 0; j < h; j++)
@@ -79,22 +91,31 @@ export function renderSky(
         );
         continue;
       }
-      const t = Math.max(0, Math.min(6, 3 + (3 * v) / range)),
+      const t = Math.max(
+          0,
+          Math.min(6, transfer ? 6 * transfer(v) : 3 + (3 * v) / range),
+        ),
         a = Math.min(5, Math.floor(t)),
         k = 4 * (i + j * w);
       for (let c = 0; c < 3; c++)
         img.data[k + c] =
-          colors[a][c] * (1 - t + a) + colors[a + 1][c] * (t - a);
+          palette[a][c] * (1 - t + a) + palette[a + 1][c] * (t - a);
       img.data[k + 3] = 255;
     }
   ctx.putImageData(img, 0, 0);
 }
 
 // Inverse gnomonic projection. Local east points left, Galactic north up.
-export function patchAt(lon: number, lat: number, x: number, y: number) {
+export function patchAt(
+  lon: number,
+  lat: number,
+  x: number,
+  y: number,
+  halfAngle = 5,
+) {
   const rad = pi / 180,
     b = lat * rad,
-    t = Math.tan(5 * rad);
+    t = Math.tan(halfAngle * rad);
   const east = (1 - 2 * x) * t,
     north = (1 - 2 * y) * t;
   const a = Math.cos(b) - north * Math.sin(b),

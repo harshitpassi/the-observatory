@@ -1,3 +1,4 @@
+import { ColdSpot } from "./ColdSpot";
 import { useState, useEffect, useRef } from "react";
 import data from "../../reports/matched.json";
 import { read } from "./planck";
@@ -116,11 +117,13 @@ function Power() {
 }
 type Pair = { p: Float32Array; w: Float32Array; delta: Float32Array };
 export function Matched({
+  cold,
   xy,
   select,
   offset,
   turn,
 }: {
+  cold?: boolean;
   xy: number[];
   select: (p: number[]) => void;
   offset: number;
@@ -128,7 +131,7 @@ export function Matched({
 }) {
   const [maps, set] = useState<Pair>(),
     [failed, fail] = useState(false),
-    [mode, switchMode] = useState(0),
+    [mode, switchMode] = useState(cold ? 4 : 0),
     [split, wipe] = useState(50);
   const left = useRef<HTMLCanvasElement>(null),
     right = useRef<HTMLCanvasElement>(null);
@@ -180,17 +183,21 @@ export function Matched({
   return (
     <div className="paired">
       <div className="skyTabs">
-        {["Split sky", "Planck − WMAP", "Shared mask", "Cross-power"].map(
-          (label, i) => (
-            <button
-              key={label}
-              aria-pressed={mode === i}
-              onClick={() => switchMode(i)}
-            >
-              {label}
-            </button>
-          ),
-        )}
+        {[
+          "Split sky",
+          "Planck − WMAP",
+          "Shared mask",
+          "Cross-power",
+          "Cold Spot",
+        ].map((label, i) => (
+          <button
+            key={label}
+            aria-pressed={mode === i}
+            onClick={() => switchMode(i)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       {mode === 3 ? (
         <Power />
@@ -200,6 +207,15 @@ export function Matched({
         </p>
       ) : !maps ? (
         <p role="status">Reading both missions…</p>
+      ) : mode === 4 ? (
+        <ColdSpot
+          maps={maps}
+          locate={(lon, lat) => {
+            turn(lon);
+            select(skyPosition(lon, lat, lon));
+            switchMode(0);
+          }}
+        />
       ) : (
         <>
           <p>
