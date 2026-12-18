@@ -1,0 +1,22 @@
+[
+{
+"target":"Jupiter","targetNaifId":599,"productId":"hlsp_opal_hst_wfc3-uvis_jupiter-2024a_f395n-f502n-f658n_v1_globalmap","kind":"map",
+"publisherPage":"https://archive.stsci.edu/hlsp/opal/opal-jupiter-cycle-30",
+"label":"https://archive.stsci.edu/hlsps/opal/cycle30/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2024_all_v1_readme.txt",
+"downloadUrl":"https://archive.stsci.edu/hlsps/opal/cycle30/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2024a_f395n-f502n-f658n_v1_globalmap.tif",
+"sha256":"61b7f0cfcea55820738dd4cbde7973e9d943a0e32428760f0d3cbd3f179aa102",
+"dimensionsPx":[3600,1800],"bytes":19440000,"mission":"Hubble OPAL","instrument":"WFC3/UVIS","filters":["F395N","F502N","F658N"],"treatment":["enhanced"],"capture":{"start":"2024-01-05T20:26:34","end":"2024-01-06T04:39:38","precision":"instant","scale":"UT"},"published":null,
+"credit":"NASA/ESA HST, OPAL (PI A. Simon), STScI operated by AURA under NASA contract NAS 5-26555. DOI 10.17909/T9G593.",
+"rights":"local-use-reviewed","projection":{"frame":"System III","radii":[71492,71492,66854],"latitude":"planetographic","longitude":"west","left":0,"rightward":"decreasing west","origin":0,"northUp":true,"resolution":"10 px/degree","seam":"0°","type":"simple cylindrical","mask":"black pixels, including polar gaps","shading":"Minnaert corrected, arbitrarily scaled composite"}
+},
+{
+"target":"Europa","targetNaifId":502,"productId":"Europa_Voyager_GalileoSSI_global_mosaic_500m","kind":"map",
+"publisherPage":"https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m",
+"label":"https://astrogeology.usgs.gov/ckan/dataset/4080036f-afc5-422e-abe9-1c0c8e4f98ea/resource/8638d940-e761-4c28-ad71-a73819fa811f/download/europa_voyager_galileossi_global_mosaic_500m_pds3.lbl",
+"downloadUrl":"https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif",
+"sha256":"a323f0c9ccb47d5af9902ea8297fe81f9a9708795645b80801f103c3f7c9a624",
+"dimensionsPx":[19631,9816],"bytes":192777263,"mission":"Galileo and Voyager 1/2","instrument":"SSI and Voyager imaging","filters":[],"treatment":["unknown"],"capture":null,"published":"2010-01-01",
+"credit":"USGS Astrogeology, Archinal, Colvin, Davies, Gitlin, Kirk and Weller. NASA Galileo SSI and Voyager 1/2.",
+"rights":"local-use-reviewed","projection":{"frame":"Europa body-fixed","radii":[1562.0899658,1562.0899658,1562.0899658],"latitude":"planetocentric","longitude":"west","left":360,"rightward":"decreasing west","origin":180,"northUp":true,"resolution":"499.975 m/px grid, variable effective resolution","seam":"0°","type":"simple cylindrical","mask":"black pixels and south of 83° S","shading":"baked illumination, no added relief"}
+}
+]

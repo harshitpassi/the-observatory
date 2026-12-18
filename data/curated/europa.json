@@ -1,0 +1,33 @@
+{
+  "id": "PIA25334",
+  "targetNaifId": 502,
+  "kind": "frame",
+  "mission": "Juno",
+  "instrument": "JunoCam",
+  "productId": "PIA25334",
+  "publisherPage": "https://science.nasa.gov/photojournal/junocam-image-of-europa-from-flyby/",
+  "downloadUrl": "https://images-assets.nasa.gov/image/PIA25334/PIA25334~orig.jpg",
+  "capture": {
+    "start": "2022-09-29",
+    "end": "2022-09-29",
+    "precision": "day",
+    "scale": "publisher calendar"
+  },
+  "published": "2022-10-06",
+  "checkedUtc": "2026-12-18T12:58:10.238Z",
+  "treatment": [
+    "enhanced"
+  ],
+  "filters": [],
+  "credit": "Image data: NASA/JPL-Caltech/SwRI/MSSS. Image processing by Björn Jónsson CC BY-NC-SA 2.0",
+  "rights": "local-use-reviewed",
+  "sha256": "dd6faf1a53f58dd8101cd9b270f595f3a0073fa18d18375348fd6a86593bed25",
+  "dimensionsPx": [
+    3296,
+    3920
+  ],
+  "geometryRef": null,
+  "projectionRef": null,
+  "parentIds": [],
+  "processingRecipe": []
+}

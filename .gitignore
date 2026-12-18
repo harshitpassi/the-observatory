@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+public/cache/
+dist/
+test-results/
+.browsers/
+.originals/
+.venv/
+.DS_Store
+reports/*.jpg
+playwright-report/

@@ -1,0 +1,294 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  color: #f6f2e9;
+  font:
+    14px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  overflow: hidden;
+}
+section,
+.shade,
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+section {
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+section:active {
+  cursor: grabbing;
+}
+img {
+  height: 100vh;
+  pointer-events: none;
+  user-select: none;
+}
+.shade {
+  pointer-events: none;
+  background: linear-gradient(
+    #030408c9,
+    transparent 20%,
+    transparent 52%,
+    #04060bb3 78%,
+    #030406 100%
+  );
+}
+header,
+.caption,
+.credit,
+.status,
+.ruler {
+  position: absolute;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #000;
+}
+header {
+  top: 4%;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+}
+small,
+.date,
+.status,
+.credit,
+.ruler {
+  font:
+    12px/1.7 ui-monospace,
+    monospace;
+  color: #c1c6cd;
+}
+small {
+  font-size: 11px;
+  color: #efbf83;
+  letter-spacing: 2.2px;
+}
+.date {
+  text-align: right;
+}
+.status {
+  top: 12%;
+  left: 4%;
+}
+.caption {
+  left: 4%;
+  bottom: 23%;
+  color: #d6d9dc;
+  font-size: 16px;
+}
+h1,
+h2 {
+  font:
+    normal clamp(26px, 3vw, 52px)/1.1 Georgia,
+    serif;
+  color: #fff9ef;
+  letter-spacing: -0.025em;
+  margin: 10px 0 14px;
+}
+h2 {
+  font-size: 26px;
+  margin-top: 28px;
+}
+footer {
+  position: absolute;
+  bottom: 5%;
+  left: 4%;
+  right: 4%;
+}
+nav,
+.site,
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.site {
+  gap: 26px;
+  color: #d1d6dd;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.site button {
+  margin-left: auto;
+}
+button {
+  font: inherit;
+  color: #e2e5e9;
+  background: #11141a85;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+button:hover,
+.active {
+  background: #ffffff12;
+  color: #f6c485;
+  border-color: #edc69255;
+}
+.primary,
+.primary:hover {
+  color: #17110b;
+  background: #edc692;
+  min-width: 94px;
+}
+input {
+  accent-color: #efbe81;
+  height: 4px;
+  cursor: pointer;
+}
+input.timeline {
+  width: 100%;
+  margin: 12px 0 18px;
+  display: block;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #ffcf90;
+  outline-offset: 3px;
+}
+.credit {
+  bottom: 1.4%;
+  left: 4%;
+  font-size: 10px;
+}
+.restore {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+}
+.ruler {
+  top: 16%;
+  left: 0;
+  width: 100%;
+}
+.ruler span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 10px;
+}
+.ruler span:after {
+  content: "";
+  display: block;
+  height: 8px;
+  width: 1px;
+  background: #ffffff90;
+  margin: auto;
+}
+aside {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  overflow: auto;
+  width: min(440px, 100%);
+  background: #0c1016f7;
+  padding: 34px;
+  border-left: 1px solid #ffffff24;
+  color: #c5cbd0;
+}
+aside button {
+  border-color: #ffffff33;
+}
+a {
+  color: #efbf83;
+}
+article {
+  position: absolute;
+  top: 40%;
+  left: 6%;
+}
+@media (max-height: 740px), (max-width: 1050px) {
+  .caption {
+    bottom: 29%;
+  }
+  .site,
+  nav {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  button {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .site input {
+    width: 80px;
+  }
+  .date {
+    font-size: 10px;
+  }
+  .credit {
+    font-size: 9px;
+  }
+}
+.collection {
+  position: fixed;
+  inset: 0;
+  background: #040608;
+  padding: 18px 3%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+}
+.collection nav {
+  flex-wrap: wrap;
+}
+.collection select,
+.collection input {
+  height: 32px;
+  color-scheme: dark;
+  background: #14181e;
+  color: #ddd;
+  border: 1px solid #ffffff26;
+  border-radius: 5px;
+  padding: 4px;
+}
+.panes,
+.pane,
+.viewport {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.pane {
+  flex-direction: column;
+}
+.viewport {
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.viewport img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.meta {
+  font-size: 13px;
+  color: #c0c6ce;
+  padding: 12px;
+  line-height: 1.7;
+}
+.meta strong {
+  color: white;
+}
+.collection .panes {
+  min-height: 340px;
+}
+.collection strong {
+  margin-right: 12px;
+}

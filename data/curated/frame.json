@@ -1,0 +1,8 @@
+{
+"id":"PIA21392","targetNaifId":599,"kind":"frame","mission":"Juno","instrument":"JunoCam","productId":"PIA21392",
+"publisherPage":"https://science.nasa.gov/photojournal/jupiters-clouds-of-many-colors/",
+"downloadUrl":"https://images-assets.nasa.gov/image/PIA21392/PIA21392~orig.jpg",
+"capture":{"start":"2017-05-19","end":"2017-05-19","precision":"day","scale":"publisher calendar"},
+"published":"2017-06-15","checkedUtc":"2026-12-18T12:48:54Z","treatment":["enhanced"],"filters":[],
+"credit":"Enhanced Image by Gerald Eichstadt and Sean Doran (CC BY-NC-SA) based on images provided Courtesy of NASA/JPL-Caltech/SwRI/MSSS",
+"rights":"local-use-reviewed","sha256":"3e3c04c796f5206ee3121fff849d06397e7a84b1b4ef47f36897f42eb7b8ebee","dimensionsPx":[1722,4000],"geometryRef":null,"projectionRef":null,"parentIds":[],"processingRecipe":[]}

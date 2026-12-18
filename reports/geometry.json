@@ -1,0 +1,39 @@
+{
+  "diameterDeg": 12.310453133673027,
+  "elevationDeg": 16.306492638370372,
+  "solarElevationDeg": 37.29456351153486,
+  "moonDeg": 0.49301398212570374,
+  "ratio": 24.969784995944053,
+  "checks": [
+    {
+      "pair": [
+        "502",
+        "599"
+      ],
+      "samples": 504,
+      "knotSeconds": 1200,
+      "maximumErrorKm": 0.0006859011231049707,
+      "limitKm": 5
+    },
+    {
+      "pair": [
+        "399",
+        "10"
+      ],
+      "samples": 504,
+      "knotSeconds": 1200,
+      "maximumErrorKm": 1.0477800961467375e-7,
+      "limitKm": 100
+    },
+    {
+      "pair": [
+        "599",
+        "10"
+      ],
+      "samples": 504,
+      "knotSeconds": 1200,
+      "maximumErrorKm": 5.127318347086568e-7,
+      "limitKm": 100
+    }
+  ]
+}
