@@ -1,0 +1,50 @@
+{
+  "cpu": "Apple M4",
+  "chromium": "161.0.8219.4",
+  "revision": "b07dac4",
+  "method": "Headless Chromium, 1440 \u00d7 900. Synthetic pointer moves on animation frames during active drag. Intervals between volume canvas pixel writes after warmup, excluding final refinement. Includes scheduling and rendering, excludes screen presentation. Short baseline runs before switching to the labelled DES drag preview.",
+  "runs": [
+    [
+      {
+        "total": "346,746",
+        "paints": 61,
+        "medianMs": 16.69999998807907,
+        "p95Ms": 17.5
+      },
+      {
+        "total": "2,840,782",
+        "paints": 30,
+        "medianMs": 33.400000005960464,
+        "p95Ms": 34.29999999701977
+      }
+    ],
+    [
+      {
+        "total": "346,746",
+        "paints": 62,
+        "medianMs": 16.700000002980232,
+        "p95Ms": 18
+      },
+      {
+        "total": "2,840,782",
+        "paints": 30,
+        "medianMs": 33.29999999701977,
+        "p95Ms": 85
+      }
+    ],
+    [
+      {
+        "total": "346,746",
+        "paints": 60,
+        "medianMs": 16.600000008940697,
+        "p95Ms": 17.900000005960464
+      },
+      {
+        "total": "2,840,782",
+        "paints": 30,
+        "medianMs": 33.29999999701977,
+        "p95Ms": 34.3999999910593
+      }
+    ]
+  ]
+}

@@ -59,6 +59,7 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
   const [mission, select] = useState<"planck" | "wmap" | "off">("planck"),
     [map, source] = useState<Float32Array>(),
     [bad, flag] = useState(false);
+  const [preview, rememberPreview] = useState<Cloud>();
   const [dragging, drag] = useState(false);
   const ref = useRef<HTMLCanvasElement>(null),
     pointer = useRef<{
@@ -98,6 +99,7 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
         : [shell]) {
         const slice = await desShell(index, ctrl.signal);
         if (ctrl.signal.aborted) return;
+        if (index === -1) rememberPreview(slice);
         all.push(slice);
         if (all.length % 5 === 0 || shell !== -2) store([...all]);
       }
@@ -130,6 +132,17 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
     [base, des, quasars],
   );
   const rim = useMemo(() => emissionAtRadius(view.radius), [view.radius]);
+  const quick =
+    dragging && shell === -2 && des.length === 30 && view.show[2] && preview;
+  const drawing = useMemo(
+    () =>
+      quick
+        ? [...clouds.filter((c) => c.layer !== 2), quick].sort(
+            (a, b) => a.layer - b.layer,
+          )
+        : clouds,
+    [clouds, quick],
+  );
   const full = view.radius >= cmb.comoving;
   const backdrop = useMemo(
     () =>
@@ -143,10 +156,10 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
       const context = ref.current?.getContext("2d", {
         willReadFrequently: true,
       });
-      if (context) setCounts(paint(context, clouds, view, backdrop, picked));
+      if (context) setCounts(paint(context, drawing, view, backdrop, picked));
     });
     return () => cancelAnimationFrame(frame);
-  }, [clouds, view, backdrop, picked]);
+  }, [drawing, view, backdrop, picked]);
   function update(changes: Partial<View>) {
     set((v) => ({ ...v, ...changes }));
   }
@@ -269,8 +282,8 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
       </div>
       <div className="volumeInfo">
         <small>
-          COMOVING RADIUS　 /　 {count(counts.reduce((a, b) => a + b, 0))}{" "}
-          RECORDS IN VIEW
+          {quick ? "DES DRAG PREVIEW · 100,000" : "COMOVING RADIUS"}　 /　{" "}
+          {count(counts.reduce((a, b) => a + b, 0))} RECORDS IN VIEW
         </small>
         <h2>{distance(view.radius)} from us</h2>
         <div className="volumeTools">
@@ -420,6 +433,12 @@ export function SurveyVolume({ rows, missing, trace, sky }: Props) {
             ))}
           </select>
         </label>
+        {shell === -2 && preview && des.length === 30 && (
+          <p>
+            While dragging, DES uses its fixed random sample of 100,000. Release
+            to draw all 30 slices and restore full counts.
+          </p>
+        )}
         {shell === -2 && des.length < 30 && !failed && (
           <p role="status">
             Partial sky · loading complete DES catalog ({des.length} / 30).

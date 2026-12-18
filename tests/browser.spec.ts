@@ -1024,6 +1024,15 @@ test("3D surveys · rotate, pick, trace Webb light and slice the complete DES sa
   await expect(panel.locator("small")).toContainText("2,840,782", {
     timeout: 60000,
   });
+  await canvas.scrollIntoViewIfNeeded();
+  const rect = (await canvas.boundingBox())!;
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width * 0.6, rect.y + rect.height / 2);
+  await expect(panel.locator("small")).toContainText("DES DRAG PREVIEW");
+  await expect(panel.locator("small")).toContainText("346,746");
+  await page.mouse.up();
+  await expect(panel.locator("small")).toContainText("2,840,782");
   await panel.getByLabel("Volume thickness").fill("10");
   await expect(panel.locator("small")).not.toContainText("2,840,782");
   expect(errors).toEqual([]);

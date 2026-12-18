@@ -190,6 +190,14 @@ From Cosmic atlas choose Observable universe. The outer circle is the particle h
 
 Select a quasar in the 3D atlas and choose Trace light through time to compare the same redshift across cosmologies. The horizon view uses rounded [Planck 2018 parameters](https://arxiv.org/abs/1807.06209), H₀ = 67.4 km/s/Mpc, Ωₘ = 0.315, T₀ = 2.7255 K and N_eff = 3.046. It approximates neutrinos as massless. The diagram uses z★ = 1089.92 as a reference epoch. This is a simplified background calculation. It does not fit the microwave data. The independent test reference uses Astropy FlatLambdaCDM with those same assumptions. The radial grid used for the point overlay is checked against the full integral.
 
+### 3D survey performance
+
+Run the production server, then run `PLAYWRIGHT_BROWSERS_PATH=.browsers node tools/atlas/benchmark-volume.mjs` in the project. The test moves a pointer continuously on animation frames. It times successive writes to the survey canvas. The report records the number of observations actually drawn during motion, and the test waits for the original count to return after release.
+
+Three short baseline runs on the powered M4 Air measured median intervals of 33.3–33.4 ms with all 2,840,782 observations during rotation. The default selection measured 16.6–16.7 ms. The loaded full view now reuses the verified, seeded 100,000-record DES preview during pointer movement. The remainder of the survey layers stay unchanged. The full set returns at release. The preview label and count are visible throughout movement. A single redshift slice remains complete during rotation.
+
+These are headless canvas timings. They exclude screen presentation, final refinement and the cost of first loading the surveys. They cannot establish a device-wide frame rate, thermal stability or GPU memory compliance.
+
 ### Hubble Ultra Deep Field
 
 Open Cosmic atlas → Deep field. Click a catalog marker or use the source menu. The Hubble XDF display maps the 60 milliarcsecond ACS F775W, F606W and F435W images to red, green and blue with a nonlinear stretch. Coordinates use the native [XDF](https://archive.stsci.edu/hlsps/xdf/) WCS. Brightness in the display JPEG is unsuitable for photometry. A catalog position alone cannot establish that a visible neighbor is the counterpart. Read the HST association, exposure and redshift confidence.
