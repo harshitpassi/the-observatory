@@ -1,0 +1,27 @@
+{
+  "VoidFinder-nsa_v1_0_1_Planck2018_comoving_maximal.txt": {
+    "url": "https://zenodo.org/api/records/11043278/files/VoidFinder-nsa_v1_0_1_Planck2018_comoving_maximal.txt/content",
+    "sha256": "98082b9973e491757ca854a519a3ecd98689d064b928c522ae31954d58604afc",
+    "md5": "1c770ccb0441f5c3cc7e9209feda12f8"
+  },
+  "VoidFinder-nsa_v1_0_1_Planck2018_comoving_holes.txt": {
+    "url": "https://zenodo.org/api/records/11043278/files/VoidFinder-nsa_v1_0_1_Planck2018_comoving_holes.txt/content",
+    "sha256": "9465f913d9efd0c7df88ad0ec039339e021b1ce2f3ca9aad3702dfbeefa98e21",
+    "md5": "d49a52273fd3818141dfc8b63f6ba2ca"
+  },
+  "NSA_main_mask.pickle": {
+    "url": "https://zenodo.org/api/records/11043278/files/NSA_main_mask.pickle/content",
+    "sha256": "523372fd0600e833cbfaa04b92109147efdf2af1e13867f232b8e74646c9f8fa",
+    "md5": "26795848b686186cf2aa09708097bfad"
+  },
+  "V2_REVOLVER-nsa_v1_0_1_Planck2018_zobovoids.dat": {
+    "url": "https://zenodo.org/api/records/11043278/files/V2_REVOLVER-nsa_v1_0_1_Planck2018_zobovoids.dat/content",
+    "sha256": "c5d4637892ad568dc6ecec24c6c329b21025f9eef81301390c521b5f65e42faf",
+    "md5": "b1b791ed238a85f9c04b4ce8a21e2811"
+  },
+  "V2_VIDE-nsa_v1_0_1_Planck2018_zobovoids.dat": {
+    "url": "https://zenodo.org/api/records/11043278/files/V2_VIDE-nsa_v1_0_1_Planck2018_zobovoids.dat/content",
+    "sha256": "486a3cc057db2c6229dbc26a080e84f8bba8810ab3ab2eceaeb1b4e73a02f3e0",
+    "md5": "36de19d8800fd68d83f72bd9ada79baf"
+  }
+}

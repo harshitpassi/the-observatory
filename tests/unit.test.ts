@@ -428,3 +428,35 @@ test("the quasar projection tracks the full radiation model across its radial gr
     );
   expect(() => surveyRadius(7.1)).toThrow();
 });
+import { lightPath, pathAt } from "../src/sky/lightPath";
+test("light from the highest redshift JADES example meets the observer today", () => {
+  const path = lightPath(13.2);
+  expect(path[0].photon).toBeCloseTo(path[0].source, 10);
+  expect(path[0].age).toBeCloseTo(0.32015853, 6);
+  expect(path[0].stretch).toBe(1);
+  expect(path.at(-1)?.photon).toBe(0);
+  expect(path.at(-1)?.source).toBeCloseTo(33.27022, 4);
+  expect(path.at(-1)?.stretch).toBeCloseTo(14.2, 9);
+  for (let i = 1; i < path.length; i++) {
+    const prev = path[i - 1],
+      cur = path[i];
+    expect(cur.age).toBeGreaterThan(prev.age);
+    expect(cur.source).toBeGreaterThan(prev.source);
+    expect(cur.photon * (1 + cur.z)).toBeLessThan(prev.photon * (1 + prev.z));
+  }
+  expect(() => pathAt(7, 3)).toThrow();
+  expect(() => pathAt(3000, 4000)).toThrow();
+});
+import { covered, sectionRadius } from "../src/atlas/voids";
+test("masked positions and off-plane spheres cannot create a void detection", () => {
+  const mask = Array(360 * 180).fill("0");
+  mask[90] = "1";
+  const map = { mask: mask.join(""), bounds: [0, 332] as [number, number] };
+  expect(covered(map, 100, 0, 0)).toBe(true);
+  expect(covered(map, 100, -1, 0)).toBe(false);
+  expect(covered(map, 333, 0, 0)).toBe(false);
+  expect(covered(map, 0, 0, 0)).toBe(false);
+  expect(sectionRadius(5, 3)).toBe(4);
+  expect(sectionRadius(5, -3)).toBe(4);
+  expect(sectionRadius(5, 5.1)).toBe(0);
+});

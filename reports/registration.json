@@ -1,0 +1,32 @@
+{
+  "hubbleToWebbPixels": [
+    -1.0741319246590137,
+    4.169510617852211
+  ],
+  "training": 496,
+  "holdout": 559,
+  "medianBefore": 4.364187557146213,
+  "medianAfter": 0.41790368821114243,
+  "p90After": 1.6523031517076439,
+  "checks": {
+    "hudf": {
+      "pairs": 703,
+      "medianOffsetPixels": [
+        -0.06076015996404749,
+        -0.04881047662911442
+      ]
+    },
+    "jades": {
+      "pairs": 545,
+      "medianOffsetPixels": [
+        0.007414163815155916,
+        -0.032321800944373535
+      ]
+    }
+  },
+  "images": [
+    "4173e6a8d6c2638ab4a3bce2cb7b76be7e41e6bedb0fde72e5ce7bcbee430da4",
+    "8e5c5a67455202569a21ba7b80956c841d356997138c20040f18cd230961311f"
+  ],
+  "recipe": "Mutual bright peaks within 8 display pixels, alternating 250-pixel tiles withheld. Translation only, in x right / y down, 60 mas per pixel. No coordinate or photometry edits."
+}

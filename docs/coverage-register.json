@@ -204,8 +204,14 @@
           "name": "DES follow-up",
           "url": "https://academic.oup.com/mnras/article/510/1/216/6468992",
           "use": "Alternate Eridanus profile and limitations"
+        },
+        {
+          "name": "VAST SDSS DR7 v1.3.1",
+          "url": "https://doi.org/10.5281/zenodo.11043278",
+          "use": "VoidFinder components, directional mask, VIDE and REVOLVER definitions"
         }
-      ]
+      ],
+      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Density corrections and survey-specific profiles remain open."
     },
     {
       "id": "S6",
@@ -244,9 +250,14 @@
           "name": "MUSE HUDF DR2",
           "url": "https://amused.univ-lyon1.fr/project/UDF/",
           "use": "Source records, line fits, redshift revisions, exposure and example spectrum"
+        },
+        {
+          "name": "JADES at MAST",
+          "url": "https://archive.stsci.edu/hlsp/jades",
+          "use": "GOODS-S NIRCam science mosaics and NIRSpec targets, spectra, confidence and repeat associations"
         }
       ],
-      "implementation": "Partial Hubble XDF and MUSE DR2 pilot, see reports/hudf.json"
+      "implementation": "Partial Hubble XDF, MUSE DR2 and JADES NIRCam DR2 / NIRSpec DR4 coverage on the XDF grid."
     },
     {
       "id": "S7",
@@ -271,7 +282,8 @@
           "url": "https://www.esa.int/ga/articles/about-us/directorates/science/planck/planck-and-the-cosmic-microwave-background",
           "use": "Last scattering and observational limits"
         }
-      ]
+      ],
+      "implementation": "WMAP ILC temperature, approximate background cosmology and photon propagation timeline. Planck maps and matched uncertainty products remain open."
     },
     {
       "id": "S8",

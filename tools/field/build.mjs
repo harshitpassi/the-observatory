@@ -18,4 +18,8 @@ if (!process.env.FIELD_PYTHON)
     "-r",
     "tools/field/requirements.txt",
   ]);
-run(python, ["tools/field/prepare.py"]);
+if (process.argv.includes("--jades")) {
+  run(python, ["-B", "tools/field/jades_catalog.py"]);
+  run(python, ["-B", "tools/field/nircam.py"]);
+  run(python, ["-B", "tools/field/register.py"]);
+} else run(python, ["tools/field/prepare.py"]);

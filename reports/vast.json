@@ -1,0 +1,29 @@
+{
+  "catalog": "a27449dd5f8cfc9d2367774f5a4dd05a86af808fea74e2831e5518a4a5369e19",
+  "release": "Douglass, Veyrat & BenZvi · VAST SDSS DR7 v1.3.1 · Planck 2018",
+  "url": "https://doi.org/10.5281/zenodo.11043278",
+  "license": "CC BY 4.0",
+  "paper": "https://doi.org/10.3847/1538-4365/acabcf",
+  "holes": 39735,
+  "bounds": [
+    0,
+    332.3856506347656
+  ],
+  "summary": {
+    "VoidFinder": {
+      "count": 1163,
+      "interior": 805,
+      "medianEffectiveRadius": 15.473520331583037
+    },
+    "VIDE": {
+      "count": 531,
+      "interior": 297,
+      "medianEffectiveRadius": 16.27164000572428
+    },
+    "REVOLVER": {
+      "count": 518,
+      "interior": 302,
+      "medianEffectiveRadius": 19.264339922852415
+    }
+  }
+}

@@ -339,7 +339,8 @@ export function App() {
   }
   const chrome = !hidden && !(speed && idle && !drawer);
   return (
-    <main>
+    <>
+    <main inert={atlas}>
       <section
         aria-label={mode + " — " + caption}
         onPointerDown={(e) => {
@@ -757,8 +758,9 @@ export function App() {
           }}
         />
       )}
-      {atlas && <Atlas exit={() => wide(false)} />}
     </main>
+    {atlas && <Atlas exit={() => wide(false)} />}
+    </>
   );
 }
 if (document.getElementById("root"))

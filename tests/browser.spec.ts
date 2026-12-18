@@ -247,3 +247,148 @@ test("deep field · native Hubble grid, measured spectrum and revised redshift",
   await page.keyboard.press("Escape");
   await expect(field).toHaveCount(0);
 });
+
+test("JWST · NIRSpec repeats, uncertain redshifts and the early universe", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cosmic atlas ↗" }).click();
+  await page.getByRole("button", { name: "Deep field", exact: true }).click();
+  await page.getByRole("button", { name: "JWST · infrared" }).click();
+  const panel = page.locator(".jades");
+  await expect(panel.locator("h2")).toContainText("20128771", {
+    timeout: 15000,
+  });
+  await expect(
+    panel.getByLabel("NIRSpec observation").locator("option"),
+  ).toHaveCount(61);
+  await expect(panel.locator(".fieldValues")).toContainText("320 Myr");
+  await panel.getByLabel("Prism wavelength sample").fill("250");
+  await expect(panel.locator(".samples output")).toContainText(
+    "2.7863 µm · 0.224 ± 0.0907",
+  );
+  await panel.getByRole("button", { name: /deephst · 17400/ }).click();
+  await expect(panel.locator("h2")).toContainText("17400");
+  await expect(panel.getByText(/NIRCam DR3 #128771/)).toBeVisible();
+  await panel
+    .getByRole("button", { name: "Trace light through time ↗" })
+    .click();
+  await expect(page.getByText("z = 13.20", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel.locator("h2")).toContainText("17400");
+  await panel.getByLabel("JADES target filter").selectOption("unknown");
+  await expect(panel.locator(".fieldValues")).toHaveCount(0);
+  await expect(panel.getByText(/No usable positive redshift/)).toBeVisible();
+  await panel.getByLabel("JADES target filter").selectOption("tentative");
+  await expect(panel.getByText(/treat distance as a hypothesis/)).toBeVisible();
+  await panel.getByRole("button", { name: "z 9.69 oxygen" }).click();
+  await expect(panel.locator(".lineList")).toContainText("O3_5007");
+  await page.screenshot({ path: "reports/jades-oxygen.jpg" });
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+});
+test("cosmic timeline · opacity, light propagation and present-day arrival", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page
+    .getByRole("button", { name: "Observable universe", exact: true })
+    .click();
+  await page.getByText("Cosmic timeline", { exact: true }).click();
+  await page.getByRole("button", { name: /First nuclei/ }).click();
+  await expect(page.getByText(/no clear path/)).toBeVisible();
+  await expect(page.getByLabel("Photon journey")).toHaveCount(0);
+  await page.getByText("Start at last scattering").click();
+  await expect(page.getByLabel("Time axis")).toHaveValue("log");
+  await page.getByText("View WMAP ↗").click();
+  await expect(page.locator(".skyMap canvas")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Early galaxies/ }).click();
+  await expect(page.locator(".timeNumbers")).toContainText("320.2 Myr");
+  await page.getByText("Play light path").click();
+  await expect(page.getByLabel("Photon journey")).not.toHaveValue("0");
+  await page.getByText("Arrive today").click();
+  await expect(page.locator(".timeNumbers")).toContainText("0.000 Gly");
+  await expect(page.locator(".timeNumbers")).toContainText("14.200×");
+  await page.getByText("Horizon map").click();
+  await expect(page.getByText("z = 13.20", { exact: true })).toBeVisible();
+});
+test("void catalogs · mask, boundary exclusion and definitions", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByRole("button", { name: "Void catalogs" }).click();
+  const panel = page.getByRole("dialog", { name: "Void catalogs" });
+  await expect(panel.getByText("VoidFinder #4", { exact: true })).toBeVisible();
+  await expect(panel.getByLabel("Void record").locator("option")).toHaveCount(
+    1163,
+  );
+  await panel.locator("canvas").click({ position: { x: 3, y: 3 } });
+  await expect(panel.getByText(/coverage unknown/)).toBeVisible();
+  await panel.getByLabel(/Include boundary/).uncheck();
+  await expect(panel.getByLabel("Void record").locator("option")).toHaveCount(
+    805,
+  );
+  await panel.getByRole("button", { name: /VIDE/ }).click();
+  await expect(panel.getByLabel("Void record").locator("option")).toHaveCount(
+    297,
+  );
+  await expect(panel.getByText(/equal-volume spheres/)).toBeVisible();
+  await panel.getByRole("button", { name: /REVOLVER/ }).click();
+  await expect(panel.getByLabel("Void record").locator("option")).toHaveCount(
+    302,
+  );
+  await panel.getByLabel("Void slice Z").fill("180");
+  await expect(panel.getByLabel("Void slice Z")).toHaveValue("180");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+});
+test("Hubble and Webb · common grid and instrument comparison", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cosmic atlas ↗" }).click();
+  await page.getByRole("button", { name: "Deep field", exact: true }).click();
+  await page.getByRole("button", { name: "JWST · infrared" }).click();
+  const panel = page.locator(".jades");
+  await expect(panel.locator(".brightness")).toContainText("F444W", {
+    timeout: 18000,
+  });
+  const view = panel.locator(".fieldImage");
+  const initial = await view.getAttribute("viewBox");
+  const direction = await panel.locator(".fieldDirection").innerText();
+  await panel.getByRole("button", { name: "Compare", exact: true }).click();
+  await panel.getByLabel("Image split").fill("63");
+  await expect(view.locator("image")).toHaveCount(3);
+  await expect(view.locator("image").first()).toHaveAttribute(
+    "transform",
+    /translate/,
+  );
+  await panel.getByLabel("Align peaks").uncheck();
+  await expect(view.locator("image").first()).not.toHaveAttribute(
+    "transform",
+    /translate/,
+  );
+  await panel.getByLabel("Align peaks").check();
+  await expect(view).toHaveAttribute("viewBox", initial!);
+  await expect(panel.locator(".fieldDirection")).toHaveText(direction);
+  await panel.getByRole("button", { name: "Hubble", exact: true }).click();
+  await expect(view.locator("image")).toHaveCount(1);
+  await panel.getByRole("button", { name: "Webb", exact: true }).click();
+  await expect(view.locator("image")).toHaveCount(2);
+  await expect(view).toHaveAttribute("viewBox", initial!);
+  await page.getByRole("button", { name: "MUSE · optical" }).click();
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await page
+    .getByRole("dialog", { name: "Hubble Ultra Deep Field" })
+    .getByRole("button", { name: "Compare", exact: true })
+    .click();
+  await expect(page.locator(".fieldImage image")).toHaveCount(3, {
+    timeout: 15000,
+  });
+  await expect(page.locator(".fieldRead h2")).toContainText("#1037");
+});

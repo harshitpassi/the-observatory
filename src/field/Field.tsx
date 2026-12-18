@@ -1,3 +1,6 @@
+import { useComparison } from "./Comparison";
+import { read } from "./resource";
+import { Jades } from "./Jades";
 import { useEffect, useState } from "react";
 import release from "../../reports/hudf.json";
 import { epoch } from "../sky/cosmology";
@@ -28,22 +31,12 @@ type Spectrum = {
   step: number;
 };
 type Dataset = { rows: Entry[]; size: number; spectrum: Spectrum };
-async function read(hash: string, ext: string, signal: AbortSignal) {
-  const result = await fetch("/cache/" + hash + "." + ext, { signal });
-  if (!result.ok) throw Error("Missing field");
-  const bytes = await result.arrayBuffer();
-  const checksum = Array.from(
-    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-    (x) => x.toString(16).padStart(2, "0"),
-  ).join("");
-  if (checksum !== hash) throw Error("Field checksum mismatch");
-  return bytes;
-}
 type Props = {
   close: () => void;
   trace: (source: { name: string; z: number }) => void;
 };
 export function Field({ close, trace }: Props) {
+  const [webb, switchTo] = useState(false);
   const [data, load] = useState<Dataset>(),
     [error, fail] = useState(false);
   useEffect(() => {
@@ -71,11 +64,19 @@ export function Field({ close, trace }: Props) {
     >
       <div className="fieldHead">
         <div>
-          <small>THE OBSERVATORY　 /　 HST × VLT</small>
+          <small>THE OBSERVATORY　 /　 HST × VLT × JWST</small>
           <h1>Hubble Ultra Deep Field</h1>
         </div>
         <button autoFocus onClick={close}>
           ← Cosmic atlas
+        </button>
+      </div>
+      <div className="fieldModes">
+        <button aria-pressed={!webb} onClick={() => switchTo(false)}>
+          MUSE · optical
+        </button>
+        <button aria-pressed={webb} onClick={() => switchTo(true)}>
+          JWST · infrared
         </button>
       </div>
       {error ? (
@@ -84,7 +85,12 @@ export function Field({ close, trace }: Props) {
           data:field.
         </p>
       ) : data ? (
-        <Explorer data={data} trace={trace} />
+        <>
+          <div hidden={webb}>
+            <Explorer data={data} trace={trace} />
+          </div>
+          {webb && <Jades trace={trace} />}
+        </>
       ) : (
         <p>Verifying the Hubble image and MUSE spectra…</p>
       )}
@@ -92,6 +98,7 @@ export function Field({ close, trace }: Props) {
   );
 }
 function Explorer({ data, trace }: { data: Dataset; trace: Props["trace"] }) {
+  const comparison = useComparison("Hubble");
   const [row, select] = useState(() => data.rows.find((v) => v.id === 1037)!),
     [zoom, magnify] = useState(3),
     [show, toggle] = useState(true),
@@ -159,10 +166,11 @@ function Explorer({ data, trace }: { data: Dataset; trace: Props["trace"] }) {
           </label>
           <span>{(span * 0.06).toFixed(1)}″ across</span>
         </div>
+        {comparison.controls}
         <svg
           className="fieldImage"
           role="img"
-          aria-label="Hubble XDF, north up and east left. Select a source near its marker."
+          aria-label="Deep field, north up and east left. Select a source near its marker."
           viewBox={[x, y, span, span].join(" ")}
           onClick={(e) => {
             const b = e.currentTarget.getBoundingClientRect(),
@@ -180,11 +188,7 @@ function Explorer({ data, trace }: { data: Dataset; trace: Props["trace"] }) {
             if (found) go(found);
           }}
         >
-          <image
-            href={"/cache/" + release.image + ".jpg"}
-            width={size}
-            height={size}
-          />
+          {comparison.layers(x, y, span)}
           {mask && (
             <image
               href={"/cache/" + release.footprint + ".png"}
@@ -245,6 +249,7 @@ function Explorer({ data, trace }: { data: Dataset; trace: Props["trace"] }) {
             #{row.id}
           </text>
         </svg>
+        {comparison.caption()}
         <p>
           North up · East left · 0.06″ per native pixel ·{" "}
           <span style={{ color: "#7fe8df" }}>High</span> /{" "}

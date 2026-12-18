@@ -1,0 +1,15 @@
+{
+  "image": "8e5c5a67455202569a21ba7b80956c841d356997138c20040f18cd230961311f",
+  "missing": "31a3da82f0363501a9ad108306f79cc59c09bac0dae363ffe5ec8ea88c888105",
+  "brightness": "798b42bb805d2e8acc8be0266baae96c7430fc515b99f6a399b1cebb867f9464",
+  "size": 5250,
+  "sources": [
+    "https://archive.stsci.edu/hlsps/jades/dr2/goods-s/images/hlsp_jades_jwst_nircam_goods-s-deep_f150w_v2.0_drz.fits",
+    "https://archive.stsci.edu/hlsps/jades/dr2/goods-s/images/hlsp_jades_jwst_nircam_goods-s-deep_f277w_v2.0_drz.fits",
+    "https://archive.stsci.edu/hlsps/jades/dr2/goods-s/images/hlsp_jades_jwst_nircam_goods-s-deep_f444w_v2.0_drz.fits"
+  ],
+  "validPixels": 22631492,
+  "targetCount": 1984,
+  "maxInterpolationErrorPixels": 6.709515940428126e-09,
+  "recipe": "JADES DR2 SCI, 4 subpixel samples per HST pixel. Reject zero or nonfinite contributors. F444W/F277W/F150W as RGB with asinh display. Surface brightness at nearest original pixel in MJy/sr, no aperture or background correction."
+}

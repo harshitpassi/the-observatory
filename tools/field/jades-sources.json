@@ -1,0 +1,250 @@
+{
+  "dr4.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/catalogs/hlsp_jades_jwst_nirspec_goods-s_clear-prism-gratings-line-fluxes_v1.2_catalog.fits",
+    "sha256": "66ace5283627cf4bc67f0a62a778f1463375d0937eb27d5700ff120163e22b2f"
+  },
+  "goods-s-deephst_2773.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00002773_clear-prism_v2.0_x1d.fits",
+    "sha256": "9632bb19baf04423efa9c91aecc6020f7eae5237a622db0bea14b43ee962f100"
+  },
+  "goods-s-mediumhst_5173.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00005173_clear-prism_v2.0_x1d.fits",
+    "sha256": "cb0aecdf0ee3c3867d052940253b5e87f02176e52734d95fbadf42f0b8af11e5"
+  },
+  "goods-s-mediumhst_6139.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00006139_clear-prism_v2.0_x1d.fits",
+    "sha256": "f753541530bccff4ab92b983a9cc2aa15280c3b7dfb6704ff1f184e953985daa"
+  },
+  "goods-s-deephst_6438.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00006438_clear-prism_v2.0_x1d.fits",
+    "sha256": "aba0e1dd30e5a278f7fde0971b2b8f51c9370ccc983596642154d09b0b8b84ba"
+  },
+  "goods-s-deephst_8013.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00008013_clear-prism_v2.0_x1d.fits",
+    "sha256": "3b05834b803130d42f13973a54443cafd7082061cc4014ac39f7b9e22d223459"
+  },
+  "goods-s-deephst_8079.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00008079_clear-prism_v2.0_x1d.fits",
+    "sha256": "93f74d80d2a63003bc64291ac9aea65f8833a39b25afaa66d63d1f541837834d"
+  },
+  "goods-s-deephst_8115.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00008115_clear-prism_v2.0_x1d.fits",
+    "sha256": "c3d2e56daa6982e8eafafa0bb9776ff2a766a3367f97750e79c8927fcb988fe7"
+  },
+  "goods-s-mediumhst_9315.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00009315_clear-prism_v2.0_x1d.fits",
+    "sha256": "c41c896f3e0c50847f00cb6c3c1eff62338599c71e21dd5db13241af9a631d16"
+  },
+  "goods-s-mediumhst_9442.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00009442_clear-prism_v2.0_x1d.fits",
+    "sha256": "d1412ba1f7f59d2a80825ab1c50cfe3d367aabb82017a67c6c65446132c78dfb"
+  },
+  "goods-s-mediumhst_9886.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00009886_clear-prism_v2.0_x1d.fits",
+    "sha256": "f062f64eeb265cefeec1f5ef4cba3d8c094218e4bfcea324004e874ce7766fb0"
+  },
+  "goods-s-mediumhst_9942.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00009942_clear-prism_v2.0_x1d.fits",
+    "sha256": "01eee831ef297c24222dfd348335ef951d6afbe281a4915450a305cf698412d8"
+  },
+  "goods-s-mediumhst_11547.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00011547_clear-prism_v2.0_x1d.fits",
+    "sha256": "3e79674b56f221eef29ce43cb299350d1d594142f7ffc8d89f198b21e45f4a81"
+  },
+  "goods-s-mediumhst_12637.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00012637_clear-prism_v2.0_x1d.fits",
+    "sha256": "66acfcb105dae914c87e377ab095e627991d457d4f16dde3de78502396d99858"
+  },
+  "goods-s-mediumhst_13905.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumhst/hlsp_jades_jwst_nirspec_goods-s-mediumhst-00013905_clear-prism_v2.0_x1d.fits",
+    "sha256": "f3da2040a55445c8cfa1810e22ba3632097d88b9335a782d611a729657c2ff64"
+  },
+  "goods-s-deephst_17400.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00017400_clear-prism_v2.0_x1d.fits",
+    "sha256": "0271e03a0756b05d0619c34469d6fdadd7996e7d8685f86e75734f24b55cc21c"
+  },
+  "goods-s-deephst_20961.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00020961_clear-prism_v2.0_x1d.fits",
+    "sha256": "294998b2afe959955ec98ba6e8e81edf68695f09d830b487f38c7b937eec41cd"
+  },
+  "goods-s-deephst_21842.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-00021842_clear-prism_v2.0_x1d.fits",
+    "sha256": "f72e61117c1a58ef9906a307ef61cf749ed8f0ecc7e5db1174959f03bd904472"
+  },
+  "goods-s-mediumjwst_31803.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00031803_clear-prism_v2.0_x1d.fits",
+    "sha256": "add134ab25c2d00f59e47e686fc6b42ed10fae2e5fc87aadb91bc79392ccf39d"
+  },
+  "goods-s-mediumjwst_36424.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00036424_clear-prism_v2.0_x1d.fits",
+    "sha256": "99cd180468101aa59f26ec2151b1f95ebf385e8ad886bc8a4df13a0a812d1b56"
+  },
+  "goods-s-mediumjwst_43252.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00043252_clear-prism_v2.0_x1d.fits",
+    "sha256": "0901856f808255c1be9e871edc10a709afb5b037c97a01b66891923a87ecda7b"
+  },
+  "goods-s-mediumjwst_44713.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00044713_clear-prism_v2.0_x1d.fits",
+    "sha256": "48b20b2072113537168d47f28a22cc15e7594b744059eac6d3e1b85cea37b258"
+  },
+  "goods-s-mediumjwst_47100.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00047100_clear-prism_v2.0_x1d.fits",
+    "sha256": "fec11a2f697747681072d9dca64180d10ff7704f51cd663a524ec079ea59169c"
+  },
+  "goods-s-mediumjwst_60729.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00060729_clear-prism_v2.0_x1d.fits",
+    "sha256": "44639539ceba8211dac22d096bd4482e21595913892d263e814bbbdebadc4c90"
+  },
+  "goods-s-mediumjwst_90864.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00090864_clear-prism_v2.0_x1d.fits",
+    "sha256": "d1901fb14b18046b404ae0cc5d86574c3c724603a541a4ccd247ddc058a4ce40"
+  },
+  "goods-s-mediumjwst_135134.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00135134_clear-prism_v2.0_x1d.fits",
+    "sha256": "c9017e785c493ea6007bd3e2d7f114a11123765f6eee7f946f410272ff3694f3"
+  },
+  "goods-s-mediumjwst_286252.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-00286252_clear-prism_v2.0_x1d.fits",
+    "sha256": "bca4be5531412448d31746fa13c014e9e12cf5f5dfdeb900c0993ebf160a596a"
+  },
+  "goods-s-mediumjwst_10011541.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-10011541_clear-prism_v2.0_x1d.fits",
+    "sha256": "9adacc3152953d0809480dfa77821f36699696b375453bf293bf6a3a8b18442f"
+  },
+  "goods-s-ultradeep_10012131.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-10012131_clear-prism_v2.0_x1d.fits",
+    "sha256": "6cf8da6d5986aa85e9c406b1818ab7a97c6151e51338513fdf6aedff3de482d0"
+  },
+  "goods-s-deephst_10013682.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-10013682_clear-prism_v2.0_x1d.fits",
+    "sha256": "04eadf760036138f59ac295404b1c96ca0a9f57b48467afaba8db02fbfd47ca7"
+  },
+  "goods-s-deephst_10013905.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-10013905_clear-prism_v2.0_x1d.fits",
+    "sha256": "5f4b362d06080107a1da492947e933c000c76bda9c57b5ca67fccb2c4a65cc80"
+  },
+  "goods-s-deephst_10014177.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-10014177_clear-prism_v2.0_x1d.fits",
+    "sha256": "7ac140df74b3bdf56a0655db9ded0b408b66e57f3d97d5cf71d3ad96130e1561"
+  },
+  "goods-s-deephst_10014220.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-deephst/hlsp_jades_jwst_nirspec_goods-s-deephst-10014220_clear-prism_v2.0_x1d.fits",
+    "sha256": "ff2591eb74d6e5d34dfbc71a45c798559fde20228cacc1e13bc26adf2e6f2bd2"
+  },
+  "goods-s-mediumjwst_20046019.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20046019_clear-prism_v2.0_x1d.fits",
+    "sha256": "f9dd67872facdf1925e73ebe133101093cd8ff28f682fd04a105f836f49cc13a"
+  },
+  "goods-s-mediumjwst_20046866.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20046866_clear-prism_v2.0_x1d.fits",
+    "sha256": "af6fa075ffb44cee0046c09e3dfb43550f7d6831232c42a92c24c51f41421c23"
+  },
+  "goods-s-mediumjwst_20047266.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20047266_clear-prism_v2.0_x1d.fits",
+    "sha256": "39e92cba1d8c65086b367fd938918db5142ea6ed6f66e0ae688bea0697de6fc6"
+  },
+  "goods-s-mediumjwst_20053246.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20053246_clear-prism_v2.0_x1d.fits",
+    "sha256": "a816c237a25110b71261b9973a49c4fcaf8149e95c134fdef40afb1698a57c54"
+  },
+  "goods-s-mediumjwst_20079187.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20079187_clear-prism_v2.0_x1d.fits",
+    "sha256": "0bae5e002ef17ad3fe7633a4eeafc187ccfc4fc8d216fd8b7f8c2365dbc3deec"
+  },
+  "goods-s-mediumjwst_20085619.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20085619_clear-prism_v2.0_x1d.fits",
+    "sha256": "1c65bae72a9bebdcb45edec8b5206b255eb520016be3d23a761d3b12ad252234"
+  },
+  "goods-s-mediumjwst_20086025.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20086025_clear-prism_v2.0_x1d.fits",
+    "sha256": "35b84063923781ea01e5627a84a4db2524e6269692af3c4a98d608d11289fad6"
+  },
+  "goods-s-mediumjwst_20087739.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20087739_clear-prism_v2.0_x1d.fits",
+    "sha256": "0c27c40ac4622083c3ee286e542b656010826679ac0c0ecc89588d5630feb2e0"
+  },
+  "goods-s-mediumjwst_20088041.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20088041_clear-prism_v2.0_x1d.fits",
+    "sha256": "b14bb5b8a30c25c10dbdf73100faac1d1a46a07f5ca64d3cb90bebfaa7162188"
+  },
+  "goods-s-mediumjwst_20089745.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20089745_clear-prism_v2.0_x1d.fits",
+    "sha256": "b5854cce71af36bde263c2dc235d76b1401ead1435973cc9861b7749ef5f2879"
+  },
+  "goods-s-ultradeep_20096216.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-20096216_clear-prism_v2.0_x1d.fits",
+    "sha256": "c2f1d955d1ae379cd63262c1a55812f35d34472152ca7253f0b55b469b5b757a"
+  },
+  "goods-s-ultradeep_20100293.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-20100293_clear-prism_v2.0_x1d.fits",
+    "sha256": "b468546ea6bb9b2c09a1f6ebe8bd984e381cd7ade1971cfdd8bdc6247e18a0bb"
+  },
+  "goods-s-ultradeep_20110306.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-20110306_clear-prism_v2.0_x1d.fits",
+    "sha256": "7a60b0ab29ebc08f3b46855ee6ac60485ea780ae95615d7f64517517081a0047"
+  },
+  "goods-s-ultradeep_20111790.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-20111790_clear-prism_v2.0_x1d.fits",
+    "sha256": "86004c7e3ade3b9ba2729a9eba043fac220a661e25750086a73c06a8be5c6338"
+  },
+  "goods-s-mediumjwst_20117085.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20117085_clear-prism_v2.0_x1d.fits",
+    "sha256": "9c798a1e39d5184e6ddb216440dfc4c56a50431a553559a4506bbe9a2035c0a9"
+  },
+  "goods-s-ultradeep_20128771.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-20128771_clear-prism_v2.0_x1d.fits",
+    "sha256": "701c4940e0207897e468bb6a8ff52211fb834e66156b7f002248a78e5118a8b3"
+  },
+  "goods-s-ultradeep_20130158.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-20130158_clear-prism_v2.0_x1d.fits",
+    "sha256": "1488530dc54d702f8af5f193832bc75af56e66699f76e7b98fd50a43767f6dd7"
+  },
+  "goods-s-mediumjwst_20192042.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20192042_clear-prism_v2.0_x1d.fits",
+    "sha256": "ea0c5bfcad4d0012d80787b01dfdd87b5565ec772fbd94088d59a06c6fdf4e19"
+  },
+  "goods-s-mediumjwst_20211388.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-20211388_clear-prism_v2.0_x1d.fits",
+    "sha256": "30de64bbe4c1cd38e02f7169e77199a78e9051d3ae05a4f853b60133d64e0474"
+  },
+  "goods-s-ultradeep_20213084.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-ultradeep/hlsp_jades_jwst_nirspec_goods-s-ultradeep-20213084_clear-prism_v2.0_x1d.fits",
+    "sha256": "53c4e229af8c0bb1c9cba3ec67b881d1dbaeafaa558e9a5c9d81ca746dff7a42"
+  },
+  "goods-s-mediumjwst_30087919.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30087919_clear-prism_v2.0_x1d.fits",
+    "sha256": "7d52edf5c2b1d58459143e1e7e0f27414e5fd55ef4967f08062d49962e97ad25"
+  },
+  "goods-s-mediumjwst_30099449.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30099449_clear-prism_v2.0_x1d.fits",
+    "sha256": "e9e60a75aecc013d13603e2a7a0f4f998f21ad4ff64becf02617b51b68fde0f3"
+  },
+  "goods-s-mediumjwst_30139499.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30139499_clear-prism_v2.0_x1d.fits",
+    "sha256": "82221132dfff5bfdff6b88708c85a81bd4e530b8b05c159141e7430a2ef4b9a2"
+  },
+  "goods-s-mediumjwst_30141478.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30141478_clear-prism_v2.0_x1d.fits",
+    "sha256": "f1677b30c5cc74a7163a9baed88a0b355bd03f7d813e959fd7cb507e67ee641b"
+  },
+  "goods-s-mediumjwst_30141745.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30141745_clear-prism_v2.0_x1d.fits",
+    "sha256": "59cd1857d3752a8beb55e7c780ca6b37d294c3c07ac081c769ec836b16ab3607"
+  },
+  "goods-s-mediumjwst_30142058.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30142058_clear-prism_v2.0_x1d.fits",
+    "sha256": "a8eba964a6916805f6acafbfab14ebb67894b70433c261dc532dde6bcfcbb2ad"
+  },
+  "goods-s-mediumjwst_30142600.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30142600_clear-prism_v2.0_x1d.fits",
+    "sha256": "bd295b4a71c11cc5ee0598471c94188b209478200ce321814b8b2fad95f80678"
+  },
+  "goods-s-mediumjwst_30147912.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30147912_clear-prism_v2.0_x1d.fits",
+    "sha256": "939d3fa851ad657e913ad7fb3fa3e830efdc6ba4115c20cd60ece4915ddafbf4"
+  },
+  "goods-s-mediumjwst_30149608.fits": {
+    "url": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/spectra/clear-prism/goods-s-mediumjwst/hlsp_jades_jwst_nirspec_goods-s-mediumjwst-30149608_clear-prism_v2.0_x1d.fits",
+    "sha256": "adcf6daeaf5d44b0479865157fc720c069d0c7938a22a60f5d7d89034d2f788e"
+  }
+}

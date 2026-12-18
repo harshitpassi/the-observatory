@@ -1,0 +1,16 @@
+{
+  "catalog": "c38b0cfa7f62b864caac9be20bc9dfaa7806934b4f5d73df2e3b7b7fafe16ed9",
+  "targets": 1984,
+  "spectra": 61,
+  "flags": {
+    "A": 948,
+    "B": 83,
+    "C": 189,
+    "D": 173,
+    "E": 591
+  },
+  "samples": 43066,
+  "lineFits": 6321,
+  "source": "https://archive.stsci.edu/hlsps/jades/dr4/goods-s/catalogs/hlsp_jades_jwst_nirspec_goods-s_clear-prism-gratings-line-fluxes_v1.2_catalog.fits",
+  "selection": "JADES DR4 GOODS-S v1.2 target centers within the XDF 5250-square pixel grid. EXTRACT5PIX1D PRISM v2.0 for A/B/C at z >= 7. R100_5pix line fluxes with finite positive errors and S/N >= 3. Repeats retained by Unique_ID."
+}

@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow at least 2 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 6 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -19,6 +19,8 @@ npm run data:atlas
 npm run data:quasars
 npm run data:sky
 npm run data:field
+npm run data:jades
+npm run data:voids
 npm run ephemeris:month
 npm run data:planets
 npm run data:sync -- --target Jupiter --target Europa
@@ -100,3 +102,21 @@ Choose Oxygen doublet for source 1037. Select a line, inspect its measured spect
 The [MUSE HUDF DR2 archive](https://amused.univ-lyon1.fr/project/UDF/) provides the source and line tables, historical changes, reference spectrum and mosaic exposure map. See [Bacon et al.](https://arxiv.org/abs/2211.08493) for confidence classes, fitting and units. The footprint overlay marks positive exposure in the mosaic only. It cannot be used as a completeness correction. Sources from MXDF and UDF10 carry their individual depths. The displayed 10,166 fits include blends and components and must not be counted as separate galaxies or summed indiscriminately.
 
 The field builder uses curl and Python 3.9–3.12. It installs the pinned dependencies into .venv-field on first use. Set FIELD_PYTHON to an existing compatible interpreter with those dependencies to skip installation. Six publisher products use about 345 MiB before conversion. Input URLs and SHA-256 digests are in tools/field/sources.json. Run npm run data:field before npm run build. The verification command checks input hashes, rendered derivatives and reference measurements.
+
+### Webb and the early universe
+
+Choose Deep field → JWST · infrared. The [JADES release](https://archive.stsci.edu/hlsp/jades) supplies NIRCam DR2 images and NIRSpec DR4 spectra. Switch between Hubble, Webb and Compare on either spectroscopy tab. Move the split while keeping the target coordinates fixed. The three Webb channels show F444W, F277W and F150W. They are independently stretched for visibility. Different wavelength response and resolution affect apparent brightness. A blue-gray patch marks missing or zero-valued contributors in the science images. This conservative display mask cannot measure exposure time or survey completeness.
+
+NIRCam data use the same XDF grid for display. The builder reads selected SCI rows from the three MAST FITS files, about 3.15 GB in total, and samples four subpixels per output pixel. Keep this local cache for reproducible rebuilds. The range manifest pins every segment. The Align peaks control applies a translation to the comparison image only. The selected catalog stays on its own instrument grid. We fit 496 mutually nearest bright peaks and withheld 559 pairs in alternating spatial tiles. The median separation fell from 4.36 to 0.42 display pixels. This is a relative registration check with a selected sample. Morphology changes between filters and absolute coordinate errors still matter. See [Bacon et al. section 2](https://arxiv.org/abs/2211.08493) for the HST astrometry discussion. The readout uses the nearest original pixel in MJy/sr. A pixel includes background and noise and cannot replace calibrated aperture photometry.
+
+The NIRSpec table includes all 1,984 observation records inside the XDF rectangle. Unique_ID preserves observing tier and target number. Repeated visits can share a DR3 NIRCam match. Such links are positional associations. Do not count records as unique galaxies. Grade A and B use robust line evidence, C includes breaks and weaker features, D is tentative and E has no spectroscopic redshift. Nonpositive values never receive an inferred distance. The local archive includes 61 five-pixel PRISM spectra for A–C observations at redshift 7 and above. The cursor uses the actual wavelength samples. The displayed one-sigma uncertainty comes from FLUX_ERR. Missing samples break the curve. The amber line is a prediction based on the published redshift. See the [release notes](https://archive.stsci.edu/hlsps/jades/hlsp_jades_readme.txt) for the full selection and extraction conventions.
+
+Choose Trace light through time → Cosmic timeline to see how the modeled distance to a photon differs from that to its source. The source follows the expansion. The photon follows the radial light path that reaches us today. Both proper distances use the scale factor at each time. The timeline separates inferred elemental abundances before last scattering from light that can reach us directly. It does not attempt to simulate radiative transfer or predict how individual galaxies evolve.
+
+### Comparing cosmic voids
+
+Open Cosmic atlas → Void catalogs. The [VAST v1.3.1 release](https://doi.org/10.5281/zenodo.11043278) by Kelly Douglass, Dahlia Veyrat and Segev BenZvi supplies three Planck 2018 interpretations of SDSS DR7 to redshift 0.114. The local JSON conversion, sectional views and edge filter adapt the original catalogs under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [published methods](https://doi.org/10.3847/1538-4365/acabcf).
+
+The slice uses equatorial Cartesian coordinates and comoving h⁻¹ Mpc. VoidFinder uses the union of measured catalog sphere sections. A maximal sphere is the published reference center. V² VIDE and REVOLVER are represented by equal-volume spheres around reported centers, so their silhouettes are approximate. Changing methods chooses the nearest center in three dimensions. These are alternative definitions of the same survey volume, and counts cannot be added.
+
+The released VoidFinder one-degree angular mask and radial limits bound both rendering and picking. The mask applies only to this comparison. It does not establish coverage for 2MRS, 2dFGRS or DR16Q. Excluding boundaries removes VoidFinder flags 1 and 2 and V² records above the 10 percent boundary-area threshold. The import reads fixed byte ranges of the hash-pinned mask without executing a pickle deserializer.

@@ -142,3 +142,33 @@
 .fieldPlot svg {
   cursor: crosshair;
 }
+.compareModes {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.compareModes button {
+  padding: 5px 10px;
+}
+.compareModes button[aria-pressed="true"] {
+  color: #93e6d5;
+  border-color: #75cbb9;
+}
+.compareModes input {
+  width: clamp(90px, 11vw, 190px);
+  accent-color: #93e6d5;
+}
+.imageCaption p {
+  font-size: 12px;
+}
+.imageCaption .brightness {
+  color: #98ded3;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+}
+.jades .fieldImage {
+  width: min(100%, 58vh);
+}

@@ -1,0 +1,82 @@
+.voids {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  z-index: 10;
+  background: #05090f;
+  padding: 3vh 5vw;
+}
+.voidGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 4vw;
+  max-width: 1400px;
+  margin: 1vh auto;
+  align-items: center;
+}
+.atlas .voidGrid canvas {
+  display: block;
+  position: static;
+  aspect-ratio: 760/456;
+  width: 100%;
+  height: auto;
+  margin: auto;
+  cursor: crosshair;
+}
+.voidGrid label {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.voidGrid input[type="range"] {
+  flex: 1;
+}
+.voidGrid input[type="checkbox"] {
+  height: 16px;
+  width: 16px;
+}
+.voidMethods {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.voidMethods button {
+  flex: 1;
+}
+.voidMethods b {
+  display: block;
+  font: 24px Georgia;
+  margin: 6px;
+}
+.voidMethods button[aria-pressed="true"] {
+  border-color: #82cabb;
+  color: #97e1d2;
+}
+.voidGrid h2 {
+  font: 28px Georgia;
+  margin: 14px 0 5px;
+}
+.voidGrid .fieldValues {
+  border-block: 1px solid #2c414d;
+  padding: 10px 0;
+  color: #afbccb;
+}
+.voidGrid p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.voidGrid .edgeInfo {
+  color: #efbe82;
+}
+.voidGrid select {
+  color-scheme: dark;
+  padding: 6px;
+}
+@media (max-width: 900px) {
+  .voidGrid {
+    grid-template-columns: 1fr;
+  }
+  .voidMethods button {
+    padding: 5px;
+  }
+}

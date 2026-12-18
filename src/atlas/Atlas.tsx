@@ -1,3 +1,4 @@
+import { VoidExplorer } from "./VoidExplorer";
 import { Field } from "../field/Field";
 import { Horizon } from "../sky/Horizon";
 import { loadQuasars, positions, distanceAt } from "./quasars";
@@ -58,6 +59,7 @@ const sources = [
   ],
 ];
 export function Atlas({ exit }: { exit: () => void }) {
+  const [voids, showVoids] = useState(false);
   const [sky, showSky] = useState(false);
   const [field, showField] = useState(false),
     [fieldSource, traceField] = useState<{ name: string; z: number }>();
@@ -72,7 +74,9 @@ export function Atlas({ exit }: { exit: () => void }) {
     [open, toggle] = useState(false),
     [notes, explain] = useState(false);
   const local = 10 ** cam.log < 1000 * AU;
-  const motion = useMotion(local && !album && !sky && !horizon && !field);
+  const motion = useMotion(
+    local && !album && !sky && !horizon && !field && !voids,
+  );
   const followed = motion.marks.find((m) => m.name === cam.selected);
   const jp = motion.marks.find((m) => m.name === "Jupiter")!.pos;
   const drawCam = local
@@ -242,6 +246,10 @@ export function Atlas({ exit }: { exit: () => void }) {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (voids) {
+        if (e.key === "Escape") showVoids(false);
+        return;
+      }
       if (sky) {
         if (e.key === "Escape") showSky(false);
         return;
@@ -338,6 +346,7 @@ export function Atlas({ exit }: { exit: () => void }) {
   );
   return (
     <div className="atlas">
+      {voids && <VoidExplorer close={() => showVoids(false)} />}
       {sky && <Microwave fromHorizon={horizon} close={() => showSky(false)} />}
       {field && (
         <div inert={horizon}>
@@ -368,7 +377,7 @@ export function Atlas({ exit }: { exit: () => void }) {
           />
         </div>
       )}
-      <div className="atlasWorld" inert={sky || horizon || field}>
+      <div className="atlasWorld" inert={sky || horizon || field || voids}>
         {album && (
           <Collection initialTarget={album} onClose={() => showAlbum("")} />
         )}
@@ -680,6 +689,14 @@ export function Atlas({ exit }: { exit: () => void }) {
           </nav>
           <nav className="deep">
             <small>VISIT</small>
+            <button
+              onClick={() => {
+                stop();
+                showVoids(true);
+              }}
+            >
+              Void catalogs
+            </button>
             <button
               onClick={() => {
                 stop();
