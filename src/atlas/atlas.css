@@ -210,3 +210,31 @@
   width: 100%;
   height: 100%;
 }
+.desStrip {
+  pointer-events: auto;
+  background: #04090ed9;
+  border: 1px solid #273b43;
+  border-radius: 9px;
+  padding: 8px 11px;
+  margin-top: 8px;
+  width: fit-content;
+  font-size: 12px;
+}
+.desStrip select {
+  color-scheme: dark;
+  color: #e9f8fa;
+  background: #172332;
+  padding: 5px;
+  border-radius: 6px;
+}
+.atlas .desStrip button {
+  font-size: 12px;
+  padding: 6px 9px;
+  margin-left: 10px;
+}
+.desStrip span {
+  color: #61f2c1;
+}
+.desStrip span:last-child {
+  color: #ff9774;
+}

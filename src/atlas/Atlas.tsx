@@ -1,3 +1,6 @@
+import { DesExplorer } from "./DesExplorer";
+import { desMark, findDes, loadDes, type DesLayer } from "./desSpace";
+import { bounds } from "./desProfile";
 import { ClusterBrowser } from "./ClusterBrowser";
 import { loadClusters, clusterMark, type Catalogs } from "./clusters";
 import { VoidExplorer } from "./VoidExplorer";
@@ -11,6 +14,7 @@ import planetFrames from "../../data/curated/planets.json";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 
 import {
+  direction,
   AU,
   MPC,
   centerFor,
@@ -61,6 +65,7 @@ const sources = [
   ],
 ];
 export function Atlas({ exit }: { exit: () => void }) {
+  const [desOpen, openDes] = useState(false);
   const [clusterId, openClusters] = useState(""),
     [clusterData, storeClusters] = useState<Catalogs>(),
     [clusterError, clusterFail] = useState(false),
@@ -87,6 +92,31 @@ export function Atlas({ exit }: { exit: () => void }) {
         : [],
     [clusterData],
   );
+  const [blend, includeSurveys] = useState(false);
+  const [slice, setSlice] = useState<number | null>(null),
+    [des, layer] = useState<DesLayer>(),
+    [desError, setDesError] = useState(false);
+  const pendingDes = useRef<DesLayer | undefined>(undefined);
+  useEffect(() => {
+    if (slice !== null && pendingDes.current?.bin === slice) {
+      layer(pendingDes.current);
+      pendingDes.current = undefined;
+      setDesError(false);
+      return;
+    }
+    layer(undefined);
+    setDesError(false);
+    if (slice === null) return;
+    const controller = new AbortController();
+    loadDes(slice, controller.signal)
+      .then((v) => {
+        if (!controller.signal.aborted) layer(v);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDesError(true);
+      });
+    return () => controller.abort();
+  }, [slice]);
   const [voidTarget, aimVoid] = useState("");
   const [voids, showVoids] = useState(false);
   const [sky, showSky] = useState<boolean | "cold">(false);
@@ -104,7 +134,14 @@ export function Atlas({ exit }: { exit: () => void }) {
     [notes, explain] = useState(false);
   const local = 10 ** cam.log < 1000 * AU;
   const motion = useMotion(
-    local && !clusterId && !album && !sky && !horizon && !field && !voids,
+    local &&
+      !desOpen &&
+      !clusterId &&
+      !album &&
+      !sky &&
+      !horizon &&
+      !field &&
+      !voids,
   );
   const followed = motion.marks.find((m) => m.name === cam.selected);
   const jp = motion.marks.find((m) => m.name === "Jupiter")!.pos;
@@ -121,7 +158,8 @@ export function Atlas({ exit }: { exit: () => void }) {
       }
     : cam;
   const { data, galaxies, status } = useSurvey(catalog, cam);
-  const distant = 10 ** cam.log > 4800 * MPC;
+  const desOnly = slice !== null && !blend && 10 ** cam.log > 10 * MPC;
+  const distant = !desOnly && 10 ** cam.log > 4800 * MPC;
   const [qs, setQs] = useState<ReturnType<typeof positions>>(),
     [minZ, filterZ] = useState(3),
     [missing, setMissing] = useState(false);
@@ -146,12 +184,24 @@ export function Atlas({ exit }: { exit: () => void }) {
   const base = useMemo(
     () => ({
       ...fixed,
+      des: des?.bin === slice ? des : undefined,
       clusters: overlay ? clusterMarks : [],
-      galaxies,
-      quasars,
+      galaxies: desOnly ? [] : galaxies,
+      deep: desOnly ? new Float32Array() : fixed.deep,
+      quasars: desOnly ? [] : quasars,
       marks: [...motion.marks, ...fixed.marks.slice(motion.marks.length)],
     }),
-    [fixed, galaxies, motion.marks, quasars, overlay, clusterMarks],
+    [
+      fixed,
+      galaxies,
+      motion.marks,
+      quasars,
+      overlay,
+      clusterMarks,
+      des,
+      slice,
+      desOnly,
+    ],
   );
   const layers = useMemo(() => {
       const current =
@@ -209,12 +259,22 @@ export function Atlas({ exit }: { exit: () => void }) {
       document.removeEventListener("visibilitychange", redraw);
     };
   }, [cam, layers]);
-  function fly(log: number, mark?: Mark) {
+  function openSlice(bin: number) {
+    setSlice(bin);
+    inspect(null);
+    const d = bin < 0 ? 1900 : distanceAt((bin + 6.5) / 40).mpc;
+    fly(
+      Math.log10((bin < 0 ? 5700 : 2.22 * d) * MPC),
+      undefined,
+      direction(35, -34).multiplyScalar(d * 0.65 * MPC),
+    );
+  }
+  function fly(log: number, mark?: Mark, focus?: Mark["pos"]) {
     stop();
     toggle(false);
     search("");
     explain(false);
-    const center = mark?.pos ?? centerFor(log);
+    const center = focus ?? mark?.pos ?? centerFor(log);
     const dest = {
       ...cam,
       center,
@@ -234,8 +294,9 @@ export function Atlas({ exit }: { exit: () => void }) {
       Math.log10(Math.max(1e-20, cam.center.distanceTo(center) * 2.4)),
     );
     const displaced =
+      !!focus ||
       !!mark ||
-      (!!cam.selected &&
+      ((!!cam.selected || slice !== null) &&
         cam.center.distanceTo(centerFor(cam.log)) > 10 ** cam.log * 0.01);
     const tick = (now: number) => {
       const u = clamp((now - startTime) / duration, 0, 1),
@@ -271,12 +332,19 @@ export function Atlas({ exit }: { exit: () => void }) {
         log,
         selected: a.selected === "Europa" ? "" : a.selected,
         center:
-          a.selected && a.selected !== "Europa" ? a.center : centerFor(log),
+          (a.selected && a.selected !== "Europa") ||
+          (desOnly && 10 ** log > 10 * MPC)
+            ? a.center
+            : centerFor(log),
       };
     });
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (desOpen) {
+        if (e.key === "Escape") openDes(false);
+        return;
+      }
       if (clusterId) {
         if (e.key === "Escape") openClusters("");
         return;
@@ -327,46 +395,85 @@ export function Atlas({ exit }: { exit: () => void }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const region = distant
-    ? "Distant quasars"
-    : width < 1000 * AU
-      ? "Solar system"
-      : width < 3
-        ? "Oort Cloud"
-        : width < 2200
-          ? "Nearby stars"
-          : width < 1.2e6
-            ? "Milky Way"
-            : width < 1.6e7
-              ? "Local Group"
-              : width < 500 * MPC
-                ? "Nearby universe"
-                : "Cosmic web";
-  const description = distant
-    ? missing
-      ? "Run npm run data:quasars to restore this catalog"
-      : qs
-        ? "DR16Q · " +
-          quasars.length.toLocaleString("en-US") +
-          " quasars · survey gaps and redshift cuts shape this view"
-        : "Loading SDSS DR16Q…"
-    : width < 1000 * AU
-      ? "JPL Horizons · " + motion.date + " · enlarged markers"
-      : width < 3
-        ? "Hypothetical reservoir · illustrative distance limits"
-        : width < 2200
-          ? "Hipparcos · parallax sample within 100 pc · J1991.25"
-          : width < 1.2e6
-            ? "Schematic disk · cataloged companions"
-            : width < 1.6e7
-              ? "Nearby galaxies · heliocentric distances"
-              : width > 240 * MPC
-                ? "2MRS + 2dFGRS · blue wedges show survey coverage"
-                : "2MRS · redshift-space reconstruction";
+  const region = desOnly
+    ? "Dark Energy Survey"
+    : distant
+      ? "Distant quasars"
+      : width < 1000 * AU
+        ? "Solar system"
+        : width < 3
+          ? "Oort Cloud"
+          : width < 2200
+            ? "Nearby stars"
+            : width < 1.2e6
+              ? "Milky Way"
+              : width < 1.6e7
+                ? "Local Group"
+                : width < 500 * MPC
+                  ? "Nearby universe"
+                  : "Cosmic web";
+  const description = desOnly
+    ? "redMaGiC · Edges follow the sky footprint and redshift selection."
+    : distant
+      ? missing
+        ? "Run npm run data:quasars to restore this catalog"
+        : qs
+          ? "DR16Q · " +
+            quasars.length.toLocaleString("en-US") +
+            " quasars · survey gaps and redshift cuts shape this view"
+          : "Loading SDSS DR16Q…"
+      : width < 1000 * AU
+        ? "JPL Horizons · " + motion.date + " · enlarged markers"
+        : width < 3
+          ? "Hypothetical reservoir · illustrative distance limits"
+          : width < 2200
+            ? "Hipparcos · parallax sample within 100 pc · J1991.25"
+            : width < 1.2e6
+              ? "Schematic disk · cataloged companions"
+              : width < 1.6e7
+                ? "Nearby galaxies · heliocentric distances"
+                : width > 240 * MPC
+                  ? "2MRS + 2dFGRS · blue wedges show survey coverage"
+                  : "2MRS · redshift-space reconstruction";
   const label = selected?.name ?? region;
   const albumId = [599, 502, ...planetFrames.map((x) => x.targetNaifId)].find(
     (id) => targetNames.get(id) === selected?.name,
   );
+  const lookupId = /^des\s*([0-9]+)$/i.exec(query.trim())?.[1];
+  const [lookupStatus, reportSearch] = useState("");
+  const lookupController = useRef<AbortController | undefined>(undefined);
+  useEffect(() => {
+    reportSearch("");
+    return () => lookupController.current?.abort();
+  }, [query, open]);
+  function visitDes(m: Mark, bin: number) {
+    includeSurveys(false);
+    setSlice(bin);
+    inspect(m);
+    go(m);
+  }
+  async function searchDes() {
+    lookupController.current?.abort();
+    const ctrl = (lookupController.current = new AbortController());
+    reportSearch("Checking DES Y3…");
+    try {
+      const hit = await findDes(Number(lookupId), ctrl.signal);
+      if (ctrl.signal.aborted) return;
+      if (!hit) {
+        reportSearch("ID absent from the positive-weight DES Y3 sample.");
+        return;
+      }
+      if (hit.data.bin !== slice) pendingDes.current = hit.data;
+      else {
+        layer(hit.data);
+        setDesError(false);
+      }
+      visitDes(hit.mark, hit.data.bin);
+    } catch {
+      if (!ctrl.signal.aborted)
+        reportSearch("DES lookup unavailable. Run npm run data:des-space.");
+    }
+  }
   const match = layers.marks.filter((m) =>
     (m.name + " " + m.kind)
       .toLowerCase()
@@ -381,6 +488,19 @@ export function Atlas({ exit }: { exit: () => void }) {
   );
   return (
     <div className="atlas">
+      {desOpen && (
+        <DesExplorer
+          close={() => openDes(false)}
+          microwave={() => {
+            openDes(false);
+            showSky("cold");
+          }}
+          visit={(g, bin) => {
+            openDes(false);
+            visitDes(desMark(g[0], g[1], g[2], g[3], g[4]), bin);
+          }}
+        />
+      )}
       {clusterId && (
         <ClusterBrowser
           initial={clusterId}
@@ -436,7 +556,7 @@ export function Atlas({ exit }: { exit: () => void }) {
       )}
       <div
         className="atlasWorld"
-        inert={!!clusterId || !!sky || horizon || field || voids}
+        inert={desOpen || !!clusterId || !!sky || horizon || field || voids}
       >
         {album && (
           <Collection initialTarget={album} onClose={() => showAlbum("")} />
@@ -508,6 +628,64 @@ export function Atlas({ exit }: { exit: () => void }) {
             <small>THE OBSERVATORY &nbsp; / &nbsp; ATLAS</small>
             <h1>{label}</h1>
             <p>{description}</p>
+            {slice !== null && (
+              <div className="desStrip">
+                <button
+                  onClick={() => {
+                    stop();
+                    openDes(true);
+                  }}
+                >
+                  Cold Spot field ↗
+                </button>
+                <label>
+                  DES Y3{" "}
+                  <select
+                    aria-label="DES 3D slice"
+                    value={slice}
+                    onChange={(e) => {
+                      openSlice(+e.target.value);
+                    }}
+                  >
+                    <option value={-1}>100,000 galaxy preview</option>
+                    {Array.from({ length: 30 }, (_, i) => (
+                      <option value={i} key={i}>
+                        {bounds(i)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  onClick={() => {
+                    setSlice(null);
+                    if (point?.desError) {
+                      inspect(null);
+                      set((c) => ({ ...c, selected: "" }));
+                    }
+                  }}
+                >
+                  Hide DES
+                </button>
+                <button
+                  aria-pressed={blend}
+                  onClick={() => includeSurveys(!blend)}
+                >
+                  {blend ? "DES only" : "Overlay surveys"}
+                </button>
+                <p>
+                  {desError
+                    ? "Run npm run data:des-space"
+                    : !base.des
+                      ? "Loading redMaGiC…"
+                      : width <= 10 * MPC
+                        ? "Zoom out to see DES"
+                        : base.des.count.toLocaleString("en-US") +
+                          " loaded · photometric distances"}
+                </p>
+                <span>● 0.15–0.65</span>　
+                <span>● 0.65–0.90 · brighter sample</span>
+              </div>
+            )}
             {overlay && width >= 10 * MPC && (
               <div className="redshift">
                 <span style={{ color: "#80dfdd" }}>◯ MCXC</span>　
@@ -545,7 +723,9 @@ export function Atlas({ exit }: { exit: () => void }) {
                 </p>
               </div>
             )}
-            {!distant && width > 7e6 && data && <p>2MRS · {status}</p>}
+            {!desOnly && !distant && width > 7e6 && data && (
+              <p>2MRS · {status}</p>
+            )}
           </div>
           <div className="atlasTools">
             {local && motion.controls}
@@ -575,14 +755,25 @@ export function Atlas({ exit }: { exit: () => void }) {
               type="search"
               aria-label="Search destinations"
               ref={input}
-              placeholder="Galaxy, planet, void…"
+              placeholder="Name or DES 363359377"
               value={query}
               onChange={(e) => search(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && match.length) go(match[0]);
+                if (e.key === "Enter") {
+                  if (lookupId) void searchDes();
+                  else if (match.length) go(match[0]);
+                }
               }}
             />
-            {match.length ? (
+            {lookupId ? (
+              <>
+                <button onClick={searchDes}>
+                  Find DES {lookupId}
+                  <small>All 30 photometric slices</small>
+                </button>
+                <p role="status">{lookupStatus}</p>
+              </>
+            ) : match.length ? (
               match.map((m) => (
                 <button key={m.name} onClick={() => go(m)}>
                   {m.name}
@@ -694,6 +885,19 @@ export function Atlas({ exit }: { exit: () => void }) {
                   Inspect Cold Spot ↗
                 </button>
               )}
+              {selected.name === "Eridanus" && (
+                <button
+                  onClick={() => {
+                    stop();
+                    openDes(true);
+                  }}
+                >
+                  DES sightline ↗
+                </button>
+              )}
+              {selected.desError !== undefined && (
+                <button onClick={() => go(selected)}>Center galaxy ↗</button>
+              )}
               {selected.redshift !== undefined && (
                 <button
                   onClick={() => {
@@ -761,7 +965,15 @@ export function Atlas({ exit }: { exit: () => void }) {
               onChange={(e) => {
                 stop();
                 const log = +e.target.value;
-                set({ ...cam, log, selected: "", center: centerFor(log) });
+                set({
+                  ...cam,
+                  log,
+                  selected: "",
+                  center:
+                    desOnly && 10 ** log > 10 * MPC
+                      ? cam.center
+                      : centerFor(log),
+                });
               }}
             />
             {width > 7e6 && (
@@ -790,7 +1002,11 @@ export function Atlas({ exit }: { exit: () => void }) {
                   Math.abs(Math.log10(size) - cam.log) < 0.08 ? "active" : ""
                 }
                 key={name}
-                onClick={() => fly(Math.log10(size))}
+                onClick={() => {
+                  setSlice(null);
+                  inspect(null);
+                  fly(Math.log10(size));
+                }}
               >
                 {name}
               </button>
@@ -807,6 +1023,14 @@ export function Atlas({ exit }: { exit: () => void }) {
               }}
             >
               Galaxy clusters
+            </button>
+            <button
+              onClick={() => {
+                includeSurveys(false);
+                openSlice(-1);
+              }}
+            >
+              DES galaxies
             </button>
             <button
               onClick={() => {

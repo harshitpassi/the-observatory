@@ -234,9 +234,14 @@
           "name": "ROSAT via CADE",
           "url": "https://cade.irap.omp.eu/doku.php?id=rass",
           "use": "X-ray count rate and exposure"
+        },
+        {
+          "name": "DES Y3 redMaGiC",
+          "url": "https://des.ncsa.illinois.edu/releases/y3a2/Y3redmagic",
+          "use": "High-density and high-luminosity galaxies, photo-z draws, clustering weights and joint fractional mask"
         }
       ],
-      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Eridanus links to the matched Cold Spot aperture profile and its opposite field. MCXC and PSZ2 support independent redshift positions, neighborhood slices and linked ROSAT and Planck measurements. SDSS DR7 has matched tracer IDs, zone assignments, mask-corrected individual and stacked density profiles and a masked uniform control. Rotating SDSS slabs include raw and mask-corrected density, a matched uniform random catalog, historical Boötes profile comparisons and Eridanus radial and sky coverage limits. A deeper survey across Eridanus, other selection functions and flow reconstructions remain open."
+      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Eridanus links to the matched Cold Spot aperture profile and its opposite field. MCXC and PSZ2 support independent redshift positions, neighborhood slices and linked ROSAT and Planck measurements. SDSS DR7 has matched tracer IDs, zone assignments, mask-corrected individual and stacked density profiles and a masked uniform control. Rotating SDSS slabs include raw and mask-corrected density, a matched uniform random catalog, historical Boötes profile comparisons and Eridanus radial and sky coverage limits. DES Y3 extends the Eridanus comparison to photometric redshift 0.15–0.90 with masked density slices, comparison fields, microwave maps and individual 3D positions. Low-redshift Eridanus coverage, independent tracers, lensing and flow reconstructions remain open."
     },
     {
       "id": "S6",

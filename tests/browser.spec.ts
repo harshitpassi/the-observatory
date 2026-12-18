@@ -723,3 +723,127 @@ test("Boötes and Eridanus · rotation, smoothing, paired profiles and radial co
   await box.getByText("← Catalog slices").click();
   await expect(page.getByLabel("Void record")).toHaveValue("13");
 });
+
+test("DES galaxy atlas · full photo-z slices, individual error and survey overlay", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("DES galaxies", { exact: true }).click();
+  const controls = page.locator(".desStrip"),
+    list = page.getByLabel("DES 3D slice");
+  await expect(controls).toContainText("100,000 loaded");
+  await expect(list.locator("option")).toHaveCount(31);
+  await list.selectOption("0");
+  await expect(controls).toContainText("20,239 loaded");
+  await page.mouse.click(899, 428);
+  await expect(page.locator(".atlasTop h1")).toHaveText("DES 363359377");
+  await expect(page.locator(".atlasInfo")).toContainText("0.17358 ± 0.00672");
+  await page.getByText("Center galaxy ↗").click();
+  await expect(page.locator(".atlasInfo")).toContainText("713.5 Mpc comoving");
+  await list.selectOption("19");
+  await list.selectOption("29");
+  await expect(controls).toContainText("104,800 loaded");
+  await page.getByText("Overlay surveys").click();
+  await expect(page.getByText("DES only", { exact: true })).toBeVisible();
+  await page.getByText("Hide DES").click();
+  await expect(controls).toHaveCount(0);
+});
+
+test("Direct DES ID lookup across the full survey", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Search /", { exact: true }).click();
+  const input = page.getByLabel("Search destinations");
+  await input.fill("DES 9999999999");
+  await input.press("Enter");
+  await expect(page.locator(".atlasPanel")).toContainText("ID absent");
+  await input.fill("DES 363359377");
+  await input.press("Enter");
+  await expect(page.locator(".atlasTop h1")).toHaveText("DES 363359377");
+  await expect(page.getByLabel("DES 3D slice")).toHaveValue("0");
+  await expect(page.locator(".desStrip")).toContainText("20,239 loaded");
+});
+
+test("Eridanus · DES mask, galaxy controls, matched microwave sky and 3D navigation", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Eridanus supervoid", { exact: true }).click();
+  await page.getByText("DES sightline ↗").click();
+  const dialog = page.getByRole("dialog", { name: "Dark Energy Survey" });
+  await expect(dialog.locator(".desStats output")).toHaveText("0.747");
+  await expect(dialog).toContainText("67.88 deg² effective aperture");
+  await expect(dialog).toContainText("Planck -124.4 µK · WMAP -123.9 µK");
+  await expect(dialog.locator("tbody tr")).toHaveCount(12);
+  await dialog.getByText("Compare individual fields").click();
+  await expect(dialog.locator("tbody tr").first()).toBeVisible();
+  const canvas = dialog.locator("canvas");
+  const picture = () =>
+    canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const original = await picture();
+  for (const label of ["DES coverage", "Planck", "WMAP"]) {
+    const button = dialog.getByRole("button", { name: label, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(async () => (await picture()) !== original).toBe(true);
+  }
+  await canvas.press("ArrowLeft");
+  await expect(dialog).not.toContainText("RA 48.300°");
+  await dialog.getByLabel("DES reference").selectOption("1");
+  await expect(dialog.locator(".desStats output")).toHaveText("0.664");
+  await dialog.getByLabel("DES aperture").selectOption("4");
+  await expect(dialog.locator(".desComparison")).toHaveCount(0);
+  await dialog.getByLabel("DES reference").selectOption("1");
+  await dialog.getByLabel("DES weighting").selectOption("0");
+  await dialog.getByLabel("DES redshift slice").fill("29");
+  await expect(dialog).toContainText("0.875 < z ≤ 0.900");
+  await expect(dialog.locator(".desStats output")).toHaveText("1.012");
+  await dialog.getByLabel("Find DES ID").fill("362963795");
+  await dialog.getByText("Locate", { exact: true }).click();
+  await expect(dialog.getByLabel("DES redshift slice")).toHaveValue("0");
+  await expect(dialog).toContainText("0.15005 ± 0.00471");
+  await dialog.getByText("View this galaxy in 3D ↗").click();
+  await expect(page.locator(".atlasTop h1")).toHaveText("DES 362963795");
+  await expect(page.locator(".desStrip")).toContainText("20,239 loaded");
+  await page.getByText("Cold Spot field ↗").click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".atlasTop h1")).toHaveText("DES 362963795");
+});
+
+test("DES · distinguish corrupt data from an empty sky and recover offline", async ({
+  page,
+}) => {
+  const hash = JSON.parse(fs.readFileSync("reports/des.json", "utf8")).sha256;
+  const resource = "**/cache/" + hash + ".json";
+  await page.route(resource, (r) =>
+    r.fulfill({ status: 200, body: "{}", contentType: "application/json" }),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Eridanus supervoid", { exact: true }).click();
+  const open = page.getByText("DES sightline ↗");
+  await open.click();
+  const dialog = page.locator(".des");
+  await expect(dialog.getByRole("alert")).toContainText("missing or damaged");
+  await expect(dialog.locator("canvas")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.unroute(resource);
+  await page.route("**/cache/planck/*.bin", (r) => r.abort());
+  await open.click();
+  await expect(dialog.getByRole("alert")).toContainText(
+    "Microwave maps unavailable",
+  );
+  await expect(dialog.locator(".desStats output")).toHaveText("0.747");
+  await expect(
+    dialog.getByRole("button", { name: "Planck", exact: true }),
+  ).toBeDisabled();
+});

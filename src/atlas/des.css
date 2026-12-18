@@ -1,0 +1,258 @@
+.des {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  z-index: 21;
+  background: #05090e;
+  color: #ebf2f8;
+  padding: 3vh 4vw;
+}
+.des header,
+.desGrid {
+  max-width: 1550px;
+  margin: auto;
+}
+.des header,
+.desActions,
+.desRange,
+.desKey {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.des header {
+  position: static;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.des h1 {
+  font:
+    clamp(26px, 2.45vw, 42px) Georgia,
+    serif;
+  color: #fcf4e6;
+  margin: 6px 0;
+}
+.des h2,
+.des h3 {
+  font:
+    24px Georgia,
+    serif;
+  color: #fcefe0;
+  margin: 18px 0 8px;
+}
+.des h3 {
+  font-size: 19px;
+  margin-top: 0;
+}
+.desGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(490px, 1.06fr);
+  gap: 3vw;
+  align-items: start;
+}
+.des button,
+.des select,
+.des input:not([type="range"]) {
+  font: 13px system-ui;
+  border: 1px solid #33424e;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: #101b24;
+  color: #c6d8e6;
+  min-width: 0;
+  color-scheme: dark;
+}
+.des button[aria-pressed="true"] {
+  border-color: #78cbb9;
+  color: #a8ede1;
+  background: #163034;
+}
+.des button:hover {
+  border-color: #a8ede1;
+}
+.des button:disabled {
+  opacity: 0.42;
+}
+.des .desActions label {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  color: #9cb1c5;
+  font-size: 12px;
+  min-width: 126px;
+}
+.des p,
+.des details {
+  font: 13px/1.55 system-ui;
+  color: #a7b9ca;
+  margin: 8px 0;
+}
+.des summary,
+.des a {
+  cursor: pointer;
+  color: #a4d7ec;
+}
+.des .desProbe {
+  color: #cfe8ef;
+}
+.desImage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #080f18;
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.atlas .desImage canvas,
+.desImage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+.desImage svg {
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.5px #000);
+}
+.desImage canvas {
+  image-rendering: pixelated;
+}
+.desKey {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: #cbd6df;
+  margin-bottom: 12px;
+}
+.desKey i {
+  height: 8px;
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    #0d164d,
+    #2f7abf,
+    #8dd1e1,
+    #f3edcc,
+    #fab254,
+    #c13e25,
+    #500c26
+  );
+}
+.desKey .desSequential {
+  background: linear-gradient(
+    90deg,
+    #081023,
+    #1c315c,
+    #286b8f,
+    #30a5ad,
+    #9dd2a6,
+    #f6c565,
+    #fff4cc
+  );
+}
+.desPlot {
+  display: block;
+  width: 100%;
+  fill: #c1d1de;
+  font: 13px system-ui;
+}
+.desRange {
+  font:
+    14px ui-monospace,
+    monospace;
+  gap: 18px;
+}
+.desRange input {
+  flex: 1;
+  accent-color: #73dcc9;
+}
+.desStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  border-block: 1px solid #2b3a48;
+  padding: 12px 0;
+  margin-top: 15px;
+  color: #9fb5c8;
+  font: 12px system-ui;
+}
+.desStats b,
+.desStats output {
+  display: block;
+  font:
+    clamp(18px, 1.7vw, 27px) Georgia,
+    serif;
+  color: #faf2e6;
+  margin-bottom: 4px;
+}
+.desStats output {
+  color: #80e6d3;
+}
+.desObject {
+  background: #0d161e;
+  border: 1px solid #293845;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-top: 14px;
+}
+.desObject input {
+  width: 120px;
+  flex: 1;
+}
+@media (max-width: 960px) {
+  .desGrid {
+    grid-template-columns: 1fr;
+  }
+  .desActions {
+    gap: 6px;
+  }
+  .desStats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.desComparison {
+  padding: 12px 0;
+  margin: 12px 0;
+  border-block: 1px solid #253446;
+}
+.desComparison h3 {
+  margin: 0;
+}
+.desComparison table {
+  width: 100%;
+  text-align: right;
+  color: #c6d8e6;
+  font: 13px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.desComparison td,
+.desComparison th {
+  padding: 4px;
+}
+.des summary {
+  cursor: pointer;
+}
+.des details {
+  margin: 8px 0;
+}
+.des .desGrid > div {
+  min-width: 0;
+}
+@media (max-width: 550px) {
+  .desComparison table {
+    font-size: 11px;
+  }
+  .desComparison td,
+  .desComparison th {
+    padding: 2px;
+  }
+  .desRange input {
+    min-width: 100px;
+  }
+  .desGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

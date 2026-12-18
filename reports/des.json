@@ -1,0 +1,34 @@
+{
+  "sources": {
+    "y3a2_gold2.2.1_redmagic_highdens.fits": {
+      "url": "https://desdr-server.ncsa.illinois.edu/despublic/y3a2_files/redmagic/y3a2_gold2.2.1_redmagic_highdens.fits",
+      "sha256": "5f34a7b2f0ca2a7420551b5df9d9dbc07508333089036db619fa875b347f9319"
+    },
+    "y3a2_gold2.2.1_redmagic_highlum_highz.fits": {
+      "url": "https://desdr-server.ncsa.illinois.edu/despublic/y3a2_files/redmagic/y3a2_gold2.2.1_redmagic_highlum_highz.fits",
+      "sha256": "98c5b17736f87cb2aa10a19b4c5f1ea5560486125040076ad767cb914c435b3d"
+    },
+    "y3_gold_2.2.1_RING_joint_redmagic_v0.5.1_wide_maglim_v2.2_mask.fits": {
+      "url": "https://desdr-server.ncsa.illinois.edu/despublic/y3a2_files/redmagic/y3_gold_2.2.1_RING_joint_redmagic_v0.5.1_wide_maglim_v2.2_mask.fits",
+      "sha256": "59c14451510f819001ddee8e02a235bcbc1ddd307c8187c3a1b2fd87b773ffc3"
+    }
+  },
+  "sha256": "f98393e7c034cc5706634dcb23de15dc907421c4557b48897f1a8f63c39b6c17",
+  "side": 40,
+  "bands": 30,
+  "radii": [
+    2,
+    5,
+    10,
+    15,
+    20,
+    30
+  ],
+  "ra": 48.29990841846675,
+  "dec": -20.437304366247307,
+  "rows": 2686519,
+  "positive": 2594036,
+  "central": 42816,
+  "controls": 12,
+  "area": 4143.1738
+}

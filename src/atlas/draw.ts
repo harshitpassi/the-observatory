@@ -1,3 +1,5 @@
+import { markAt, type DesLayer } from "./desSpace";
+import { distanceAt } from "./quasars";
 import type { positions } from "./quasars";
 import { Vector3 as V } from "three";
 import {
@@ -82,6 +84,7 @@ export function buildLayers(catalog: Catalog | null) {
   return {
     marks,
     clusters: [] as Mark[],
+    des: undefined as DesLayer | undefined,
     stars,
     galaxies,
     disk,
@@ -163,6 +166,30 @@ export function draw(
       const size = z >= 5 ? 3 : z >= 4 ? 2 : 1.35;
       ctx.fillRect(x - size / 2, y - size / 2, size, size);
     }
+  }
+  if (layers.des && span > 10 * MPC) {
+    const { coords, records } = layers.des;
+    const pointSize = Math.max(1.24, Math.min(3, (1650 * MPC) / span));
+    ctx.globalAlpha = Math.min(0.96, Math.max(0.54, (870 * MPC) / span));
+    for (let k = 0; k < coords.length; k += 3) {
+      const a = coords[k],
+        b = coords[k + 1],
+        c = coords[k + 2];
+      if (
+        Math.abs(a * normal.x + b * normal.y + c * normal.z - oz) >
+        slab * span * 0.5
+      )
+        continue;
+      const x = ox + (a * right.x + b * right.y + c * right.z) * scale,
+        y = oy - (a * up.x + b * up.y + c * up.z) * scale;
+      if (x < 0 || x >= w || y < 0 || y >= h) continue;
+      ctx.fillStyle =
+        records.getFloat32((k / 3) * 32 + 16, true) <= 0.65
+          ? "#61f2c1"
+          : "#ff9774";
+      ctx.fillRect(x - pointSize / 2, y - pointSize / 2, pointSize, pointSize);
+    }
+    ctx.globalAlpha = 1;
   }
   const cloud = (rows: typeof layers.stars, kind: string) => {
     for (let i = 0; i < rows.length; i++) {
@@ -274,6 +301,32 @@ export function draw(
     if (Math.abs(mark.pos.dot(normal) - oz) > span * slab * 0.5 && !chosen)
       continue;
     if (x < 0 || x > w || y < 0 || y > h) continue;
+    if (chosen && mark.desError && mark.redshift) {
+      const unit = mark.pos.clone().normalize();
+      const ends = [-1, 1].map((sign) =>
+        screen(
+          unit
+            .clone()
+            .multiplyScalar(
+              distanceAt(Math.max(0, mark.redshift! + sign * mark.desError!))
+                .mpc * MPC,
+            ),
+        ),
+      );
+      ctx.save();
+      ctx.strokeStyle = "#ffdc8c";
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(ends[0][0], ends[0][1]);
+      ctx.lineTo(ends[1][0], ends[1][1]);
+      ctx.stroke();
+      for (const [a, b] of ends) {
+        ctx.beginPath();
+        ctx.arc(a, b, 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     const voidMark = !!mark.radius;
     if (mark.radius && mark.radius * scale > 5) {
       const radius = mark.radius * scale;
@@ -427,6 +480,21 @@ export function pickSurvey(
         url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/289",
       };
     }
+  if (layers.des && span > 10 * MPC) {
+    const { coords } = layers.des;
+    let found = -1;
+    for (let k = 0; k < coords.length; k += 3) {
+      const p = candidate.fromArray(coords, k);
+      if (Math.abs(p.dot(normal) - oz) > slab * span * 0.5) continue;
+      const [sx, sy] = screen(p),
+        distance = (sx - x) ** 2 + (sy - y) ** 2;
+      if (distance < best) {
+        best = distance;
+        found = k / 3;
+      }
+    }
+    if (found >= 0) hit = markAt(layers.des, found);
+  }
   return hit;
 }
 

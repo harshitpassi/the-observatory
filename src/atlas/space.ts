@@ -16,18 +16,19 @@ export function direction(ra: number, dec: number) {
     Math.sin(y),
   );
 }
-// ICRS to Galactic rotation, transposed to take Galactic unit vectors into ICRS.
+// Galactic basis directions (0°,0°), (90°,0°), (0°,90°) in ICRS, including
+// the FK5–ICRS frame bias. Pinned to Astropy 6.0.1 SkyCoord.galactic → icrs.
 const galactic = new Matrix3()
   .set(
-    -0.0548755604,
-    -0.8734370902,
-    -0.4838350155,
-    0.4941094279,
-    -0.44482963,
-    0.7469822445,
-    -0.867666149,
-    -0.1980763734,
-    0.4559837762,
+    -0.054875657712592174,
+    -0.873437051955616,
+    -0.48383507361671574,
+    0.49410943719272665,
+    -0.4448297212232957,
+    0.7469821839866677,
+    -0.8676661375596585,
+    -0.19807633727300056,
+    0.45598381368730206,
   )
   .transpose();
 export function gal(l: number, b: number) {
@@ -55,6 +56,7 @@ export type Mark = {
   radius?: number;
   redshift?: number;
   cluster?: boolean;
+  desError?: number;
 };
 const solar = bodies.map((b) => ({
   ...b,

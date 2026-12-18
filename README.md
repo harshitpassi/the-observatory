@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow at least 21 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 22 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -27,6 +27,8 @@ npm run data:field
 npm run data:jades
 npm run data:voids
 npm run data:tracers
+npm run data:des-space
+npm run data:des
 npm run ephemeris:month
 npm run data:planets
 npm run data:sync -- --target Jupiter --target Europa
@@ -139,6 +141,18 @@ Run `npm run data:bands` to prepare 34 checksum-pinned original files and 30 loc
 Select Eridanus supervoid → Inspect Cold Spot, or choose Compare missions → Cold Spot. Both paths use the [DES sightline](https://academic.oup.com/mnras/article/510/1/216/6468992) at Galactic longitude 209° and latitude −57°. The temperature map covers 44° across its center. Set an aperture from 1° to 20° to measure the cumulative mean over retained, equal-area HEALPix pixel centers. Slate gaps lack shared support. Try the [5° and 15° apertures](https://arxiv.org/abs/1405.1566) and the opposite direction. Locate on whole sky carries the field center into the split view.
 
 The curves use the matched 5° maps described above. They measure temperature fluctuations, separate from galaxy density, and do not reproduce a wavelet detection statistic. Apertures overlap and the pixels are correlated. Neither the alignment with a foreground underdensity nor a comparison with a single opposite field establishes causality or statistical significance.
+
+### Dark Energy Survey galaxies
+
+Choose **DES galaxies** in the atlas to see a fixed 100,000-object preview. The slice control opens all positive-weight galaxies in one photometric redshift interval. Select any point or type `DES 363359377` into Search and press Enter. The ID index covers all 2,594,036 retained records. Each lookup reads one of 64 sorted index files and one full slice. The line through the selected object spans the published photo-z estimate plus or minus its reported error, converted to comoving distance in the atlas cosmology. It shows radial uncertainty. Distances inferred from colors can easily smear out small structures.
+
+The [DES Year 3 redMaGiC release](https://des.ncsa.illinois.edu/releases/y3a2/Y3redmagic) supplies two luminous red galaxy selections. Teal marks the high-density sample above 0.5 L* from 0.15 to 0.65. Coral marks the brighter sample above 1 L* from 0.65 to 0.90. Each of the 30 intervals is open on the left and closed on the right. Marker brightness carries no luminosity information. Counts can change abruptly with selection, and no attempt is made to merge duplicates between surveys.
+
+Choose **Eridanus supervoid → DES sightline** to compare surface densities with the rest of DES or with the 20°–30° annulus. Use the same cursor to inspect Planck and WMAP, resolve individual galaxies in the central 5°, or carry one back into 3D. The footprint uses the [joint Y3 mask](https://desdr-server.ncsa.illinois.edu/despublic/y3a2_files/redmagic/) at HEALPix NSIDE 4096 in RING order. Each pixel center contributes its solid angle multiplied by FRACGOOD. The Lambert equal-area map divides counts by usable area and the selected reference density. Cells with less than half a square degree of support are hidden in the density view. Exact angular separations determine the radial counts independently of the displayed grid.
+
+At 5°, the additional comparison uses non-overlapping apertures on an equatorial HEALPix NSIDE 4 grid. Each is over 10° from the Cold Spot with at least 80% usable area. The gold line marks the observed density. The rank is descriptive. The counting bars propagate the sums of squared weights for the aperture and its disjoint reference. They omit sample variance, galaxy bias, correlated calibration errors and redshift migration. Four posterior draws illustrate sensitivity to redshift estimates, dropping draws outside the original selection. Equal weighting still excludes zero-weight rows. Below z = 0.15 this sample provides no constraint. These measurements alone cannot identify the matter profile or explain the microwave temperature.
+
+For independent checks, run `.venv-field/bin/python tools/atlas/check_des_space.py` and `.venv-field/bin/python tools/atlas/check_des.py` after setup. The latter also requires `astropy-healpix==1.0.3` in the field environment. The first compares every packed position, redshift, uncertainty, weight, slice and search entry with FITS. The second recomputes mask areas, membership, map cells, comparison fields and photometric draws using independent spherical calculations.
 
 ## Run browser checks continuously
 

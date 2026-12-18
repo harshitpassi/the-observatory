@@ -664,3 +664,126 @@ test("Eridanus radial uncertainty does not erase the angular survey gap", () => 
   expect(footprintGap(mask.join(""), { x: 1, y: 0, z: 0 })).toBe(0);
   expect(footprintGap(mask.join(""), { x: 0, y: 1, z: 0 })).toBeCloseTo(88, 7);
 });
+
+import { desDistance, unpack, markAt } from "../src/atlas/desSpace";
+import { fromMap, toMap, radiusOnMap } from "../src/atlas/desProfile";
+test("DES packed sky coordinates and radial interpolation reproduce Astropy", () => {
+  const bytes = new Uint8Array(32),
+    view = new DataView(bytes.buffer);
+  view.setFloat64(0, 44.2472969282229, true);
+  view.setFloat64(8, 0.906831421224333, true);
+  view.setFloat32(16, 0.17487812042236328, true);
+  view.setFloat32(20, 0.007970019243657589, true);
+  view.setUint32(24, 330837704, true);
+  const layer = unpack(bytes, 0);
+  expect(markAt(layer, 0).name).toBe("DES 330837704");
+  const xyz = [514.694158167253, 501.34552763472976, 11.372955612403874];
+  xyz.forEach((v, i) => expect(layer.coords[i] / MPC).toBeCloseTo(v, 4));
+  expect(desDistance(0.8876623511314392)).toBeCloseTo(
+    Math.hypot(2154.7831052698953, 2117.7432208266787, 31.684684514498862),
+    4,
+  );
+  expect(() => unpack(bytes.subarray(0, 31), 0)).toThrow();
+});
+test("DES equal-area sky projection respects the Galactic Cold Spot and the matched microwave grid", () => {
+  const c = fromMap(20, 20);
+  expect(c.l).toBeCloseTo(209, 4);
+  expect(c.b).toBeCloseTo(-57, 4);
+  for (const [x, y] of [
+    [1, 1],
+    [39, 0],
+    [20, 20],
+    [31, 27],
+  ]) {
+    const p = fromMap(x, y),
+      xy = toMap(p.ra, p.dec);
+    expect(xy[0]).toBeCloseTo(x, 7);
+    expect(xy[1]).toBeCloseTo(y, 7);
+  }
+  expect(Math.PI * radiusOnMap(5) ** 2).toBeCloseTo(78.49, 2);
+});
+
+import {
+  compareSurvey,
+  fieldDensities,
+  mapSample,
+  type Survey,
+} from "../src/atlas/desProfile";
+test("DES compares disjoint areas with squared weight propagation and masks sparse cells", () => {
+  const table = (values: number[]) => values.map((n) => Array(30).fill(n));
+  const counts = table([5, 10, 15, 20, 25, 30, 35]);
+  const s: Survey = {
+    area: [1, 2, 3, 4, 5, 6, 7],
+    summary: {
+      count: counts,
+      sum: table([10, 20, 30, 40, 50, 60, 70]),
+      squares: table([20, 40, 60, 80, 100, 120, 140]),
+    },
+    fields: [],
+    draws: Array(4).fill(counts),
+    pixels: [0.49, 0.5],
+    weighted: [[1, 5]],
+    counts: [[1, 2]],
+    objects: [],
+    rows: 140,
+    positive: 140,
+  };
+  const full = compareSurvey(s, 1, false, true);
+  expect(full.control).toBe(25);
+  expect(full.slices[0].ratio).toBe(1);
+  expect(full.slices[0].error).toBeCloseTo(Math.sqrt(1 / 15 + 1 / 125), 9);
+  expect(full.slices[0].samples).toEqual([1, 1, 1, 1]);
+  const ring = compareSurvey(s, 4, true, false);
+  expect(ring.control).toBe(6);
+  expect(ring.slices[29].expected).toBe(75);
+  expect(mapSample(s, 0, 0, true, 10)).toBeNull();
+  expect(mapSample(s, 0, 1, true, 10)).toBe(1);
+  const field = { ra: 0, dec: 0, id: 1, area: 4, sum: [12], count: [7] };
+  expect(
+    fieldDensities([field, { ...field, id: 2, area: 6 }], 0, true).map(
+      (r) => r.density,
+    ),
+  ).toEqual([2, 3]);
+});
+
+import references from "../reports/frame-references.json";
+import { direction as equatorial } from "../src/atlas/space";
+test("100 DES reference positions and polar and wrap cases round-trip within one milliarcsecond", () => {
+  expect(references.catalog).toHaveLength(100);
+  const axes = [gal(0, 0), gal(90, 0), gal(0, 90)];
+  for (const [ra, dec, l, b] of [
+    ...references.catalog.map((row) => row.slice(1)),
+    ...references.edges,
+  ]) {
+    const sky = equatorial(ra, dec);
+    const [x, y, z] = axes.map((a) => a.dot(sky));
+    const back = gal(
+      (Math.atan2(y, x) * 180) / Math.PI,
+      (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI,
+    );
+    // Compare chords to avoid losing precision in acos near unity.
+    for (const p of [back, gal(l, b), gal(l - 360, b), gal(l + 360, b)])
+      expect(((sky.distanceTo(p) * 180) / Math.PI) * 3600000).toBeLessThan(1);
+  }
+});
+test("Horizon distances and lookback times meet the 0.1% tolerance to z=1100", () => {
+  for (const [z, d, t] of references.light) {
+    const { comoving, lookback } = lightCone(z);
+    if (!z) {
+      expect([comoving, lookback]).toEqual([0, 0]);
+      continue;
+    }
+    expect(Math.abs(comoving / d - 1)).toBeLessThan(0.001);
+    expect(Math.abs(lookback / t - 1)).toBeLessThan(0.001);
+  }
+});
+
+import { microwaveIndices } from "../src/atlas/desProfile";
+test("Every Planck and WMAP ray on both DES grids matches the Astropy projection", () => {
+  for (const width of [40, 10] as const) {
+    const array = microwaveIndices(width);
+    expect(createHash("sha256").update(array).digest("hex")).toBe(
+      references.maps[width === 40 ? 0 : 1],
+    );
+  }
+});

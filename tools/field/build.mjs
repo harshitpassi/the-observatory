@@ -18,7 +18,21 @@ if (!process.env.FIELD_PYTHON && !process.argv.includes("--verify"))
     "-r",
     "tools/field/requirements.txt",
   ]);
-if (process.argv.includes("--tracers")) {
+if (process.argv.includes("--des")) {
+  if (!process.env.FIELD_PYTHON && !process.argv.includes("--verify"))
+    run(python, ["-m", "pip", "install", "-q", "healpy==1.17.3"]);
+  run(python, [
+    "-B",
+    "tools/atlas/des.py",
+    ...(process.argv.includes("--verify") ? ["--verify"] : []),
+  ]);
+} else if (process.argv.includes("--des-space")) {
+  run(python, [
+    "-B",
+    "tools/atlas/des_space.py",
+    ...(process.argv.includes("--verify") ? ["--verify"] : []),
+  ]);
+} else if (process.argv.includes("--tracers")) {
   const verify = process.argv.includes("--verify") ? ["--verify"] : [];
   for (const script of ["tracers", "void_stacks"])
     run(python, ["-B", "tools/atlas/" + script + ".py", ...verify]);
