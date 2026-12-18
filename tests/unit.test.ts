@@ -453,6 +453,8 @@ test("masked positions and off-plane spheres cannot create a void detection", ()
   mask[90] = "1";
   const map = { mask: mask.join(""), bounds: [0, 332] as [number, number] };
   expect(covered(map, 100, 0, 0)).toBe(true);
+  expect(covered(map, 100, 0, -1)).toBe(true);
+  expect(covered(map, 100, 0, -2)).toBe(false);
   expect(covered(map, 100, -1, 0)).toBe(false);
   expect(covered(map, 333, 0, 0)).toBe(false);
   expect(covered(map, 0, 0, 0)).toBe(false);
@@ -539,4 +541,55 @@ test("Cluster depth and transverse offsets preserve independent comoving separat
       catalog.p.find((r) => !r.z)!,
     ),
   ).toEqual([]);
+});
+
+import {
+  volume,
+  support,
+  estimate,
+  profile,
+  seeded,
+  type Tracer,
+} from "../src/atlas/voidProfile";
+test("Survey shell controls distinguish a missing wedge from a galaxy deficit", () => {
+  const sphere = {
+    mask: "1".repeat(64800),
+    bounds: [0, 30] as [number, number],
+  };
+  const half = { ...sphere, mask: "1".repeat(32400) + "0".repeat(32400) };
+  const center = { x: 0, y: 0, z: 0, re: 10 };
+  expect(volume(sphere)).toBeCloseTo(4 * Math.PI * 9000, 5);
+  expect(volume(half)).toBeCloseTo(volume(sphere) / 2, 5);
+  expect(support(half, center, 2)).toBeCloseTo(0.5, 1);
+  expect(support(half, { ...center, y: -15 }, 0)).toBe(0);
+  expect(estimate(0, 42, 0).ratio).toBeNull();
+  expect(estimate(0, 42, 0.19).interval).toBeNull();
+  expect(estimate(0, 42, 1).interval).toEqual([0, 1 / 42]);
+  expect(estimate(50, 100, 0.5).ratio).toBe(1);
+  const rng = seeded(9173);
+  const rows: Tracer[] = Array.from({ length: 60000 }, (_, i) => {
+    const r = 30 * Math.cbrt(rng()),
+      t = 2 * Math.PI * rng(),
+      z = 2 * rng() - 1,
+      p = r * Math.sqrt(1 - z * z);
+    return [
+      i,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      p * Math.cos(t),
+      p * Math.sin(t),
+      r * z,
+      +(t < Math.PI),
+    ];
+  });
+  const bins = profile(half, center, rows);
+  for (const b of bins.slice(4)) {
+    expect(Math.abs(b.raw! - 0.5)).toBeLessThan(0.075);
+    expect(Math.abs(b.ratio! - 1)).toBeLessThan(0.15);
+  }
+  expect(profile(half, center, rows)).toEqual(bins);
 });

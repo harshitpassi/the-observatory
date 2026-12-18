@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow at least 18 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 21 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -26,6 +26,7 @@ npm run data:cluster-maps
 npm run data:field
 npm run data:jades
 npm run data:voids
+npm run data:tracers
 npm run ephemeris:month
 npm run data:planets
 npm run data:sync -- --target Jupiter --target Europa
@@ -168,6 +169,18 @@ NIRCam data use the same XDF grid for display. The builder reads selected SCI ro
 The NIRSpec table includes all 1,984 observation records inside the XDF rectangle. Unique_ID preserves observing tier and target number. Repeated visits can share a DR3 NIRCam match. Such links are positional associations. Do not count records as unique galaxies. Grade A and B use robust line evidence, C includes breaks and weaker features, D is tentative and E has no spectroscopic redshift. Nonpositive values never receive an inferred distance. The local archive includes 61 five-pixel PRISM spectra for A–C observations at redshift 7 and above. The cursor uses the actual wavelength samples. The displayed one-sigma uncertainty comes from FLUX_ERR. Missing samples break the curve. The amber line is a prediction based on the published redshift. See the [release notes](https://archive.stsci.edu/hlsps/jades/hlsp_jades_readme.txt) for the full selection and extraction conventions.
 
 Choose Trace light through time → Cosmic timeline to see how the modeled distance to a photon differs from that to its source. The source follows the expansion. The photon follows the radial light path that reaches us today. Both proper distances use the scale factor at each time. The timeline separates inferred elemental abundances before last scattering from light that can reach us directly. It does not attempt to simulate radiative transfer or predict how individual galaxies evolve.
+
+### Measuring galaxy density around voids
+
+Under Cosmic atlas → Void catalogs, choose Explore galaxy density. The points span an adjustable slab while outlines show the central plane. Click a point or locate a galaxy by NSAID. For example, 93 is in VIDE rows 87 and 314 and has no REVOLVER assignment. Selecting a link moves the center of the profile. Changing the slab alone leaves the spherical measurement unchanged.
+
+The [NASA-Sloan Atlas v1_0_1](https://www.sdss4.org/dr16/manga/manga-target-selection/nsa/) supplies positions and redshifts for the 194,125 published [VAST DR7](https://doi.org/10.5281/zenodo.11043278) tracer IDs. The builder joins by NSAID. Both methods share the same galaxy-to-zone table. Source zone assignments give the smallest and largest void IDs, with −1 for no assignment. The interface adds one to source void IDs to match the displayed row numbers. There are 22,136 galaxies with distinct smallest and largest VIDE assignments.
+
+The [VAST mask lookup](https://github.com/DESI-UR/VAST/blob/v1.3.0/python/vast/voidfinder/_voidfinder_cython_find_next.pyx#L275-L280) truncates signed declination before adding 90. The equatorial cell therefore covers two degrees. Each angular weight integrates cos(dec) over its actual width. The redshift conversion uses flat ΛCDM with Ωₘ = 0.315 and H₀ = 100h km/s/Mpc. NSAID 599182 lies 0.00025 h⁻¹ Mpc beyond the released cutoff under this integration. It remains visible and is excluded from counts and mean density. All other tracers contribute with unit weight. No extra completeness or velocity correction is applied.
+
+Each profile uses twelve spherical shells out to three effective radii. Full-shell ratios divide by mean density times geometric volume. Corrected ratios use the portion inside the mask. Individual shells use 8,192 seeded uniform draws and a one-sigma Poisson score interval. Corrections below 20% coverage are withheld. Stacks sum all counts and usable volumes before division, using 2,048 scrambled Sobol samples per shell and 512 whole-center bootstrap replicates. Intervals are descriptive. Overlapping volumes share galaxies, and neither estimate accounts for all survey systematics or cosmic variance.
+
+Run `npm run data:tracers` after `npm run data:voids`. This downloads a 2.46 GB FITS file and builds a local 26 MiB galaxy file. The browser loads it on demand. The verifier rebuilds the joins and six stacks using the field Python dependencies. Run `.venv-field/bin/python tools/atlas/check_tracers.py` for the independent Astropy comparison of positions, mask decisions and shell counts, with 65,536 Sobol points per test shell.
 
 ### Comparing cosmic voids
 

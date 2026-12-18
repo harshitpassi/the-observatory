@@ -623,3 +623,50 @@ test("Shapley · redshift slices and synchronized ROSAT and Planck samples", asy
   await box.getByText("Neighborhood", { exact: true }).click();
   await expect(box).toContainText("no catalog redshift");
 });
+
+test("Void profiles · survey volume, nested galaxy zones and boundary stacks", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByRole("button", { name: "Void catalogs" }).click();
+  const panel = page.locator(".voids"),
+    read = panel.locator(".shellResult");
+  await panel.getByText("Explore galaxy density").click();
+  await expect(read).toContainText("191 galaxies · 100.0% covered");
+  await panel.getByLabel("Density shell").fill("0");
+  await expect(read).toContainText("3 galaxies");
+  await panel.getByLabel("Density shell").fill("3");
+  await panel.getByText("Stack 1,163 centers").click();
+  await expect(read).toContainText(
+    "72,405 galaxy–center pairs · 96.0% covered",
+  );
+  await expect(panel.getByText(/Corrected 0.82/)).toBeVisible();
+  await panel.getByLabel(/Include boundary/).uncheck();
+  await expect(panel.getByText("Stack 805 centers")).toBeVisible();
+  const search = panel.getByLabel("NASA-Sloan Atlas ID");
+  await search.fill("93");
+  await panel.getByText("Locate galaxy").click();
+  await expect(panel.getByText(/Zone 283 ·/)).toContainText(
+    "Inside VoidFinder mask",
+  );
+  await panel.getByText("Largest VIDE · row 314 ↗").click();
+  await expect(panel.getByLabel("Void record")).toHaveValue("314");
+  await expect(panel.getByLabel(/Include boundary/)).toBeChecked();
+  await panel.getByText("Smallest VIDE · row 87 ↗").click();
+  await panel.getByText("Selected void", { exact: true }).click();
+  await expect(read).toContainText("7 galaxies");
+  await search.fill("599182");
+  await panel.getByText("Locate galaxy").click();
+  await expect(panel.getByText(/Zone 1036 ·/)).toContainText(
+    "Outside VoidFinder mask",
+  );
+  await search.fill("16");
+  await panel.getByText("Locate galaxy").click();
+  await panel.getByText("REVOLVER · row 394 ↗").click();
+  await expect(read).toContainText("189 galaxies");
+  await panel.getByLabel("Galaxy slab thickness").fill("2");
+  await panel.getByText("Hide galaxy density").click();
+  await expect(read).toHaveCount(0);
+});

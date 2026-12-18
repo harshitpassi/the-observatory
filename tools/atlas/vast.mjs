@@ -60,7 +60,7 @@ assert.ok(Math.abs(bounds[1] - 332.38565) < 1e-4);
 const holes = rows("holes", 5);
 const vf = rows("maximal", 10).map(([x, y, z, r, id, edge, d, ra, dec, re]) => {
   assert.ok(Math.abs(Math.hypot(x, y, z) - d) < 1e-5);
-  assert.equal(mask[Math.floor(ra) * 180 + Math.floor(dec + 90)], 1);
+  assert.equal(mask[Math.floor(ra) * 180 + Math.trunc(dec) + 90], 1);
   return { id, x, y, z, r, edge, d, ra, dec, re, parts: [] };
 });
 for (const [x, y, z, r, id] of holes) {

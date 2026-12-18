@@ -206,6 +206,11 @@
           "use": "Alternate Eridanus profile and limitations"
         },
         {
+          "name": "NASA-Sloan Atlas v1_0_1",
+          "url": "https://www.sdss4.org/dr16/manga/manga-target-selection/nsa/",
+          "use": "Sky positions and redshifts for all 194,125 VAST volume-limited galaxy IDs"
+        },
+        {
           "name": "VAST SDSS DR7 v1.3.1",
           "url": "https://doi.org/10.5281/zenodo.11043278",
           "use": "VoidFinder components, directional mask, VIDE and REVOLVER definitions"
@@ -231,7 +236,7 @@
           "use": "X-ray count rate and exposure"
         }
       ],
-      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Eridanus links to the matched Cold Spot aperture profile and its opposite field. MCXC and PSZ2 support independent redshift positions, neighborhood slices and linked ROSAT and Planck measurements. Density corrections and survey-specific profiles remain open."
+      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Eridanus links to the matched Cold Spot aperture profile and its opposite field. MCXC and PSZ2 support independent redshift positions, neighborhood slices and linked ROSAT and Planck measurements. SDSS DR7 has matched tracer IDs, zone assignments, mask-corrected individual and stacked density profiles and a masked uniform control. Other survey selection functions and flow reconstructions remain open."
     },
     {
       "id": "S6",

@@ -1,0 +1,33 @@
+{
+  "sources": {
+    "V2_VIDE-nsa_v1_0_1_Planck2018_galzones.dat": {
+      "url": "https://zenodo.org/api/records/11043278/files/V2_VIDE-nsa_v1_0_1_Planck2018_galzones.dat/content",
+      "sha256": "ff87e9b24919dfd18e5030a570597e9be9c30550856578de8562244113d0f4f1"
+    },
+    "V2_VIDE-nsa_v1_0_1_Planck2018_zonevoids.dat": {
+      "url": "https://zenodo.org/api/records/11043278/files/V2_VIDE-nsa_v1_0_1_Planck2018_zonevoids.dat/content",
+      "sha256": "38f617b03fa12df9dd76845036d6407aeae0f87f4ecf97163c801d667082d50c"
+    },
+    "V2_REVOLVER-nsa_v1_0_1_Planck2018_zonevoids.dat": {
+      "url": "https://zenodo.org/api/records/11043278/files/V2_REVOLVER-nsa_v1_0_1_Planck2018_zonevoids.dat/content",
+      "sha256": "5e4e8ed4435e668bfb69a05a5d718e580e6bfa23c3221358bd3ef56981b33fa4"
+    },
+    "nsa.fits": {
+      "url": "https://dr17.sdss.org/sas/dr17/sdss/atlas/v1/nsa_v1_0_1.fits",
+      "sha256": "0992d9824d06c4984ae492ef05236856f53679294dd1f4ec150109867a65b677"
+    }
+  },
+  "mask": "a27449dd5f8cfc9d2367774f5a4dd05a86af808fea74e2831e5518a4a5369e19",
+  "sha256": "aa5f37286b5ae91bbf8534c66ca02419450b4fe5e502ceebdb373a465c15784a",
+  "rows": 194125,
+  "inside": 194124,
+  "edge": 12981,
+  "nested": 22136,
+  "counts": [
+    22516,
+    11840,
+    46547,
+    113222
+  ],
+  "omegaM": 0.315
+}

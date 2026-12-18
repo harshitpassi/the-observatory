@@ -9,7 +9,7 @@ function run(command, args) {
 if (!process.env.FIELD_PYTHON && !fs.existsSync(python)) {
   run("python3", ["-m", "venv", ".venv-field"]);
 }
-if (!process.env.FIELD_PYTHON)
+if (!process.env.FIELD_PYTHON && !process.argv.includes("--verify"))
   run(python, [
     "-m",
     "pip",
@@ -18,7 +18,11 @@ if (!process.env.FIELD_PYTHON)
     "-r",
     "tools/field/requirements.txt",
   ]);
-if (
+if (process.argv.includes("--tracers")) {
+  const verify = process.argv.includes("--verify") ? ["--verify"] : [];
+  for (const script of ["tracers", "void_stacks"])
+    run(python, ["-B", "tools/atlas/" + script + ".py", ...verify]);
+} else if (
   process.argv.includes("--matched") ||
   process.argv.includes("--cluster-maps")
 ) {

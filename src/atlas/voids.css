@@ -80,3 +80,83 @@
     padding: 5px;
   }
 }
+.voidGrid.densityOpen {
+  align-items: start;
+}
+@media (min-width: 901px) {
+  .densityOpen > div:first-child {
+    position: sticky;
+    top: 0;
+  }
+}
+.densityOpen canvas + button {
+  margin: 10px 0 0;
+  color: #96e4d6;
+}
+.tracerPanel {
+  margin: 16px 0;
+  padding: 15px 20px;
+  background: #0c1622;
+  border: 1px solid #273747;
+  border-radius: 14px;
+}
+.voidGrid .tracerPanel h2 {
+  font-size: 22px;
+  margin: 8px 0;
+}
+.tracerPanel svg {
+  width: 100%;
+  display: block;
+  fill: #b2c6d5;
+  font: 14px system-ui;
+}
+.densityKey,
+.zoneLinks,
+.tracerPanel form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13px;
+}
+.densityKey span:first-child,
+.shellResult {
+  color: #8dead1;
+}
+.densityKey span:nth-child(2) {
+  color: #f7b472;
+}
+.densityKey span:last-child {
+  color: #94bbeb;
+}
+.tracerPanel details {
+  border-bottom: 1px solid #263749;
+  padding: 4px 0 14px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+.tracerPanel summary {
+  cursor: pointer;
+  color: #b6cee4;
+}
+.tracerPanel form input {
+  min-width: 90px;
+  flex: 1;
+  padding: 9px;
+  color: #eee;
+  background: #060c14;
+  border: 1px solid #385069;
+  border-radius: 7px;
+}
+.tracerPanel button {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.shellResult {
+  font-size: 14px;
+}
+.tracerPanel button[aria-pressed="true"] {
+  border-color: #8dead1;
+  color: #8dead1;
+  background: #17302e;
+}

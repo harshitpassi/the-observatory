@@ -1,3 +1,6 @@
+import { TracerPanel } from "./TracerPanel";
+import type { Tracers, Tracer } from "./voidProfile";
+import tracerInfo from "../../reports/tracers.json";
 import { useEffect, useRef, useState } from "react";
 import { read } from "../field/resource";
 import {
@@ -67,6 +70,28 @@ function Slices({ data }: { data: Voids }) {
     [height, slice] = useState(data.VoidFinder[4].z),
     [edges, include] = useState(true);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [density, toggle] = useState(false),
+    [catalog, store] = useState<Tracers>(),
+    [galaxy, mark] = useState<Tracer>(),
+    [bad, fail] = useState(false),
+    [thickness, resize] = useState(10);
+  useEffect(() => {
+    if (!density || catalog) return;
+    const c = new AbortController();
+    fail(false);
+    read(tracerInfo.sha256, "json", c.signal)
+      .then((bytes) => {
+        if (c.signal.aborted) return;
+        if (tracerInfo.mask !== info.catalog) throw Error("mask");
+        const data = JSON.parse(new TextDecoder().decode(bytes)) as Tracers;
+        store(data);
+        mark(data.rows.find((g) => g[0] === 93));
+      })
+      .catch(() => {
+        if (!c.signal.aborted) fail(true);
+      });
+    return () => c.abort();
+  }, [density, catalog]);
   const [probe, locate] = useState("");
   const [visible, count] = useState(0);
   const choose = (m: Method, v: VoidRow) => {
@@ -143,14 +168,28 @@ function Slices({ data }: { data: Voids }) {
     for (const v of list(method)) paint(v, false);
     paint(row, true);
     ctx.restore();
+    if (density && catalog) {
+      for (const g of catalog.rows) {
+        if (Math.abs(g[9] - height) > thickness / 2) continue;
+        ctx.fillStyle = !g[10] ? "#dd93c6" : g[3] ? "#e7ab6c" : "#f4f6ffb0";
+        ctx.fillRect(px(g[8]) - 0.8, py(g[7]) - 0.8, 1.6, 1.6);
+      }
+      if (galaxy && Math.abs(galaxy[9] - height) <= thickness / 2) {
+        ctx.beginPath();
+        ctx.arc(px(galaxy[8]), py(galaxy[7]), 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "#fff58c";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
     ctx.fillStyle = "#e0eaf2";
     ctx.fillRect(24, depth - 12, 110, 2);
     ctx.font = "13px system-ui";
     ctx.fillText("100 h⁻¹ Mpc", 24, depth - 19);
     count(n);
-  }, [data, height, edges, row, method]);
+  }, [data, height, edges, row, method, density, catalog, thickness, galaxy]);
   return (
-    <div className="voidGrid">
+    <div className={"voidGrid" + (density ? " densityOpen" : "")}>
       <div>
         <canvas
           ref={canvas}
@@ -161,6 +200,27 @@ function Slices({ data }: { data: Voids }) {
             const b = e.currentTarget.getBoundingClientRect(),
               x = (((e.clientY - b.top) * depth) / b.height - 20) / sy - 340,
               y = (380 - ((e.clientX - b.left) * size) / b.width) / sx;
+            if (density && catalog) {
+              let min = 4,
+                closest: Tracer | undefined;
+              for (const g of catalog.rows) {
+                if (Math.abs(g[9] - height) > thickness / 2) continue;
+                const d = (g[7] - x) ** 2 + (g[8] - y) ** 2;
+                if (d < min) {
+                  min = d;
+                  closest = g;
+                }
+              }
+              if (closest) {
+                mark(closest);
+                locate(
+                  "Selected NSAID " +
+                    closest[0] +
+                    " · density profile stays centered on the void",
+                );
+                return;
+              }
+            }
             if (!covered(data, x, y, height)) {
               locate("Outside the survey mask · coverage unknown");
               return;
@@ -183,6 +243,30 @@ function Slices({ data }: { data: Voids }) {
             );
           }}
         />
+        <button aria-pressed={density} onClick={() => toggle(!density)}>
+          {density ? "Hide galaxy density" : "Explore galaxy density"}
+        </button>
+        {density && (
+          <>
+            <label>
+              Galaxy slab {thickness} h⁻¹ Mpc
+              <input
+                aria-label="Galaxy slab thickness"
+                type="range"
+                min="1"
+                max="30"
+                value={thickness}
+                onChange={(e) => resize(+e.target.value)}
+              />
+            </label>
+            <p>
+              Pick a galaxy in the slab. White points trace interior cells,
+              amber marks boundary cells and pink falls outside the VoidFinder
+              mask. The yellow ring marks the selected galaxy when in view.
+              Outlines intersect the central plane.
+            </p>
+          </>
+        )}
         <p>Equatorial Cartesian plane · −X up · +Y left</p>
         <p aria-live="polite">
           {probe ||
@@ -192,8 +276,8 @@ function Slices({ data }: { data: Voids }) {
           Slice Z
           <input
             type="range"
-            min="-25"
-            max="332"
+            min="-340"
+            max="340"
             step=".1"
             aria-label="Void slice Z"
             value={height}
@@ -266,6 +350,36 @@ function Slices({ data }: { data: Voids }) {
           </select>
           <button onClick={() => choose(method, row)}>Center slice</button>
         </label>
+        {density &&
+          (bad ? (
+            <p role="alert">
+              Tracer data missing or damaged. Run npm run data:tracers.
+            </p>
+          ) : catalog && galaxy ? (
+            <TracerPanel
+              method={method}
+              edges={edges}
+              data={data}
+              catalog={catalog}
+              row={row}
+              galaxy={galaxy}
+              pick={(g) => {
+                mark(g);
+                slice(g[9]);
+                locate(
+                  "Selected NSAID " +
+                    g[0] +
+                    " · density profile stays centered on the void",
+                );
+              }}
+              follow={(m, v) => {
+                include(true);
+                choose(m, v);
+              }}
+            />
+          ) : (
+            <p role="status">Loading 194,125 NASA-Sloan galaxies…</p>
+          ))}
         <div className="fieldValues">
           <div>
             <b>{row.re.toFixed(2)}</b>Effective radius

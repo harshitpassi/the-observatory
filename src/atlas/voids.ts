@@ -27,7 +27,7 @@ export function covered(
   const ra = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
   const dec = (Math.asin(z / d) * 180) / Math.PI;
   return (
-    data.mask[Math.floor(ra) * 180 + Math.min(179, Math.floor(dec + 90))] ===
+    data.mask[Math.floor(ra) * 180 + Math.min(179, Math.trunc(dec) + 90)] ===
     "1"
   );
 }
