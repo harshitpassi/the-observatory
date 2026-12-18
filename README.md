@@ -170,6 +170,18 @@ The NIRSpec table includes all 1,984 observation records inside the XDF rectangl
 
 Choose Trace light through time → Cosmic timeline to see how the modeled distance to a photon differs from that to its source. The source follows the expansion. The photon follows the radial light path that reaches us today. Both proper distances use the scale factor at each time. The timeline separates inferred elemental abundances before last scattering from light that can reach us directly. It does not attempt to simulate radiative transfer or predict how individual galaxies evolve.
 
+### Rotating the galaxy survey
+
+Open Cosmic atlas → Boötes Void → Check SDSS coverage. Alternatively, select any region under Void catalogs and choose Rotate density map. The map rotates an equatorial Cartesian slab about the Y axis through the selected center. Offset moves along the rotated normal. The dashed circle is the section of a reference sphere. The physical radius and three-dimensional count remain fixed as viewing geometry changes.
+
+The worker bins the 194,124 in-mask VAST tracers on a 241 × 241 grid. Cells are 1.25, 2.5 or 5 h⁻¹ Mpc wide. Depth is 10, 30, 60 or 100 h⁻¹ Mpc. Each cell gets equal-volume depth samples every 2 h⁻¹ Mpc. The same separable Gaussian smooths counts and sampled coverage, with σ of 4, 8 or 16 h⁻¹ Mpc and padding to at least three σ. Uncorrected density divides by mean number density times full cell volume. Corrected density also divides by smoothed coverage. The central plane must be in the mask. The corrected view withholds values below 50% kernel coverage to limit edge amplification. This threshold is a display decision. The color scale clips at three times the mean. Counts are projected redshift-space galaxy counts with unit weights. Coverage is a numerical approximation and very narrow features can be missed.
+
+Random control uses a fixed seed of 43107 to sample directions uniformly on the sphere and distances uniformly in cubed radius. Rejection against the same mask yields the same sample size as the in-mask observations. The control has counting noise. Compare the control with the corrected map to inspect how the footprint affects narrow slices. No density minimum is automatically labeled as a void.
+
+The [Kirshner et al. sphere](https://articles.adsabs.harvard.edu/pdf/1987ApJ...314..493K) uses the [B1950 direction](https://simbad.harvard.edu/simbad/sim-id?Ident=NAME+Bootes+Void) transformed to ICRS, z = 15500/c and a radius of 31 h⁻¹ Mpc. Compare radial profiles shows the twelve shells against each closest VAST center. The [Eridanus model](https://arxiv.org/abs/1405.1566) uses the Cold Spot direction and independently adjustable z = 0.22 ± 0.03 and radius 220 ± 50 h⁻¹ Mpc. The sky separation bound subtracts a conservative cell extent from the angular distance to every occupied mask cell center. The uncertainty controls are sensitivity checks. A distance overlap cannot establish common sky coverage.
+
+Run `.venv-field/bin/python tools/atlas/check_density.py` to check the named directions and distance model with Astropy, compare 12 shell counts and independently reconstruct five projections and 40 weighted samples with SciPy.
+
 ### Measuring galaxy density around voids
 
 Under Cosmic atlas → Void catalogs, choose Explore galaxy density. The points span an adjustable slab while outlines show the central plane. Click a point or locate a galaxy by NSAID. For example, 93 is in VIDE rows 87 and 314 and has no REVOLVER assignment. Selecting a link moves the center of the profile. Changing the slab alone leaves the spherical measurement unchanged.

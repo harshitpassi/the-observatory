@@ -593,3 +593,74 @@ test("Survey shell controls distinguish a missing wedge from a galaxy deficit", 
   }
   expect(profile(half, center, rows)).toEqual(bins);
 });
+
+import {
+  basis,
+  grid,
+  mid,
+  side,
+  measure,
+  randomCatalog,
+  kernel,
+} from "../src/atlas/densityGrid";
+import { bootes, eridanus } from "../src/atlas/namedVoids";
+test("Tilted survey coordinates round-trip around a fixed reference sphere", () => {
+  for (const angle of [-90, -37, 0, 25, 90]) {
+    const b = basis({
+      center: bootes,
+      angle,
+      offset: 39,
+      depth: 60,
+      cell: 2.5,
+      sigma: 8,
+    });
+    const xyz = b.world(-37, 42, 11);
+    b.project(xyz).forEach((n, i) =>
+      expect(n).toBeCloseTo([-37, 42, 11][i], 9),
+    );
+  }
+  expect(Math.hypot(bootes.x, bootes.y, bootes.z)).toBeCloseTo(153.0890415, 7);
+  expect(eridanus.d - eridanus.re - 50).toBeGreaterThan(332.386);
+  expect(kernel(4 / 2.5).reduce((a, b) => a + b)).toBeCloseTo(1, 12);
+});
+test("Masked uniform control recovers the mean without filling an unsurveyed wedge", () => {
+  const mask = {
+    mask: "1".repeat(32400) + "0".repeat(32400),
+    bounds: [0, 55] as [number, number],
+  };
+  const random = randomCatalog(mask, 120000);
+  expect(Array.from(random.slice(0, 12))).toEqual(
+    Array.from(randomCatalog(mask, 4)),
+  );
+  for (let i = 1; i < random.length; i += 3)
+    if (random[i] < 0) throw Error("Control crossed the wedge");
+  const data = grid(mask, random, random, {
+    center: { x: 0, y: 0, z: 0 },
+    angle: 0,
+    offset: 0,
+    depth: 30,
+    cell: 1.25,
+    sigma: 8,
+  });
+  const cell = mid * side + mid;
+  const boundary = measure(data, cell - 1, true);
+  expect(boundary.raw).toBeLessThan(0.65);
+  expect(boundary.corrected).toBeCloseTo(1, 1);
+  expect(measure(data, cell + 1, true).corrected).toBeNull();
+  expect(measure(data, cell + 1, true).inside).toBe(false);
+  expect(measure(data, cell - 20, false).corrected).toBeCloseTo(1, 1);
+});
+
+import { footprintGap, modelDistance } from "../src/atlas/namedVoids";
+test("Eridanus radial uncertainty does not erase the angular survey gap", () => {
+  for (const [z, d] of [
+    [0.19, 543.33170758],
+    [0.22, 624.22378682],
+    [0.25, 703.76965335],
+  ])
+    expect(modelDistance(z)).toBeCloseTo(d, 6);
+  const mask = Array(64800).fill("0");
+  mask[90] = "1";
+  expect(footprintGap(mask.join(""), { x: 1, y: 0, z: 0 })).toBe(0);
+  expect(footprintGap(mask.join(""), { x: 0, y: 1, z: 0 })).toBeCloseTo(88, 7);
+});

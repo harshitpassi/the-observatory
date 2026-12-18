@@ -670,3 +670,56 @@ test("Void profiles · survey volume, nested galaxy zones and boundary stacks", 
   await panel.getByText("Hide galaxy density").click();
   await expect(read).toHaveCount(0);
 });
+
+test("Boötes and Eridanus · rotation, smoothing, paired profiles and radial coverage", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByRole("button", { name: "Boötes Void", exact: true }).click();
+  await page.getByText("Check SDSS coverage ↗").click();
+  const box = page.locator(".densityMap"),
+    out = box.locator("output"),
+    sphere = box.locator(".sphereRead");
+  await expect(out).toHaveText("0.20 × survey mean");
+  await expect(sphere).toContainText("246 galaxies · 874.1 expected");
+  await box.getByText("Random control", { exact: true }).click();
+  await expect(out).toHaveText("0.93 × survey mean");
+  await box.getByText("Corrected", { exact: true }).click();
+  await box.getByLabel("Density tilt").fill("45");
+  await expect(out).toHaveText("0.18 × survey mean");
+  await box.getByText("Recenter", { exact: true }).click();
+  await box.getByLabel("Smoothing σ").selectOption("16");
+  await expect(out).toHaveText("0.36 × survey mean");
+  await expect(sphere).toContainText("246 galaxies");
+  await box.locator("canvas").click({ position: { x: 14, y: 540 } });
+  await expect(out).toContainText("density unknown");
+  await box.getByText("Compare radial profiles").click();
+  await expect(box.locator(".fitResult").first()).toContainText("175 galaxies");
+  await box.getByLabel("Comparison shell").fill("0");
+  await expect(box.locator(".fitResult").first()).toContainText("4 galaxies");
+  await box.getByText("VIDE row 14", { exact: true }).click();
+  await expect(box.locator(".fitResult").last()).toContainText("VIDE row 14");
+  await box.getByText("Return to density map").click();
+  await box.getByRole("button", { name: "Eridanus", exact: true }).click();
+  await expect(box.locator(".surveyGap")).toContainText("71.8 h⁻¹ Mpc");
+  await box.getByLabel("Eridanus radius").fill("270");
+  await box.getByLabel("Eridanus redshift").fill("19");
+  await expect(box.locator(".surveyGap")).toContainText(
+    "Radial overlap · 59.1 h⁻¹ Mpc",
+  );
+  await expect(box.locator(".surveyGap")).toContainText("29.8°");
+  await expect(box.locator("canvas")).toHaveCount(0);
+  await box.getByRole("button", { name: "Boötes Void", exact: true }).click();
+  await box.getByText(/VoidFinder #13 ·/).click();
+  await expect(page.getByLabel("Void record")).toHaveValue("13");
+  await page.getByText("Rotate density map ↗").click();
+  await expect(box.locator("h2")).toHaveText("VoidFinder #13");
+  await expect(box.locator(".densityImage")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await box.getByText("← Catalog slices").click();
+  await expect(page.getByLabel("Void record")).toHaveValue("13");
+});

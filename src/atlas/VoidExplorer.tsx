@@ -1,3 +1,4 @@
+import { DensityMap } from "./DensityMap";
 import { TracerPanel } from "./TracerPanel";
 import type { Tracers, Tracer } from "./voidProfile";
 import tracerInfo from "../../reports/tracers.json";
@@ -13,7 +14,13 @@ import {
 } from "./voids";
 import info from "../../reports/vast.json";
 import "./voids.css";
-export function VoidExplorer({ close }: { close: () => void }) {
+export function VoidExplorer({
+  close,
+  initial,
+}: {
+  close: () => void;
+  initial: string;
+}) {
   const [data, load] = useState<Voids>(),
     [error, fail] = useState(false);
   useEffect(() => {
@@ -45,7 +52,7 @@ export function VoidExplorer({ close }: { close: () => void }) {
         </button>
       </div>
       {data ? (
-        <Slices data={data} />
+        <Slices data={data} initial={initial} />
       ) : (
         <p>
           {error
@@ -64,7 +71,8 @@ const px = (y: number) => 380 - y * 1.1,
   py = (x: number) => 20 + (x + 340) * 1.1;
 const sx = 1.1,
   sy = 1.1;
-function Slices({ data }: { data: Voids }) {
+function Slices({ data, initial }: { data: Voids; initial: string }) {
+  const [map, openMap] = useState(initial);
   const [method, change] = useState<Method>("VoidFinder"),
     [row, select] = useState(data.VoidFinder[4]),
     [height, slice] = useState(data.VoidFinder[4].z),
@@ -76,7 +84,7 @@ function Slices({ data }: { data: Voids }) {
     [bad, fail] = useState(false),
     [thickness, resize] = useState(10);
   useEffect(() => {
-    if (!density || catalog) return;
+    if ((!density && !map) || catalog) return;
     const c = new AbortController();
     fail(false);
     read(tracerInfo.sha256, "json", c.signal)
@@ -91,7 +99,7 @@ function Slices({ data }: { data: Voids }) {
         if (!c.signal.aborted) fail(true);
       });
     return () => c.abort();
-  }, [density, catalog]);
+  }, [density, catalog, map]);
   const [probe, locate] = useState("");
   const [visible, count] = useState(0);
   const choose = (m: Method, v: VoidRow) => {
@@ -106,6 +114,7 @@ function Slices({ data }: { data: Voids }) {
       separation(a, row) <= separation(b, row) ? a : b,
     );
   useEffect(() => {
+    if (map) return;
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
     const mask = ctx.createImageData(size, depth);
@@ -187,7 +196,46 @@ function Slices({ data }: { data: Voids }) {
     ctx.font = "13px system-ui";
     ctx.fillText("100 h⁻¹ Mpc", 24, depth - 19);
     count(n);
-  }, [data, height, edges, row, method, density, catalog, thickness, galaxy]);
+  }, [
+    data,
+    height,
+    edges,
+    row,
+    method,
+    density,
+    catalog,
+    thickness,
+    galaxy,
+    map,
+  ]);
+  if (map)
+    return catalog ? (
+      <DensityMap
+        data={data}
+        catalog={catalog}
+        initial={map}
+        row={row}
+        method={method}
+        back={() => openMap("")}
+        visit={(m, v) => {
+          include(true);
+          choose(m, v);
+          toggle(true);
+          openMap("");
+        }}
+      />
+    ) : (
+      <div>
+        <button onClick={() => openMap("")}>← Catalog slices</button>
+        {bad ? (
+          <p role="alert">
+            Missing or damaged survey. Run npm run data:tracers.
+          </p>
+        ) : (
+          <p role="status">Reading SDSS galaxy positions…</p>
+        )}
+      </div>
+    );
   return (
     <div className={"voidGrid" + (density ? " densityOpen" : "")}>
       <div>
@@ -243,6 +291,7 @@ function Slices({ data }: { data: Voids }) {
             );
           }}
         />
+        <button onClick={() => openMap("catalog")}>Rotate density map ↗</button>{" "}
         <button aria-pressed={density} onClick={() => toggle(!density)}>
           {density ? "Hide galaxy density" : "Explore galaxy density"}
         </button>

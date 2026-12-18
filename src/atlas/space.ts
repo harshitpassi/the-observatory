@@ -1,3 +1,4 @@
+import { bootes } from "./namedVoids";
 import { coldSpot } from "../sky/profile";
 import { Vector3 as V, Matrix3 } from "three";
 import bodies from "../../data/curated/solar.json";
@@ -110,10 +111,12 @@ export const features: Mark[] = [
   {
     name: "Boötes Void",
     kind: "Underdensity · historical fit",
-    pos: direction(222.5, 46).multiplyScalar(comoving(15500 / 299792.458)),
+    pos: direction(bootes.ra, bootes.dec).multiplyScalar(
+      comoving(15500 / 299792.458),
+    ),
     span: 210 * MPC,
     radius: (31 / 0.7) * MPC,
-    note: "The outline shows the approximate historical spherical fit, rescaled to H₀ = 70. Galaxies can still live inside a void. The old sky coordinates are approximate.",
+    note: "The outline shows the approximate historical spherical fit, rescaled to H₀ = 70. Galaxies can still live inside a void. The historical B1950 center has been converted to ICRS.",
     url: "https://articles.adsabs.harvard.edu/pdf/1987ApJ...314..493K",
   },
   {

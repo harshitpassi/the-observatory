@@ -87,6 +87,7 @@ export function Atlas({ exit }: { exit: () => void }) {
         : [],
     [clusterData],
   );
+  const [voidTarget, aimVoid] = useState("");
   const [voids, showVoids] = useState(false);
   const [sky, showSky] = useState<boolean | "cold">(false);
   const [field, showField] = useState(false),
@@ -394,7 +395,9 @@ export function Atlas({ exit }: { exit: () => void }) {
           }}
         />
       )}
-      {voids && <VoidExplorer close={() => showVoids(false)} />}
+      {voids && (
+        <VoidExplorer initial={voidTarget} close={() => showVoids(false)} />
+      )}
       {sky && (
         <Microwave
           cold={sky === "cold"}
@@ -669,6 +672,18 @@ export function Atlas({ exit }: { exit: () => void }) {
                   Compare cluster measurements ↗
                 </button>
               )}
+              {(selected.name === "Boötes Void" ||
+                selected.name === "Eridanus") && (
+                <button
+                  onClick={() => {
+                    stop();
+                    aimVoid(selected.name);
+                    showVoids(true);
+                  }}
+                >
+                  Check SDSS coverage ↗
+                </button>
+              )}
               {selected.name === "Eridanus" && (
                 <button
                   onClick={() => {
@@ -796,6 +811,7 @@ export function Atlas({ exit }: { exit: () => void }) {
             <button
               onClick={() => {
                 stop();
+                aimVoid("");
                 showVoids(true);
               }}
             >
