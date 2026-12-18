@@ -26,7 +26,8 @@
     "ephemeris:month": "node --import tsx tools/ephemeris/month.ts",
     "test:watch": "node tools/watch-browser.mjs",
     "data:sky": "node tools/atlas/wmap.mjs",
-    "data:quasars": "node tools/atlas/quasars.mjs"
+    "data:quasars": "node tools/atlas/quasars.mjs",
+    "data:field": "node tools/field/build.mjs"
   },
   "keywords": [],
   "author": "",

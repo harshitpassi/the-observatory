@@ -12,3 +12,4 @@ playwright-report/
 reports/render-*.png
 
 reports/browser-watch.*
+.venv-field/

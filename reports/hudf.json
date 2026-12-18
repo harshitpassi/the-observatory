@@ -1,0 +1,12 @@
+{
+  "catalog": "23eb6e28ba3fed1765f5136d863b2a01c2a03e2daf0d57d948b65e3bf88fddb9",
+  "image": "4173e6a8d6c2638ab4a3bce2cb7b76be7e41e6bedb0fde72e5ce7bcbee430da4",
+  "footprint": "d46eca8f1189d695ebb66b553e0d9a888108fb29afe49c71fc92b1f46af2a1d0",
+  "sources": 2221,
+  "revised": 35,
+  "lines": 10166,
+  "samples": 3721,
+  "maxRoundtripArcsec": 1.0546713903795235e-10,
+  "selection": "All DR2 main records. Show finite fitted lines at S/N \u2265 3. Revisions by DR2_ID. Reference spectrum only for 1037.",
+  "display": "HST XDF 60 mas F775W/F606W/F435W as RGB with gains 1.4/1/1.75 and asinh stretch. MUSE mosaic positive exposure mask, nearest pixel."
+}

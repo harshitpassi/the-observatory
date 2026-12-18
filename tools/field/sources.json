@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://amused.univ-lyon1.fr/data/UDF/HUDF/download/EXPMAP-IMAGE_UDF-MOSAIC.fits",
+    "sha256": "a3ead9147d3cc18e8b4fe1669666796f73d7e08565f1d7eadce2325d0a9ae375"
+  },
+  {
+    "url": "https://amused.univ-lyon1.fr/data/UDF/HUDF/download/UDF_HUDF_Catalogs_FULL.tar.gz",
+    "sha256": "a6d003bdaed397f74a2093c7813d4f0be86728808509e0470f11a60fdb3e10a1"
+  },
+  {
+    "url": "https://archive.stsci.edu/hlsps/xdf/hlsp_xdf_hst_acswfc-60mas_hudf_f435w_v1_sci.fits",
+    "sha256": "791b84fb1d9dad6adc64db77d6699ffb0bb2fa61a8a9fe9a4e84393076fc4d53"
+  },
+  {
+    "url": "https://archive.stsci.edu/hlsps/xdf/hlsp_xdf_hst_acswfc-60mas_hudf_f606w_v1_sci.fits",
+    "sha256": "1162d60f60fd55bbc67095f463abceca859a0131160e236dc864342d7fbd107a"
+  },
+  {
+    "url": "https://archive.stsci.edu/hlsps/xdf/hlsp_xdf_hst_acswfc-60mas_hudf_f775w_v1_sci.fits",
+    "sha256": "2e53285cb2b91e20c2a066b52068f707e0376aa02afea38024bd9ee2c9411013"
+  },
+  {
+    "url": "https://amused.univ-lyon1.fr/data/UDF/doc/tutorial_source.tar.gz",
+    "sha256": "0bbd0312cf209a9707428f56a0f721a520748cd48a556a36819814efd7ddde46"
+  }
+]

@@ -46,12 +46,14 @@ const rings = [
 ] as const;
 export function Horizon({
   close,
+  fromField,
   openSky,
   source,
   rows,
   missing,
 }: {
   close: () => void;
+  fromField?: boolean;
   openSky: () => void;
   rows?: ReturnType<typeof positions>;
   missing: boolean;
@@ -106,7 +108,7 @@ export function Horizon({
           <h1>How far can we see?</h1>
         </div>
         <button autoFocus onClick={close}>
-          ← Cosmic atlas
+          ← {fromField ? "Deep field" : "Cosmic atlas"}
         </button>
       </header>
       <div className="horizonGrid">

@@ -234,8 +234,19 @@
           "name": "Planck 2018 VI",
           "url": "https://arxiv.org/abs/1807.06209",
           "use": "Cosmological parameter reference"
+        },
+        {
+          "name": "HST XDF",
+          "url": "https://archive.stsci.edu/hlsps/xdf/",
+          "use": "60 mas ACS science grids"
+        },
+        {
+          "name": "MUSE HUDF DR2",
+          "url": "https://amused.univ-lyon1.fr/project/UDF/",
+          "use": "Source records, line fits, redshift revisions, exposure and example spectrum"
         }
-      ]
+      ],
+      "implementation": "Partial Hubble XDF and MUSE DR2 pilot, see reports/hudf.json"
     },
     {
       "id": "S7",

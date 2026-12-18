@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow about 1 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 2 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -18,6 +18,7 @@ npm run data:maps
 npm run data:atlas
 npm run data:quasars
 npm run data:sky
+npm run data:field
 npm run ephemeris:month
 npm run data:planets
 npm run data:sync -- --target Jupiter --target Europa
@@ -89,3 +90,13 @@ In a separate Terminal window in this trusted checkout, run `npm run test:watch`
 From Cosmic atlas choose Observable universe. The outer circle is the particle horizon in a flat expanding model. The amber ring is photon last scattering. The dashed blue circle shows the present Hubble radius. Move the redshift slider to compare the time light spent traveling with the age of the universe when it left. Select a DR16Q point to set the slider from an observation. The diagram collapses declination and preserves right ascension and radial comoving distance. Gaps in the DR16Q projection reflect selection and sky coverage. The shell diagram has no physical boundary at its center or rim.
 
 Select a quasar in the 3D atlas and choose Trace light through time to compare the same redshift across cosmologies. The horizon view uses rounded [Planck 2018 parameters](https://arxiv.org/abs/1807.06209), H₀ = 67.4 km/s/Mpc, Ωₘ = 0.315, T₀ = 2.7255 K and N_eff = 3.046. It approximates neutrinos as massless. The diagram uses z★ = 1089.92 as a reference epoch. This is a simplified background calculation. It does not fit the microwave data. The independent test reference uses Astropy FlatLambdaCDM with those same assumptions. The radial grid used for the point overlay is checked against the full integral.
+
+### Hubble Ultra Deep Field
+
+Open Cosmic atlas → Deep field. Click a catalog marker or use the source menu. The Hubble XDF display maps the 60 milliarcsecond ACS F775W, F606W and F435W images to red, green and blue with a nonlinear stretch. Coordinates use the native [XDF](https://archive.stsci.edu/hlsps/xdf/) WCS. Brightness in the display JPEG is unsuitable for photometry. A catalog position alone cannot establish that a visible neighbor is the counterpart. Read the HST association, exposure and redshift confidence.
+
+Choose Oxygen doublet for source 1037. Select a line, inspect its measured spectrum and use the sample control for flux density and the square root of the released variance. The dashed line marks the fitted peak. The white dot marks the selected sample. Air wavelengths and vacuum rest wavelengths have different conventions. The distances use the published redshift. Trace light through time opens the radiation-aware cosmology and returns to the same field. Revised redshift compares the earlier identification of source 8213 with the DR2 result while keeping the DR2 measurements fixed.
+
+The [MUSE HUDF DR2 archive](https://amused.univ-lyon1.fr/project/UDF/) provides the source and line tables, historical changes, reference spectrum and mosaic exposure map. See [Bacon et al.](https://arxiv.org/abs/2211.08493) for confidence classes, fitting and units. The footprint overlay marks positive exposure in the mosaic only. It cannot be used as a completeness correction. Sources from MXDF and UDF10 carry their individual depths. The displayed 10,166 fits include blends and components and must not be counted as separate galaxies or summed indiscriminately.
+
+The field builder uses curl and Python 3.9–3.12. It installs the pinned dependencies into .venv-field on first use. Set FIELD_PYTHON to an existing compatible interpreter with those dependencies to skip installation. Six publisher products use about 345 MiB before conversion. Input URLs and SHA-256 digests are in tools/field/sources.json. Run npm run data:field before npm run build. The verification command checks input hashes, rendered derivatives and reference measurements.

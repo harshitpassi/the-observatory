@@ -93,3 +93,55 @@ console.log(
   "trajectories",
   Object.keys(month.records).length,
 );
+
+const field = read("reports/hudf.json");
+for (const file of read("tools/field/sources.json")) {
+  const local = ".originals/hudf/" + file.url.split("/").pop();
+  assert.equal(hash(fs.readFileSync(local)), file.sha256);
+}
+for (const [name, ext] of [
+  ["catalog", "json"],
+  ["image", "jpg"],
+  ["footprint", "png"],
+]) {
+  const digest = field[name];
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  assert.equal(
+    hash(fs.readFileSync("public/cache/" + digest + "." + ext)),
+    digest,
+  );
+}
+const udf = read("public/cache/" + field.catalog + ".json");
+assert.equal(udf.rows.length, 2221);
+assert.equal(new Set(udf.rows.map((v) => v.id)).size, 2221);
+assert.equal(udf.rows.filter((v) => v.old.length).length, 35);
+assert.equal(
+  udf.rows.reduce((n, v) => n + v.lines.length, 0),
+  10166,
+);
+for (const v of udf.rows) {
+  assert.ok(v.x >= 0 && v.x < udf.size && v.y >= 0 && v.y < udf.size);
+  assert.ok(v.conf >= 1 && v.conf <= 3 && v.depth > 0 && Number.isFinite(v.z));
+  assert.ok(v.lines.every((line) => line[6] >= 3 && line[5] > 0));
+}
+const sample = udf.rows.find((v) => v.id === 1037),
+  s = udf.spectrum;
+assert.equal(s.flux.length, 3721);
+assert.equal(s.variance.length, s.flux.length);
+assert.equal(udf.rows.find((v) => v.id === 8213).old[0][1], 6.565839);
+assert.ok(
+  Math.abs(sample.x - 2695.63719) < 0.001 &&
+    Math.abs(sample.y - 2410.65173) < 0.001,
+);
+for (const name of ["OII3726", "OII3729", "OIII5007"]) {
+  const peak = sample.lines.find((l) => l[0] === name)[2];
+  const i = Math.round((peak - s.start) / s.step);
+  assert.ok(s.flux[i] > 100 && s.variance[i] > 0);
+}
+console.log(
+  "Verified Hubble/MUSE",
+  udf.rows.length,
+  "sources and",
+  s.flux.length,
+  "spectral samples",
+);

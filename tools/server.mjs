@@ -64,7 +64,7 @@ const server = http.createServer(async (req, res) => {
   else if (name === "/cache/wmap.bin") file = "public/cache/wmap.bin";
   else if (/^\/assets\/[\w.-]+\.(js|css)$/.test(name)) file = "dist" + name;
   else if (
-    /^\/cache\/(?:[a-f0-9]{64}\.(?:png|jpg)|(?:maps|frames|health|atlas|quasars|month|spatial|spatial\/[a-f0-9]{64})\.json)$/.test(
+    /^\/cache\/(?:[a-f0-9]{64}\.(?:png|jpg|json)|(?:maps|frames|health|atlas|quasars|month|spatial|spatial\/[a-f0-9]{64})\.json)$/.test(
       name,
     )
   )

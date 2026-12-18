@@ -1,0 +1,144 @@
+.udf {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  background: #04080e;
+  color: #f4f1e9;
+  overflow: auto;
+  padding: 3vh 4vw;
+  font-size: 13px;
+}
+.fieldHead,
+.fieldTools,
+.fieldValues {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fieldHead,
+.fieldValues {
+  justify-content: space-between;
+}
+.fieldColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(410px, 1fr);
+  gap: 18px 4vw;
+  margin: 14px auto;
+  max-width: 1500px;
+}
+.fieldImage {
+  display: block;
+  width: min(100%, 68vh);
+  background: #000;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  margin: 10px auto;
+}
+.udf select {
+  color-scheme: dark;
+  max-width: 100%;
+  background: #101820;
+  color: #eee;
+  padding: 6px;
+  border: 1px solid #36404b;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.udf h2 {
+  font: 26px Georgia;
+  margin: 14px 0 7px;
+}
+.udf h2 span,
+.udf .oldZ {
+  color: #f3c081;
+}
+.fieldRead .fieldTools {
+  margin-bottom: 10px;
+}
+.fieldRead button[aria-pressed="true"] {
+  border-color: #77cbbf;
+  color: #96dfd5;
+}
+.udf .fieldValues {
+  border-block: 1px solid #24303c;
+  padding: 10px 0;
+  margin: 12px 0;
+  color: #a9bacb;
+}
+.fieldValues b {
+  display: block;
+  color: #a1e2dc;
+  font-size: 17px;
+  font-weight: 400;
+}
+.fieldRead hr {
+  border: 0;
+  border-top: 1px solid #24303c;
+  margin: 13px 0;
+}
+.fieldPlot {
+  color: #adbece;
+  font-size: 12px;
+}
+.fieldPlot svg {
+  display: block;
+  width: 100%;
+  max-height: 165px;
+  background: #081019;
+  margin: 6px 0;
+}
+.fieldCredits {
+  grid-column: 1/-1;
+  border-top: 1px solid #27313b;
+  padding-top: 12px;
+  color: #b0bdc9;
+}
+.udf label {
+  flex-wrap: wrap;
+}
+.udf .fieldDirection,
+.udf .fieldFlux {
+  font:
+    13px ui-monospace,
+    monospace;
+  line-height: 1.65;
+}
+@media (max-width: 950px) {
+  .fieldColumns {
+    grid-template-columns: 1fr;
+  }
+  .fieldImage {
+    width: min(100%, 55vh);
+  }
+  .udf select {
+    max-width: 75vw;
+  }
+}
+.udf input[type="checkbox"] {
+  height: 16px;
+  width: 16px;
+  margin: 0;
+}
+.udf .fieldTools label {
+  cursor: pointer;
+}
+.udf .fieldImage {
+  max-width: 100%;
+}
+.udf .samples {
+  margin: 8px 0 12px;
+}
+.samples input {
+  flex: 1;
+  min-width: 80px;
+}
+.samples output {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: #9ce6d5;
+}
+.fieldPlot svg {
+  cursor: crosshair;
+}

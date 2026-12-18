@@ -1,3 +1,4 @@
+import { Field } from "../field/Field";
 import { Horizon } from "../sky/Horizon";
 import { loadQuasars, positions, distanceAt } from "./quasars";
 import { Microwave } from "../sky/Microwave";
@@ -58,6 +59,8 @@ const sources = [
 ];
 export function Atlas({ exit }: { exit: () => void }) {
   const [sky, showSky] = useState(false);
+  const [field, showField] = useState(false),
+    [fieldSource, traceField] = useState<{ name: string; z: number }>();
   const [horizon, showHorizon] = useState(false);
   const [album, showAlbum] = useState("");
   const [point, inspect] = useState<Mark | null>(null);
@@ -69,7 +72,7 @@ export function Atlas({ exit }: { exit: () => void }) {
     [open, toggle] = useState(false),
     [notes, explain] = useState(false);
   const local = 10 ** cam.log < 1000 * AU;
-  const motion = useMotion(local && !album && !sky && !horizon);
+  const motion = useMotion(local && !album && !sky && !horizon && !field);
   const followed = motion.marks.find((m) => m.name === cam.selected);
   const jp = motion.marks.find((m) => m.name === "Jupiter")!.pos;
   const drawCam = local
@@ -247,6 +250,10 @@ export function Atlas({ exit }: { exit: () => void }) {
         if (e.key === "Escape") showHorizon(false);
         return;
       }
+      if (field) {
+        if (e.key === "Escape") showField(false);
+        return;
+      }
       if (album) {
         if (e.key === "Escape") showAlbum("");
         return;
@@ -332,22 +339,36 @@ export function Atlas({ exit }: { exit: () => void }) {
   return (
     <div className="atlas">
       {sky && <Microwave fromHorizon={horizon} close={() => showSky(false)} />}
+      {field && (
+        <div inert={horizon}>
+          <Field
+            close={() => showField(false)}
+            trace={(source) => {
+              traceField(source);
+              showHorizon(true);
+            }}
+          />
+        </div>
+      )}
       {horizon && (
         <div inert={sky}>
           <Horizon
+            fromField={field}
             rows={qs}
             missing={missing}
             close={() => showHorizon(false)}
             openSky={() => showSky(true)}
             source={
-              selected?.redshift !== undefined
-                ? { name: selected.name, z: selected.redshift }
-                : undefined
+              field
+                ? fieldSource
+                : selected?.redshift !== undefined
+                  ? { name: selected.name, z: selected.redshift }
+                  : undefined
             }
           />
         </div>
       )}
-      <div className="atlasWorld" inert={sky || horizon}>
+      <div className="atlasWorld" inert={sky || horizon || field}>
         {album && (
           <Collection initialTarget={album} onClose={() => showAlbum("")} />
         )}
@@ -659,6 +680,14 @@ export function Atlas({ exit }: { exit: () => void }) {
           </nav>
           <nav className="deep">
             <small>VISIT</small>
+            <button
+              onClick={() => {
+                stop();
+                showField(true);
+              }}
+            >
+              Deep field
+            </button>
             <button
               onClick={() => {
                 stop();

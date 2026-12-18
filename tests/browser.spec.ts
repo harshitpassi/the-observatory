@@ -189,3 +189,61 @@ test("observable universe · light cone to last scattering and back", async ({
   await panel.getByRole("button", { name: "← Cosmic atlas" }).click();
   await expect(page.getByRole("heading", { name: "Cosmic web" })).toBeVisible();
 });
+test("deep field · native Hubble grid, measured spectrum and revised redshift", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cosmic atlas ↗" }).click();
+  await page.getByRole("button", { name: "Deep field", exact: true }).click();
+  const field = page.getByRole("dialog", { name: "Hubble Ultra Deep Field" });
+  await expect(field.getByText("2,221 records")).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(field.locator("h2")).toContainText("#1037");
+  await expect(field.locator(".fieldFlux")).toContainText("1600");
+  await field.getByRole("button", { name: "Full spectrum" }).click();
+  await expect(field.locator(".fieldPlot")).toContainText("3,721 samples");
+  await field.getByLabel("Spectrum sample").fill("1206");
+  await expect(field.locator(".samples output")).toContainText(
+    "6207.50 Å · 200.95 ±",
+  );
+  await field.getByRole("button", { name: "Zoom to line" }).click();
+  await field.getByLabel("Fitted line").selectOption("1");
+  await expect(field.locator(".fieldFlux")).toContainText("1127");
+  await page.screenshot({ path: "reports/deep-field.jpg" });
+  await field.getByRole("button", { name: "Revised redshift" }).click();
+  await expect(field.locator("h2")).toContainText("#8213");
+  const fixed = async () =>
+    Promise.all(
+      [".fieldDirection", ".fieldFlux"].map((s) =>
+        field.locator(s).innerText(),
+      ),
+    );
+  const measured = await fixed(),
+    dist = await field.locator(".fieldValues").innerText();
+  await field.getByLabel("Distance solution").selectOption("0");
+  await expect(field.locator("h2")).toContainText("6.565839");
+  expect(await fixed()).toEqual(measured);
+  expect(await field.locator(".fieldValues").innerText()).not.toBe(dist);
+  await field.getByRole("button", { name: /Trace light/ }).click();
+  const horizon = page.getByRole("dialog", { name: "Observable universe" });
+  await expect(horizon.getByText("z = 6.57", { exact: true })).toBeVisible();
+  await horizon.getByRole("button", { name: "← Deep field" }).click();
+  await expect(field.locator("h2")).toContainText("6.565839");
+  await field.getByLabel("Source filter").selectOption("revised");
+  await expect(field.getByText("35 records")).toBeVisible();
+  await field.getByRole("button", { name: "Distant Lyα" }).click();
+  await expect(field.locator("h2")).toContainText("6.635023");
+  await field.getByLabel("Zoom", { exact: true }).selectOption("1");
+  await field.getByLabel("MUSE footprint").check();
+  await expect(field.locator(".fieldImage image")).toHaveCount(2);
+  const rect = await field.locator(".fieldImage").boundingBox();
+  await page.mouse.click(
+    rect!.x + (rect!.width * 2695.637) / 5250,
+    rect!.y + (rect!.height * 2410.652) / 5250,
+  );
+  await expect(field.locator("h2")).toContainText("#1037");
+  await page.keyboard.press("Escape");
+  await expect(field).toHaveCount(0);
+});
