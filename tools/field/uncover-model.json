@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://drive.usercontent.google.com/download?id=1Ht5KmqeXifqI8Q0tSRcVzPvEz6iAaH3w&export=download&confirm=t",
+    "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_y-arcsec-deflect.fits.gz",
+    "sha256": "23469d560df560f6c7136cf273695aebe0fedd09853f256599b55c30335d156a"
+  },
+  {
+    "url": "https://drive.usercontent.google.com/download?id=1BHZ63x9nYAd5O0s1K_mO1UndyaekeJjz&export=download&confirm=t",
+    "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_x-arcsec-deflect.fits.gz",
+    "sha256": "7ba107377e1585327d9ad95f8d847941dbcb7864611c442af6b712b455df4803"
+  },
+  {
+    "url": "https://drive.usercontent.google.com/download?id=1lZOPNf6t5Kt8UI1zYsQXBnS8qRih3zO4&export=download&confirm=t",
+    "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_z08-magnif.fits.gz",
+    "sha256": "e14915bb0c644a23c52802572432266030d1f26bdb13f526b10261beeb65468a"
+  },
+  {
+    "url": "https://drive.usercontent.google.com/download?id=1JJqZ81YGeObBIhaJo4ZYq5PLg3rgRsVp&export=download&confirm=t",
+    "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_z02-magnif.fits.gz",
+    "sha256": "40081c3440d8c0add14c5ffd886ada74ee9c0f7dc72cea28d411a44ecdf51e37"
+  },
+  {
+    "url": "https://drive.usercontent.google.com/download?id=1eHsE8hNa9DRExWxks-tbtNejQruLfMfO&export=download&confirm=t",
+    "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_gamma.fits.gz",
+    "sha256": "21ab50ed3045b7f6f634caf934f0fc2713db8c0c19af7bb3b5146f0d612e7e32"
+  },
+  {
+    "url": "https://drive.usercontent.google.com/download?id=1AZ5QOaxn2H2eaB3kcmwWdd8MdjzZQHMb&export=download&confirm=t",
+    "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_kappa.fits.gz",
+    "sha256": "23a568b052efa637ff4476f966c9f6bb538eb47d5ff25afa9dd9f767e79906b1"
+  }
+]

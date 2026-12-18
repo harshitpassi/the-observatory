@@ -1,7 +1,10 @@
 {
-  "catalog": "9ec4ae32c44e7829d4a6a194863126871da4981dc435a25de3ae4a7d69031e0e",
+  "catalog": "aaacdb61b9844411e55b772242e0a893c6703f93f98e2a81b701c3bbe6b59c4b",
   "groups": 50,
   "positions": 149,
-  "uncovered": 20,
+  "visits": 298,
+  "webb": "856b37c72efcd0f0b02dba5afccaec356e0f84f927ec1e8cf1e609ad015f3a39",
+  "uncoveredHubble": 20,
+  "uncoveredWebb": 0,
   "externalRequests": []
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import jwst from "../../reports/uncover.json";
 import info from "../../reports/lens.json";
 import { read } from "./resource";
 import {
@@ -22,10 +23,33 @@ type Scene = {
   depth: HTMLImageElement;
   grid: Float32Array;
 };
-async function load(signal: AbortSignal) {
+async function load(signal: AbortSignal, base?: LensData) {
   const json = async (key: string) =>
     JSON.parse(new TextDecoder().decode(await read(key, "json", signal)));
-  const data: LensData = await json(info.key);
+  const data: LensData = base ?? (await json(info.key));
+  const alt:
+    | {
+        weights: Record<string, number[]>;
+        bands: LensData["bands"];
+        image: string;
+        depth: string;
+      }
+    | undefined = base ? await json(jwst.key) : undefined;
+  const selected =
+    alt && base
+      ? {
+          ...data,
+          image: alt.image,
+          depth: alt.depth,
+          bands: alt.bands,
+          model: data.uncover,
+          rows: data.rows.map((a) => ({
+            ...a,
+            ...a.uncover,
+            weights: alt.weights[a.id],
+          })),
+        }
+      : data;
 
   async function picture(key: string, ext: string) {
     const url = URL.createObjectURL(new Blob([await read(key, ext, signal)]));
@@ -40,18 +64,18 @@ async function load(signal: AbortSignal) {
     }
   }
   const [image, depth, encoded] = await Promise.all([
-    picture(data.image, "jpg"),
-    picture(data.depth, "png"),
-    json(data.model.key),
+    picture(selected.image, "jpg"),
+    picture(selected.depth, "png"),
+    json(selected.model.key),
   ]);
   const bytes = Uint8Array.from(atob(encoded), (v) => v.charCodeAt(0));
   if (
-    bytes.length !== 8 * data.model.width * data.model.height ||
+    bytes.length !== 8 * selected.model.width * selected.model.height ||
     data.rows.length !== info.images ||
     families(data.rows).size !== info.groups
   )
     throw Error("Damaged lens products");
-  return { data, image, depth, grid: new Float32Array(bytes.buffer) };
+  return { data: selected, image, depth, grid: new Float32Array(bytes.buffer) };
 }
 export function Lens({ close, trace }: Props) {
   const [scene, set] = useState<Scene>(),
@@ -78,7 +102,7 @@ export function Lens({ close, trace }: Props) {
     >
       <header>
         <div>
-          <small>FRONTIER FIELDS　 /　 ABELL 2744　 /　 z = 0.3072</small>
+          <small>HUBBLE + WEBB　 /　 ABELL 2744　 /　 z ≈ 0.31</small>
           <h1>One source, many images</h1>
         </div>
         <button autoFocus onClick={close}>
@@ -106,7 +130,7 @@ const qualities: Record<number, string> = {
   9: "single emission line",
 };
 const colors = ["#ffe1a1", "#79ece0", "#ffa5bb", "#afbdff", "#ecacff"];
-function Stamp({ scene, arc }: { scene: Scene; arc: Arc }) {
+function Stamp({ scene, arc, name }: { scene: Scene; arc: Arc; name: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current?.getContext("2d");
@@ -123,12 +147,44 @@ function Stamp({ scene, arc }: { scene: Scene; arc: Arc }) {
       ref={ref}
       width={160}
       height={160}
-      aria-label={"Hubble image " + arc.id}
+      aria-label={name + " image " + arc.id}
     />
   );
 }
 function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
-  const { data, image, depth, grid } = scene;
+  const [otherScene, loaded] = useState<Scene>(),
+    [unavailable, unavailableWebb] = useState(false);
+  const [divider, move] = useState(50);
+  const [webb, useWebb] = useState(false),
+    [modern, useModern] = useState(false);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    load(ctrl.signal, scene.data)
+      .then((s) => {
+        if (!ctrl.signal.aborted) loaded(s);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) unavailableWebb(true);
+      });
+    return () => ctrl.abort();
+  }, [scene]);
+  const observation = webb && otherScene ? otherScene : scene;
+  const { image, depth } = observation;
+  const lens = modern && otherScene ? otherScene : scene;
+  const grid = lens.grid;
+  const data = useMemo(
+    () => ({
+      ...lens.data,
+      bands: observation.data.bands,
+      rows: lens.data.rows.map((a, i) => ({
+        ...a,
+        weights: observation.data.rows[i].weights,
+      })),
+    }),
+    [lens, observation],
+  );
+  const instrument = webb ? "Webb" : "Hubble";
+  const modelName = modern ? "UNCOVER v2.0" : "CATS v4.1";
   const groups = useMemo(() => families(data.rows), [data]);
   const [id, select] = useState("1.1a"),
     [mode, change] = useState(0),
@@ -159,10 +215,19 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
   }, [mode, grid, q, data]);
   const map = useRef<HTMLCanvasElement>(null);
   const size = 900;
-  const positions = group.flatMap((r) => [
-    [r.x, r.y],
-    [r.x + r.dx * q, r.y + r.dy * q],
-  ]);
+  // Use a common fit so changing models leaves measured directions stationary.
+  const positions = scene.data.rows
+    .filter((r) => r.source === arc.source)
+    .flatMap((r) => [
+      [r.x, r.y],
+      ...[r, r.uncover].map((p, i) => {
+        const ratio = efficiency(
+          z,
+          i ? scene.data.uncover.zl : scene.data.model.zl,
+        );
+        return [r.x + p.dx * ratio, r.y + p.dy * ratio];
+      }),
+    ]);
   const xs = positions.map((p) => p[0]),
     ys = positions.map((p) => p[1]);
   const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2;
@@ -200,6 +265,28 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
       data.width * scale,
       data.height * scale,
     );
+    if (mode === 3 && otherScene) {
+      c.save();
+      const boundary = (divider * size) / 100;
+      c.beginPath();
+      c.rect(0, 0, boundary, size);
+      c.clip();
+      c.globalAlpha = 1;
+      c.fillStyle = "#060b12";
+      c.fillRect(0, 0, size, size);
+      c.globalAlpha = 1 - fraction * 0.0065;
+      c.drawImage(
+        scene.image,
+        -x0 * scale,
+        -y0 * scale,
+        data.width * scale,
+        data.height * scale,
+      );
+      c.restore();
+      c.globalAlpha = 1;
+      c.fillStyle = "#ebe6d5";
+      c.fillRect(boundary - 1, 0, 2, size);
+    }
     c.globalAlpha = 1;
     const circle = (x: number, y: number, r: number, color: string) => {
       c.beginPath();
@@ -294,6 +381,9 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
     zoom,
     fraction,
     markers,
+    divider,
+    otherScene,
+    scene,
     mag,
     image,
     depth,
@@ -314,8 +404,41 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
     <div className="lensColumns">
       <section>
         <div className="lensTools">
-          {["Hubble", "Relative weight", "Magnification"].map((v, i) => (
-            <button key={v} aria-pressed={mode === i} onClick={() => change(i)}>
+          <button
+            aria-pressed={!webb && mode === 0}
+            onClick={() => {
+              useWebb(false);
+              change(0);
+            }}
+          >
+            Hubble
+          </button>
+          <button
+            disabled={!otherScene}
+            aria-pressed={webb && mode === 0}
+            onClick={() => {
+              useWebb(true);
+              change(0);
+            }}
+          >
+            Webb
+          </button>
+          <button
+            disabled={!otherScene}
+            aria-pressed={mode === 3}
+            onClick={() => {
+              useWebb(true);
+              change(3);
+            }}
+          >
+            Split view
+          </button>
+          {["Relative weight", "Magnification"].map((v, i) => (
+            <button
+              key={v}
+              aria-pressed={mode === i + 1}
+              onClick={() => change(i + 1)}
+            >
               {v}
             </button>
           ))}
@@ -323,6 +446,20 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
             Other images
           </button>
         </div>
+        {mode === 3 && (
+          <label className="lensSlide">
+            Hubble
+            <input
+              type="range"
+              value={divider}
+              onChange={(e) => move(+e.target.value)}
+              min="0"
+              max="100"
+              aria-label="Hubble and Webb divider"
+            />
+            Webb
+          </label>
+        )}
         <canvas
           ref={map}
           width={size}
@@ -357,13 +494,18 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
         <p>
           {
             [
-              "HST · red F160W, green F814W, blue F606W. Blank channels can indicate missing coverage. Select a ring or use the image list.",
-              "Hubble weights in the same colors. Half brightness is the sampled median positive weight in each band. Black means no support in this block.",
-              "CATS v4.1 at " +
+              webb
+                ? "JWST NIRCam · red F444W, green F356W, blue F277W. Same sky grid as Hubble. Colors represent infrared bands."
+                : "HST · red F160W, green F814W, blue F606W. Blank channels can indicate missing coverage. Select a ring or use the image list.",
+              instrument +
+                " weights in the same colors. Half brightness is the sampled median positive weight in each band. Black means no support in this block.",
+              modelName +
+                " at " +
                 (arc.z === null ? "trial " : "") +
                 "z = " +
                 fmt(z, 3) +
                 ". Cyan indicates positive parity, amber indicates mirrored images. Brightness scales with log |μ| from 1× to 30×.",
+              "Hubble on the left, Webb on the right. Cutouts and weights use Webb. Different filters and resolutions affect the appearance of each source.",
             ][mode]
           }
         </p>
@@ -402,6 +544,14 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
           {data.rows.length} image positions trace {groups.size} catalog
           sources. Several sources are distinct knots in the same galaxy.
         </p>
+        {unavailable ? (
+          <p role="alert">
+            Webb comparison unavailable. Run npm run data:lens. Hubble and CATS
+            remain available.
+          </p>
+        ) : !otherScene ? (
+          <p role="status">Checking UNCOVER data…</p>
+        ) : null}
         <div className="lensStamps">
           {group.map((r, i) => (
             <button
@@ -411,17 +561,19 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
               style={{ color: colors[i] }}
             >
               {r.weights.some((w) => w > 0) ? (
-                <Stamp scene={scene} arc={r} />
+                <Stamp scene={observation} arc={r} name={instrument} />
               ) : (
-                <span className="lensGap">No HST coverage</span>
+                <span className="lensGap">
+                  No {webb ? "Webb" : "HST"} coverage
+                </span>
               )}
               {r.id}
             </button>
           ))}
         </div>
         <p>
-          Each cutout spans 9.6″. Some sources are too faint to see in these
-          Hubble filters.
+          Each cutout spans 9.6″. Some sources are too faint to see in these{" "}
+          {instrument} filters.
         </p>
         <div className="lensReadout">
           {arc.weights.some((w) => w <= 0) && (
@@ -481,6 +633,35 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
           )}
         </div>
         <h2>Trace the light back</h2>
+        <div className="lensModels" aria-label="Compare mass models">
+          {[scene, otherScene].map((s, i) => {
+            if (!s) return null;
+            const set = s.data.rows.filter((r) => r.source === arc.source);
+            const item = set.find((r) => r.id === id)!;
+            const ratio = efficiency(z, s.data.model.zl);
+            const spread = projectSource(set, ratio).rms;
+            const d = determinant(item.kappa, item.gamma, ratio);
+            return (
+              <button
+                key={i}
+                aria-pressed={modern === !!i}
+                onClick={() => useModern(!!i)}
+              >
+                <strong>{i ? "UNCOVER v2.0" : "CATS v4.1"}</strong>
+                <span>{fmt(spread, 3)}″ RMS</span>
+                <small>
+                  {Math.abs(d) < 0.001 ? "≥1,000" : fmt(1 / Math.abs(d))}× ·{" "}
+                  {d < 0 ? "mirrored" : "positive"}
+                </small>
+              </button>
+            );
+          })}
+        </div>
+        <p>
+          Choose a model to update the light paths and magnification. The image
+          filter stays fixed.{" "}
+          {arc.z === null ? "Both use the trial redshift." : ""}
+        </p>
         <p>
           Move the slider to subtract the modeled deflection. Rings stay at
           observed positions. Colored dots show the inferred source directions
@@ -530,7 +711,7 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
           </svg>
           <div>
             <small>
-              FULL MODEL　 /　 {arc.z === null ? "TRIAL z" : "SPECTROSCOPIC z"}
+              {modelName}　 /　 {arc.z === null ? "TRIAL z" : "SPECTROSCOPIC z"}
             </small>
             <h3>{fmt(model.rms, 3)}″ RMS spread</h3>
             <p>
@@ -546,8 +727,8 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
         </div>
         {model.rms > 1 && (
           <p className="lensCaution">
-            Large disagreement. This older mass model may poorly constrain this
-            system, especially in the outskirts.
+            Large disagreement. The selected mass model may poorly constrain
+            this system, especially in the outskirts.
           </p>
         )}
         <details>
@@ -592,8 +773,28 @@ function Viewer({ scene, trace }: { scene: Scene; trace: Props["trace"] }) {
             >
               CATS v4.1
             </a>{" "}
-            predates this catalog. The flat model uses H₀ = 70 km/s/Mpc and Ωₘ =
-            0.3. Deflections scale by Dₗₛ / Dₛ = {fmt(q, 5)}. The paths
+            predates this catalog.{" "}
+            <a
+              href="https://jwst-uncover.github.io/DR4.html#LensingMaps"
+              target="_blank"
+              rel="noreferrer"
+            >
+              UNCOVER v2.0
+            </a>{" "}
+            adds Webb spectroscopy and cluster members (Furtak et al. 2023,
+            Price et al. 2025). The{" "}
+            <a
+              href="https://jwst-uncover.github.io/DR2.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              NIRCam DR2 mosaics
+            </a>{" "}
+            are resampled onto the Hubble grid. Coverage does not establish a
+            detection. The models have different origins and constraints.
+            Smaller spread alone cannot establish which model is more accurate.
+            Lens z = {data.model.zl}. The flat model uses H₀ = 70 km/s/Mpc and
+            Ωₘ = 0.3. Deflections scale by Dₗₛ / Dₛ = {fmt(q, 5)}. The paths
             interpolate angular corrections, not physical light trajectories.
             RMS measures disagreement between projected positions. Magnification
             near critical curves is highly uncertain. The timeline uses its own

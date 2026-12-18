@@ -862,7 +862,7 @@ test("Abell 2744 · link repeated images, ray tracing, parity and redshift prove
   const groups = dialog.getByLabel("Lensed source");
   await expect(groups.locator("option")).toHaveCount(50);
   await expect(dialog.locator(".lensStamps button")).toHaveCount(3);
-  await expect(dialog.locator(".lensResidual")).toContainText("0.110″ RMS");
+  await expect(dialog.locator(".lensResidual")).toContainText("0.109″ RMS");
   await expect(dialog.locator(".lensReadout")).toContainText("3.597551°");
   await dialog.locator(".lensStamps button").nth(1).click();
   await expect(dialog.locator(".lensReadout")).toContainText("1.1b");
@@ -880,14 +880,14 @@ test("Abell 2744 · link repeated images, ray tracing, parity and redshift prove
   await expect(dialog.getByLabel("Apply lens correction")).toHaveValue("100");
   await dialog.getByText("JD1 · z 9.756").click();
   await expect(groups).toHaveValue("JD1");
-  await expect(dialog.locator(".lensResidual")).toContainText("0.490″ RMS");
+  await expect(dialog.locator(".lensResidual")).toContainText("0.493″ RMS");
   await expect(dialog.getByLabel("Apply lens correction")).toHaveValue("0");
   await dialog.getByText("Trace light through time ↗").click();
   await expect(page.locator(".horizon")).toContainText("JD1A · z = 9.756");
   await page.getByText("← Abell 2744", { exact: true }).click();
   await expect(groups).toHaveValue("JD1");
   await groups.selectOption("600.1");
-  await expect(dialog.locator(".lensResidual")).toContainText("10.495″ RMS");
+  await expect(dialog.locator(".lensResidual")).toContainText("10.498″ RMS");
   await expect(dialog).toContainText("Large disagreement");
   await groups.selectOption("700.1");
   await expect(dialog).toContainText("No spectroscopic redshift");
@@ -913,4 +913,73 @@ test("Abell 2744 · reject damaged deflection products before displaying an infe
   await expect(dialog.locator("canvas")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+});
+
+test("UNCOVER · keep observed position fixed while changing detector and mass model", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Gravitational lens", { exact: true }).click();
+  const box = page.locator(".lensView");
+  const list = box.getByLabel("Lensed source");
+  await list.selectOption("600.1");
+  const position = box.locator(".lensReadout b");
+  const initial = await position.innerText();
+  await expect(box.locator(".lensGap")).toHaveCount(4);
+  await box.getByRole("button", { name: "Webb", exact: true }).click();
+  await expect(box.locator(".lensGap")).toHaveCount(0);
+  await box.getByText("Split view", { exact: true }).click();
+  const divider = box.getByLabel("Hubble and Webb divider");
+  const frame = box.getByLabel("Abell 2744 image plane");
+  const center = () =>
+    frame.evaluate((el: HTMLCanvasElement) =>
+      el.getContext("2d")!.getImageData(400, 400, 30, 30).data.join(","),
+    );
+  await divider.fill("95");
+  const before = await center();
+  await divider.fill("5");
+  await expect.poll(center).not.toBe(before);
+  await expect(position).toHaveText(initial);
+  await expect(box.locator(".lensStamps canvas")).toHaveCount(4);
+  await expect(box.locator(".lensModels")).toContainText("10.498″ RMS");
+  await expect(box.locator(".lensModels")).toContainText("0.167″ RMS");
+  await box.getByText("Apply model").click();
+  await box.getByText("Magnification", { exact: true }).click();
+  const canvas = box.getByLabel("Abell 2744 image plane");
+  const sample = () =>
+    canvas.evaluate((el: HTMLCanvasElement) =>
+      el.getContext("2d")!.getImageData(150, 220, 10, 10).data.join(","),
+    );
+  const first = await sample();
+  await box.getByRole("button", { name: /UNCOVER v2/ }).click();
+  await expect.poll(sample).not.toBe(first);
+  await expect(box.locator(".lensResidual h3")).toContainText("0.167″ RMS");
+  await expect(position).toHaveText(initial);
+  await expect(box.getByLabel("Apply lens correction")).toHaveValue("100");
+  await box.getByRole("button", { name: "Hubble", exact: true }).click();
+  await expect(box.locator(".lensGap")).toHaveCount(4);
+  await expect(box.locator(".lensResidual h3")).toContainText("0.167″ RMS");
+  await list.selectOption("JD1");
+  await expect(box.locator(".lensResidual h3")).toContainText("0.164″ RMS");
+});
+
+test("UNCOVER · missing Webb bundle leaves the original Hubble observations usable", async ({
+  page,
+}) => {
+  const hash = JSON.parse(fs.readFileSync("reports/uncover.json", "utf8")).key;
+  await page.route("**/cache/" + hash + ".json", (r) => r.abort());
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Gravitational lens", { exact: true }).click();
+  const box = page.locator(".lensView");
+  await expect(box.getByRole("alert")).toContainText(
+    "Webb comparison unavailable",
+  );
+  await expect(
+    box.getByRole("button", { name: "Webb", exact: true }),
+  ).toBeDisabled();
+  await expect(box.locator(".lensStamps canvas")).toHaveCount(3);
+  await expect(box.locator(".lensResidual h3")).toContainText("0.109″ RMS");
 });

@@ -6,6 +6,7 @@ import numpy as np
 from astropy.cosmology import FlatLambdaCDM
 from astropy.io import fits
 from astropy.wcs import WCS
+from astropy.coordinates import SkyCoord
 from scipy.ndimage import map_coordinates
 from PIL import Image
 
@@ -13,7 +14,7 @@ root = Path(".originals/lens")
 cache = Path("public/cache")
 verify = "--verify" in sys.argv
 cosmo = FlatLambdaCDM(H0=70, Om0=0.3)
-zl = 0.3072
+webb = Path(".originals/uncover")
 
 
 def digest(p):
@@ -24,9 +25,10 @@ def digest(p):
     return h.hexdigest()
 
 
-def fetch(row):
+def fetch(row, folder=root):
     url = row["url"]
-    p = root / url.split("/")[-1]
+    folder.mkdir(exist_ok=True, parents=True)
+    p = folder / row.get("name", url.split("/")[-1])
     if not p.exists() and not verify:
         temp = p.with_suffix(".download")
         subprocess.run(
@@ -85,16 +87,31 @@ def parse(path):
     return rows
 
 
-def model(rows, ref):
+def model(rows, ref, uncover=False):
+    zl = 0.308 if uncover else 0.3072
+    side = 4561 if uncover else 2000
+
     def load(key):
-        p = next(root.glob("*_cats_v4.1_" + key + ".fits"))
+        p = (
+            next(webb.glob("*_" + key + ".fits.gz"))
+            if uncover
+            else next(root.glob("*_cats_v4.1_" + key + ".fits"))
+        )
         return fits.getdata(p), WCS(fits.getheader(p))
 
     k, lens = load("kappa")
     coords = np.array([[r["ra"], r["dec"]] for r in rows])
-    xy = lens.all_world2pix(coords, 0)
+    # The HFF mosaic is ICRS. Both mass grids declare FK5, equinox J2000.
+    assert (
+        ref.wcs.radesys == "ICRS"
+        and lens.wcs.radesys == "FK5"
+        and lens.wcs.equinox == 2000
+    )
+    observed = SkyCoord(coords[:, 0], coords[:, 1], unit="deg", frame="icrs")
+    xy = np.column_stack(lens.world_to_pixel(observed))
+    fk5 = np.column_stack([observed.fk5.ra.deg, observed.fk5.dec.deg])
     points = ref.all_world2pix(coords, 0)
-    assert np.all((xy > 0) & (xy < 1999))
+    assert np.all((xy > 0) & (xy < side - 1))
     np.testing.assert_allclose(ref.all_pix2world(points, 0), coords, atol=1e-9, rtol=0)
     # Native model coordinates in arcsec, increasing west and north.
     offsets = (
@@ -103,8 +120,8 @@ def model(rows, ref):
     arrays = []
     for name in ["x-arcsec-deflect", "y-arcsec-deflect", "kappa", "gamma"]:
         field, w = load(name)
-        assert field.shape == (2000, 2000)
-        np.testing.assert_allclose(w.all_world2pix(coords, 0), xy, atol=1e-7)
+        assert field.shape == (side, side)
+        np.testing.assert_allclose(w.all_world2pix(fk5, 0), xy, atol=1e-7)
         arrays.append(field)
     values = np.stack(
         [map_coordinates(v, xy.T[::-1], order=1, output=float) for v in arrays], axis=1
@@ -112,7 +129,9 @@ def model(rows, ref):
     unit_shift = xy - values[:, :2] / (
         3600 * np.abs(lens.pixel_scale_matrix.diagonal())
     )
-    delta = ref.all_world2pix(lens.all_pix2world(unit_shift, 0), 0) - points
+    delta = (
+        np.column_stack(ref.world_to_pixel(lens.pixel_to_world(*unit_shift.T))) - points
+    )
     for row, (x, y), (u, v), (ax, ay, kappa, gamma), (dx, dy) in zip(
         rows, points, offsets, values, delta
     ):
@@ -130,10 +149,10 @@ def model(rows, ref):
         )
     # Compare reconstructed magnification against independent released redshift planes.
     checks = {}
-    for z in [2, 9]:
+    for z in [2, 8 if uncover else 9]:
         q = 1 - cosmo.comoving_distance(zl).value / cosmo.comoving_distance(z).value
         m, w = load("z0" + str(z) + "-magnif")
-        np.testing.assert_allclose(w.all_world2pix(coords, 0), xy, atol=1e-7)
+        np.testing.assert_allclose(w.all_world2pix(fk5, 0), xy, atol=1e-7)
         inverse = abs(
             (1 - q * k.astype(float)) ** 2 - (q * arrays[3].astype(float)) ** 2
         )
@@ -142,9 +161,9 @@ def model(rows, ref):
         assert median < 0.0001 and p95 < 0.001
         checks[str(z)] = dict(median=float(median), p95=float(p95), pixels=int(m.size))
     y, x = np.mgrid[:984, :856]
-    world = ref.all_pix2world((x + 0.5) * 6.25 - 0.5, 6149.5 - (y + 0.5) * 6.25, 0)
-    grid = lens.all_world2pix(*world, 0)
-    assert all((a > 0).all() and (a < 1999).all() for a in grid)
+    world = ref.pixel_to_world((x + 0.5) * 6.25 - 0.5, 6149.5 - (y + 0.5) * 6.25)
+    grid = lens.world_to_pixel(world)
+    assert all((a > 0).all() and (a < side - 1).all() for a in grid)
     kg = np.stack(
         [map_coordinates(a, grid[::-1], order=1) for a in arrays[2:]], axis=-1
     ).astype("<f4")
@@ -240,14 +259,25 @@ def main():
     rows = parse(files[0])
     ref = WCS(fits.getheader(next(root.glob("*_f814w_v1.0_drz.fits"))))
     lens = model(rows, ref)
+    extra = json.loads(Path("tools/field/uncover-model.json").read_text())
+    for item in extra:
+        fetch(item, webb)
+    alternate = [dict(id=r["id"], ra=r["ra"], dec=r["dec"]) for r in rows]
+    other = model(alternate, ref, True)
+    for row, alt in zip(rows, alternate):
+        assert row["id"] == alt["id"]
+        row["uncover"] = {
+            k: alt[k] for k in ["u", "v", "ax", "ay", "dx", "dy", "kappa", "gamma"]
+        }
     images = pictures(rows, ref)
-    data = dict(rows=rows, model=lens, **images)
+    data = dict(rows=rows, model=lens, uncover=other, **images)
     key = store(
         json.dumps(data, separators=(",", ":"), allow_nan=False).encode(), "json"
     )
     report = dict(
         key=key,
-        sources=sources,
+        sources=sources + extra,
+        uncover=other,
         images=len(rows),
         groups=len(set(r["source"] for r in rows)),
         spectroscopic=sum(r["z"] is not None for r in rows),

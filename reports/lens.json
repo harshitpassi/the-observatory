@@ -1,5 +1,5 @@
 {
-  "key": "9ec4ae32c44e7829d4a6a194863126871da4981dc435a25de3ae4a7d69031e0e",
+  "key": "aaacdb61b9844411e55b772242e0a893c6703f93f98e2a81b701c3bbe6b59c4b",
   "sources": [
     {
       "url": "https://content.cld.iop.org/journals/0004-637X/952/1/84/revision1/apjacd643t2_mrt.txt",
@@ -52,13 +52,65 @@
     {
       "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/hlsp_frontier_model_abell2744_cats_v4.1_z09-magnif.fits",
       "sha256": "738b58526f9f0b6973fb09384bd8a7308536cd7cbabeda200f16d754308a6fbe"
+    },
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1Ht5KmqeXifqI8Q0tSRcVzPvEz6iAaH3w&export=download&confirm=t",
+      "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_y-arcsec-deflect.fits.gz",
+      "sha256": "23469d560df560f6c7136cf273695aebe0fedd09853f256599b55c30335d156a"
+    },
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1BHZ63x9nYAd5O0s1K_mO1UndyaekeJjz&export=download&confirm=t",
+      "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_x-arcsec-deflect.fits.gz",
+      "sha256": "7ba107377e1585327d9ad95f8d847941dbcb7864611c442af6b712b455df4803"
+    },
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1lZOPNf6t5Kt8UI1zYsQXBnS8qRih3zO4&export=download&confirm=t",
+      "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_z08-magnif.fits.gz",
+      "sha256": "e14915bb0c644a23c52802572432266030d1f26bdb13f526b10261beeb65468a"
+    },
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1JJqZ81YGeObBIhaJo4ZYq5PLg3rgRsVp&export=download&confirm=t",
+      "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_z02-magnif.fits.gz",
+      "sha256": "40081c3440d8c0add14c5ffd886ada74ee9c0f7dc72cea28d411a44ecdf51e37"
+    },
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1eHsE8hNa9DRExWxks-tbtNejQruLfMfO&export=download&confirm=t",
+      "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_gamma.fits.gz",
+      "sha256": "21ab50ed3045b7f6f634caf934f0fc2713db8c0c19af7bb3b5146f0d612e7e32"
+    },
+    {
+      "url": "https://drive.usercontent.google.com/download?id=1AZ5QOaxn2H2eaB3kcmwWdd8MdjzZQHMb&export=download&confirm=t",
+      "name": "hlsp_uncover_model_a2744_zitrin-dPIE-PIEMD_kappa.fits.gz",
+      "sha256": "23a568b052efa637ff4476f966c9f6bb538eb47d5ff25afa9dd9f767e79906b1"
     }
   ],
+  "uncover": {
+    "key": "f91aa1c211b61dfd3cc8affe4649ebfd33c62f9ffff1cf1e48faeb9854baa019",
+    "width": 856,
+    "height": 984,
+    "checks": {
+      "2": {
+        "median": 2.76162769985433e-07,
+        "p95": 7.298800690280771e-06,
+        "pixels": 20802721
+      },
+      "8": {
+        "median": 7.126967737358658e-05,
+        "p95": 0.0004628731447960943,
+        "pixels": 20802721
+      }
+    },
+    "zl": 0.308,
+    "center": [
+      3.575250294,
+      -30.37774724
+    ]
+  },
   "images": 149,
   "groups": 50,
   "spectroscopic": 121,
   "model": {
-    "key": "5edb01f2e3a4951a2ddd0a1b3a9a4ee4159369da1e08b4e663ddce1e9f8a07cf",
+    "key": "be7313cdfbd22441ae5c15a58db97ada53cda5d93497bcf4a1307bbbe18ce8db",
     "width": 856,
     "height": 984,
     "checks": {

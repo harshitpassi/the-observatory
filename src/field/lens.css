@@ -240,3 +240,33 @@
     top: 0;
   }
 }
+.lensModels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0;
+}
+.lensModels button {
+  display: grid;
+  text-align: left;
+  gap: 5px;
+  padding: 10px 14px;
+}
+.lensModels strong {
+  font-weight: 500;
+  letter-spacing: 0.035em;
+}
+.lensModels span {
+  font:
+    clamp(17px, 1.7vw, 26px) Georgia,
+    serif;
+  color: #fff1d7;
+}
+.lensModels small {
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.lensView button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}

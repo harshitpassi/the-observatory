@@ -19,11 +19,12 @@ if (!process.env.FIELD_PYTHON && !process.argv.includes("--verify"))
     "tools/field/requirements.txt",
   ]);
 if (process.argv.includes("--lens")) {
-  run(python, [
-    "-B",
-    "tools/field/lens.py",
-    ...(process.argv.includes("--verify") ? ["--verify"] : []),
-  ]);
+  for (const script of ["lens", "uncover_images"])
+    run(python, [
+      "-B",
+      "tools/field/" + script + ".py",
+      ...(process.argv.includes("--verify") ? ["--verify"] : []),
+    ]);
 } else if (process.argv.includes("--des")) {
   if (!process.env.FIELD_PYTHON && !process.argv.includes("--verify"))
     run(python, ["-m", "pip", "install", "-q", "healpy==1.17.3"]);

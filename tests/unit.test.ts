@@ -800,24 +800,24 @@ test("CATS deflections reproduce Abell 2744 source 1.1 and retain all three imag
   const rows = [
     [
       "1.1a",
-      -35.06081357259676,
-      -13.436948537342964,
-      -62.983925186079844,
-      -44.881668885518316,
+      -35.07022475038314,
+      -13.429116092482893,
+      -62.98988206870611,
+      -44.872886393757916,
     ],
     [
       "1.1b",
-      -30.095150469488935,
-      -23.808088560812756,
-      -56.14390853753406,
-      -59.178794869197176,
+      -30.104560178455646,
+      -23.800255412715803,
+      -56.15853588615561,
+      -59.16439082517643,
     ],
     [
       "1.1c",
-      0.15213188924419851,
-      -35.24040037581903,
-      -15.18923571436439,
-      -74.57247192503272,
+      0.14272379925257056,
+      -35.23256294416261,
+      -15.197367889251327,
+      -74.56986746503667,
     ],
   ].map(
     ([id, u, v, ax, ay]) =>
@@ -831,9 +831,9 @@ test("CATS deflections reproduce Abell 2744 source 1.1 and retain all three imag
   const q = efficiency(1.688, 0.3072),
     result = projectSource(rows, q);
   expect(q).toBeCloseTo(0.7399525881, 8);
-  expect(result.x).toBeCloseTo(11.461477, 5);
-  expect(result.y).toBeCloseTo(19.8981552, 5);
-  expect(result.rms).toBeCloseTo(0.10978792418, 6);
+  expect(result.x).toBeCloseTo(11.45915027, 5);
+  expect(result.y).toBeCloseTo(19.89962817, 5);
+  expect(result.rms).toBeCloseTo(0.10880895513, 6);
   expect(projectSource(rows, 0).rms).toBeGreaterThan(15);
   expect(efficiency(9.756, 0.3072)).toBeCloseTo(0.86995006468, 6);
   expect(() => efficiency(0.3072, 0.3072)).toThrow();

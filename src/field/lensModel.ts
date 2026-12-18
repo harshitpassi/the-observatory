@@ -20,6 +20,7 @@ export type Arc = {
   kappa: number;
   gamma: number;
   weights: number[];
+  uncover: Pick<Arc, "ax" | "ay" | "u" | "v" | "dx" | "dy" | "kappa" | "gamma">;
 };
 export type LensData = {
   rows: Arc[];
@@ -28,6 +29,7 @@ export type LensData = {
   bands: { name: string; median: number; exposure: number }[];
   width: number;
   height: number;
+  uncover: LensData["model"];
   model: {
     key: string;
     zl: number;

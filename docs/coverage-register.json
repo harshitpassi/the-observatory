@@ -292,6 +292,16 @@
           "use": "F606W, F814W, F160W drizzled mosaics and weights"
         },
         {
+          "name": "UNCOVER DR2",
+          "url": "https://jwst-uncover.github.io/DR2.html",
+          "use": "NIRCam F277W, F356W and F444W images and weight maps"
+        },
+        {
+          "name": "UNCOVER v2.0 best-fit lens maps",
+          "url": "https://jwst-uncover.github.io/DR4.html#LensingMaps",
+          "use": "100 mas deflection, convergence, shear and two magnification checks"
+        },
+        {
           "name": "CATS v4.1",
           "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/",
           "use": "Deflections, convergence, shear and reference magnification planes"
@@ -302,7 +312,7 @@
           "use": "GOODS-S NIRCam science mosaics and NIRSpec targets, spectra, confidence and repeat associations"
         }
       ],
-      "implementation": "Partial Hubble XDF, MUSE DR2 and JADES NIRCam DR2 / NIRSpec DR4 coverage on the XDF grid. Abell 2744 links 149 image positions to 50 source IDs, with three Hubble bands and CATS v4.1 projections. Model ensembles, additional clusters and full photometric posteriors remain open."
+      "implementation": "Partial Hubble XDF, MUSE DR2 and JADES NIRCam DR2 / NIRSpec DR4 coverage on the XDF grid. Abell 2744 links 149 image positions to 50 source IDs, with registered Hubble and Webb images and independent selection of CATS v4.1 or UNCOVER v2.0 projections. Model ensembles, additional clusters and full photometric posteriors remain open."
     },
     {
       "id": "S7",

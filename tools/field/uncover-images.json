@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://s3.amazonaws.com/grizli-v2/JwstMosaics/v7/abell2744clu-grizli-v7.0-f277w-clear_drc_sci.fits.gz",
+    "name": "abell2744clu-grizli-v7.0-f277w-clear_drc_sci.fits.gz",
+    "sha256": "6b865fa5f4b5fd0e13ca657d90da74c8afa11d5eb1f76fc4b3b35ea390c72aea"
+  },
+  {
+    "url": "https://s3.amazonaws.com/grizli-v2/JwstMosaics/v7/abell2744clu-grizli-v7.0-f277w-clear_drc_wht.fits.gz",
+    "name": "abell2744clu-grizli-v7.0-f277w-clear_drc_wht.fits.gz",
+    "sha256": "05b46fa8f06c740d6cc98c1b8b9c86c0afcde85eb610f1819a6e88167a8ae3ba"
+  },
+  {
+    "url": "https://s3.amazonaws.com/grizli-v2/JwstMosaics/v7/abell2744clu-grizli-v7.0-f356w-clear_drc_sci.fits.gz",
+    "name": "abell2744clu-grizli-v7.0-f356w-clear_drc_sci.fits.gz",
+    "sha256": "6d822bef60d11ed2e61395b7c6820cc03e9447b1e3799d9d7570ef5279de0815"
+  },
+  {
+    "url": "https://s3.amazonaws.com/grizli-v2/JwstMosaics/v7/abell2744clu-grizli-v7.0-f356w-clear_drc_wht.fits.gz",
+    "name": "abell2744clu-grizli-v7.0-f356w-clear_drc_wht.fits.gz",
+    "sha256": "e16efc9b9ea4ff02ffd4b79cb574f3ee378a19d6cdfb27aa126456c97b05783d"
+  },
+  {
+    "url": "https://s3.amazonaws.com/grizli-v2/JwstMosaics/v7/abell2744clu-grizli-v7.0-f444w-clear_drc_sci.fits.gz",
+    "name": "abell2744clu-grizli-v7.0-f444w-clear_drc_sci.fits.gz",
+    "sha256": "21a76ca64744c80cd74e10d841502513a650cd4fb6b69282d699977708026e03"
+  },
+  {
+    "url": "https://s3.amazonaws.com/grizli-v2/JwstMosaics/v7/abell2744clu-grizli-v7.0-f444w-clear_drc_wht.fits.gz",
+    "name": "abell2744clu-grizli-v7.0-f444w-clear_drc_wht.fits.gz",
+    "sha256": "8b3c9f3e7c105abacaf19309c1b9ef6f308b5f7e33fa7d2eb1209fc38a2197eb"
+  }
+]

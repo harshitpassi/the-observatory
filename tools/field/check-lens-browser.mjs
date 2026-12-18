@@ -30,43 +30,60 @@ try {
   const names = new Set(d.rows.map((a) => a.source));
   let seen = 0,
     gaps = 0;
-  for (const name of names) {
-    await box.getByLabel("Lensed source").selectOption(name);
-    const group = d.rows.filter((r) => r.source === name);
-    const cards = box.locator(".lensStamps button");
-    if ((await cards.count()) !== group.length) throw Error(name);
-    for (let i = 0; i < group.length; i++) {
-      const row = group[i];
-      await cards.nth(i).click();
-      const txt = await box.locator(".lensReadout").innerText();
-      if (
-        !txt.includes(row.id) ||
-        !txt.includes(row.ra.toFixed(6)) ||
-        !txt.includes(row.dec.toFixed(6))
-      )
-        throw Error(txt);
-      if (
-        (await box.locator(".lensReadout button").count()) !==
-        Number(row.z !== null)
-      )
-        throw Error("z " + row.id);
-      const gap = row.weights.every((w) => w <= 0);
-      if ((await cards.nth(i).locator(".lensGap").count()) !== Number(gap))
-        throw Error("weight " + row.id);
-      if (gap) gaps++;
-      if ((await box.locator(".lensResidual").innerText()).includes("NaN"))
-        throw Error("bad value");
-      seen++;
+  const webbInfo = require(process.cwd() + "/reports/uncover.json");
+  const weights = require(
+    process.cwd() + "/public/cache/" + webbInfo.key + ".json",
+  ).weights;
+  let webbGaps = 0;
+  for (const webb of [false, true]) {
+    if (webb) {
+      await box.getByRole("button", { name: "Webb", exact: true }).click();
+      await box.getByRole("button", { name: /UNCOVER v2/ }).click();
+    }
+    for (const name of names) {
+      await box.getByLabel("Lensed source").selectOption(name);
+      const group = d.rows.filter((r) => r.source === name);
+      const cards = box.locator(".lensStamps button");
+      if ((await cards.count()) !== group.length) throw Error(name);
+      for (let i = 0; i < group.length; i++) {
+        const row = group[i];
+        await cards.nth(i).click();
+        const txt = await box.locator(".lensReadout").innerText();
+        if (
+          !txt.includes(row.id) ||
+          !txt.includes(row.ra.toFixed(6)) ||
+          !txt.includes(row.dec.toFixed(6))
+        )
+          throw Error(txt);
+        if (
+          (await box.locator(".lensReadout button").count()) !==
+          Number(row.z !== null)
+        )
+          throw Error("z " + row.id);
+        const gap = (webb ? weights[row.id] : row.weights).every((w) => w <= 0);
+        if ((await cards.nth(i).locator(".lensGap").count()) !== Number(gap))
+          throw Error("weight " + row.id);
+        if (gap) {
+          if (webb) webbGaps++;
+          else gaps++;
+        }
+        if ((await box.locator(".lensResidual").innerText()).includes("NaN"))
+          throw Error("bad value");
+        seen++;
+      }
     }
   }
   if (bad.length) throw Error(bad.join(","));
-  if (names.size !== 50 || seen !== 149 || gaps !== 20)
+  if (names.size !== 50 || seen !== 298 || gaps !== 20 || webbGaps !== 0)
     throw Error("Unexpected catalog coverage");
   const result = {
     catalog: info.key,
     groups: names.size,
-    positions: seen,
-    uncovered: gaps,
+    positions: d.rows.length,
+    visits: seen,
+    webb: webbInfo.key,
+    uncoveredHubble: gaps,
+    uncoveredWebb: webbGaps,
     externalRequests: bad,
   };
   fs.writeFileSync(
