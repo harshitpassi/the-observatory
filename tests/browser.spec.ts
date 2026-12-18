@@ -1015,3 +1015,24 @@ test("3D surveys · rotate, pick, trace Webb light and slice the complete DES sa
   await expect(panel.locator("small")).not.toContainText("2,840,782");
   expect(errors).toEqual([]);
 });
+
+test("DES light cone · linked sky, control, wedge and galaxy lookup", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("DES light cone", { exact: true }).click();
+  const panel = page.locator(".conePanel");
+  await expect(panel).toContainText("Sky cell　1.041 ×");
+  await expect(panel).toContainText("Wedge cell　0.736 ×");
+  await panel.getByLabel("DES distance wedge").press("ArrowUp");
+  await expect(panel.getByLabel("DES cone slice")).toHaveValue("3");
+  await panel.getByLabel("DES equal area sky").press("ArrowRight");
+  await panel.getByLabel("Density statistic").selectOption("control");
+  await panel.getByLabel("Sky strip width").selectOption("84");
+  await expect(panel).toContainText("Rows 1–84");
+  await panel.getByText("Cold Spot direction").click();
+  await panel.getByText("Locate DES 327358411 ↗").click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator(".atlas")).toContainText("DES 327358411");
+});

@@ -1,3 +1,4 @@
+import { DesCone } from "./DesCone";
 import { DesExplorer } from "./DesExplorer";
 import { desMark, findDes, loadDes, type DesLayer } from "./desSpace";
 import { bounds } from "./desProfile";
@@ -66,6 +67,7 @@ const sources = [
   ],
 ];
 export function Atlas({ exit }: { exit: () => void }) {
+  const [coneOpen, openCone] = useState(false);
   const [desOpen, openDes] = useState(false);
   const [clusterId, openClusters] = useState(""),
     [clusterData, storeClusters] = useState<Catalogs>(),
@@ -138,6 +140,7 @@ export function Atlas({ exit }: { exit: () => void }) {
   const local = 10 ** cam.log < 1000 * AU;
   const motion = useMotion(
     local &&
+      !coneOpen &&
       !desOpen &&
       !clusterId &&
       !album &&
@@ -345,6 +348,10 @@ export function Atlas({ exit }: { exit: () => void }) {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (coneOpen) {
+        if (e.key === "Escape") openCone(false);
+        return;
+      }
       if (desOpen) {
         if (e.key === "Escape") openDes(false);
         return;
@@ -496,6 +503,20 @@ export function Atlas({ exit }: { exit: () => void }) {
   );
   return (
     <div className="atlas">
+      {coneOpen && (
+        <DesCone
+          close={() => openCone(false)}
+          visit={(hit) => {
+            openCone(false);
+            if (hit.data.bin !== slice) pendingDes.current = hit.data;
+            else {
+              layer(hit.data);
+              setDesError(false);
+            }
+            visitDes(hit.mark, hit.data.bin);
+          }}
+        />
+      )}
       {desOpen && (
         <DesExplorer
           close={() => openDes(false)}
@@ -578,7 +599,14 @@ export function Atlas({ exit }: { exit: () => void }) {
       <div
         className="atlasWorld"
         inert={
-          lens || desOpen || !!clusterId || !!sky || !!horizon || field || voids
+          lens ||
+          coneOpen ||
+          desOpen ||
+          !!clusterId ||
+          !!sky ||
+          !!horizon ||
+          field ||
+          voids
         }
       >
         {album && (
@@ -653,6 +681,14 @@ export function Atlas({ exit }: { exit: () => void }) {
             <p>{description}</p>
             {slice !== null && (
               <div className="desStrip">
+                <button
+                  onClick={() => {
+                    stop();
+                    openCone(true);
+                  }}
+                >
+                  Light cone ↗
+                </button>
                 <button
                   onClick={() => {
                     stop();
@@ -1095,6 +1131,14 @@ export function Atlas({ exit }: { exit: () => void }) {
               }}
             >
               Universe in 3D
+            </button>
+            <button
+              onClick={() => {
+                stop();
+                openCone(true);
+              }}
+            >
+              DES light cone
             </button>
             <button
               onClick={() => {

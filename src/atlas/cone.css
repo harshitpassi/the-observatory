@@ -1,0 +1,91 @@
+.conePanel h2 {
+  font:
+    clamp(21px, 2vw, 30px) Georgia,
+    serif;
+  margin: 10px 0 4px;
+  color: #fff0d4;
+}
+.coneControls,
+.conePanel label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.coneControls {
+  margin: 19px 0 9px;
+  gap: 14px 24px;
+}
+.conePanel label,
+.coneKey,
+.conePanel details {
+  color: #cad9ea;
+  font: 14px system-ui;
+}
+.conePanel select {
+  background: #101c29;
+  color: #effaff;
+  border: 1px solid #344759;
+  border-radius: 6px;
+  padding: 8px;
+}
+.coneCharts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4vw;
+}
+.coneCharts canvas {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+  margin: 8px 0 11px;
+}
+.coneCharts canvas:focus-visible {
+  outline: 1px solid #b2ecd6;
+}
+.conePanel input {
+  flex: 1;
+  accent-color: #90e0cb;
+}
+.coneKey {
+  margin: 15px 0;
+  padding: 12px 0;
+  border-block: 1px solid #233648;
+  text-align: center;
+}
+.coneKey span {
+  color: #75c1ff;
+}
+.coneKey b {
+  color: #ffb861;
+  font-weight: 400;
+}
+.conePanel details {
+  margin-top: 20px;
+  max-width: 900px;
+}
+.conePanel summary {
+  cursor: pointer;
+  color: #a9ecdb;
+}
+.conePanel a {
+  color: #bde5ff;
+}
+@media (max-width: 780px) {
+  .coneCharts {
+    grid-template-columns: 1fr;
+  }
+  .conePanel header {
+    flex-wrap: wrap;
+  }
+  .coneControls {
+    gap: 8px;
+  }
+  .conePanel label {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "key": "d04dbaa3bb8a95e9f81102875002a46812ce4ffa9f189c42327b1bf199b140b4",
+  "sources": {
+    "y3_gold_2.2.1_RING_joint_redmagic_v0.5.1_wide_maglim_v2.2_mask.fits": {
+      "url": "https://desdr-server.ncsa.illinois.edu/despublic/y3a2_files/redmagic/y3_gold_2.2.1_RING_joint_redmagic_v0.5.1_wide_maglim_v2.2_mask.fits",
+      "sha256": "59c14451510f819001ddee8e02a235bcbc1ddd307c8187c3a1b2fd87b773ffc3"
+    },
+    "y3a2_gold2.2.1_redmagic_highdens.fits": {
+      "url": "https://desdr-server.ncsa.illinois.edu/despublic/y3a2_files/redmagic/y3a2_gold2.2.1_redmagic_highdens.fits",
+      "sha256": "5f34a7b2f0ca2a7420551b5df9d9dbc07508333089036db619fa875b347f9319"
+    },
+    "y3a2_gold2.2.1_redmagic_highdens_randoms.fits": {
+      "url": "https://desdr-server.ncsa.illinois.edu/despublic/y3a2_files/redmagic/y3a2_gold2.2.1_redmagic_highdens_randoms.fits",
+      "sha256": "1e92091f8d4a7d28a91f80524009bed86b89e1e691421c31ded183c96d64a6ec"
+    }
+  },
+  "width": 140,
+  "height": 84,
+  "center": [
+    20.0,
+    -38.0
+  ],
+  "bands": 20,
+  "galaxies": 1774405,
+  "randoms": 70582365,
+  "area": 4143.1737968
+}

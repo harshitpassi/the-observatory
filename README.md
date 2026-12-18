@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow at least 27 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 30 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -30,6 +30,7 @@ npm run data:voids
 npm run data:tracers
 npm run data:des-space
 npm run data:des
+npm run data:des-cone
 npm run ephemeris:month
 npm run data:planets
 npm run data:sync -- --target Jupiter --target Europa
@@ -176,6 +177,10 @@ For independent checks, run `.venv-field/bin/python tools/atlas/check_des_space.
 In a separate Terminal window in this trusted checkout, run `npm run test:watch` and leave it open. This runs all Playwright journeys once and repeats after source, fixture or test changes settle. It executes project code under your Terminal account. No administrator privileges or browser debugging port are needed. Leave port 5192 free. Stop with Control-C. Local results appear in reports/browser-watch.json and reports/browser-watch.log. If the browser is missing, run `PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install chromium` once. To isolate the chapter use `npm run test:e2e -- --grep 'chapter$'`.
 
 ### Observable universe
+
+Choose **Cosmic atlas → DES light cone** for the high-density DES Year 3 sample, 0.15 < z ≤ 0.65. The equal-area sky view and the distance wedge share one selection. The latter projects a strip of sky onto rotated longitude and comoving radius. The high-luminosity extension to z = 0.90 is available separately in the 3D atlas. See the [universe-scale review](docs/UNIVERSE-REVIEW.md) for reproducible measurements.
+
+The build uses the [DES redMaGiC release](https://des.ncsa.illinois.edu/releases/y3a2/Y3redmagic), positive galaxy weights, the official fractional-area mask and 70,582,365 random positions. For each redshift slice the expected weighted count in a region equals its random count times the survey-wide sum of weights divided by the survey-wide random count. The unweighted option substitutes the raw count. The control compares two seeded random halves after normalizing for their totals. Pooling sums quantities before division. The footprint and minimum-support cuts always use unpooled cells. Photometric errors mix neighboring slices. Ratios describe the selected population only.
 
 Choose **Cosmic atlas → Universe in 3D**. Drag the globe or focus it and use the arrow keys. Move the radius or redshift limit to see when the light at that distance was emitted. Narrow the slice and sweep its center through the volume. Click an observation, then choose **Follow this light** for the expansion timeline. **3D surveys** returns to the same orientation.
 

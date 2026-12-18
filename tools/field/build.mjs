@@ -25,12 +25,17 @@ if (process.argv.includes("--lens")) {
       "tools/field/" + script + ".py",
       ...(process.argv.includes("--verify") ? ["--verify"] : []),
     ]);
-} else if (process.argv.includes("--des")) {
+} else if (
+  process.argv.includes("--des") ||
+  process.argv.includes("--des-cone")
+) {
   if (!process.env.FIELD_PYTHON && !process.argv.includes("--verify"))
     run(python, ["-m", "pip", "install", "-q", "healpy==1.17.3"]);
   run(python, [
     "-B",
-    "tools/atlas/des.py",
+    process.argv.includes("--des-cone")
+      ? "tools/atlas/des_cone.py"
+      : "tools/atlas/des.py",
     ...(process.argv.includes("--verify") ? ["--verify"] : []),
   ]);
 } else if (process.argv.includes("--des-space")) {

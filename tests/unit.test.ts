@@ -905,3 +905,45 @@ test("redshift cuts invert light travel distances up to last scattering", () => 
   }
   expect(emissionAtRadius(lightToday.distance)).toBeNull();
 });
+
+import * as coneCells from "../src/atlas/coneGrid";
+test("DES equal-area grid round-trips and pooling preserves masked gaps", () => {
+  const { w, h, cell, measure, gridAt, skyAt } = coneCells;
+  for (let x = 0; x < w; x += 7)
+    for (let y = 0; y < h; y += 3) {
+      const [ra, dec] = skyAt(x, y);
+      expect(gridAt(ra, dec)).toEqual([x, y]);
+    }
+  const fields = [10, 15, 25, 30, 60, 0, 1].map((n) =>
+    new Float64Array(w * h).fill(n),
+  );
+  const g = { fields, totals: [10, 15, 25, 30, 60] };
+  for (const mode of ["raw", "weighted", "control"] as const) {
+    expect(measure(g, 0, 0, 3, 4, mode).value).toBeCloseTo(1);
+  }
+  fields[6][cell(1, 2)] = 0.2;
+  expect(measure(g, 1, 2, 2, 4, "weighted").value).toBeNull();
+  expect(measure(g, 1, 2, 2, 4, "coverage").value).toBe(0.2);
+  fields[3][cell(2, 2)] = 0;
+  fields[4][cell(2, 2)] = 0;
+  expect(measure(g, 2, 2, 2, 4, "raw").value).toBeNull();
+});
+
+import projections from "../reports/volume-references.json";
+import { direction as equatorialRay } from "../src/atlas/space";
+test("Astropy sky offsets, comoving coordinates and near/far HEALPix rays", () => {
+  for (const row of projections) {
+    const { yaw, pitch, ra, dec, right, up, depth, radius } = row;
+    const p = render3d.project(
+      { ...render3d.home, yaw, pitch, radius },
+      { ...row, id: "test" },
+    );
+    expect(Math.abs(survey3d.radiusFor(row.z) - radius)).toBeLessThan(0.001);
+    expect((p.x - render3d.mid) / render3d.extent).toBeCloseTo(right, 4);
+    expect((render3d.mid - p.y) / render3d.extent).toBeCloseTo(up, 4);
+    expect(p.depth).toBeCloseTo(depth, 4);
+    expect(survey3d.skyLookup(equatorialRay(ra, dec)).index).toBe(row.pixel);
+    const back = survey3d.backRay(right, up, survey3d.basis(yaw, pitch))!;
+    expect(survey3d.skyLookup(back).index).toBe(row.back);
+  }
+});
