@@ -1,7 +1,6 @@
-# the-observatory
-# the-observatory
+# The Observatory
 
-A private Jupiter–Europa explorer. This repository currently contains the first chapter in development. No account or cloud service is required during playback.
+A private explorer from Europa to the cosmic web. The opening Jupiter–Europa chapter leads into a rotatable three-dimensional survey atlas. No account or cloud service is required during playback.
 
 ## Run the prepared copy
 
@@ -14,6 +13,7 @@ Allow about 1 GB for dependencies, build output, the npm cache and chapter data,
 ```sh
 npm ci
 npm run data:maps
+npm run data:atlas
 npm run data:sync -- --target Jupiter --target Europa
 npm run data:review
 npm run data:verify
@@ -23,9 +23,19 @@ npm start
 
 Run the same map and sync commands to retry failed downloads. Missing products must be reviewed if publisher checksums change. Never substitute an oblique photograph for a map. Review candidates with the printed links and metadata. After independently reviewing rights, dates, original JPEG dimensions and checksum, use `npm run data:review -- --import path/to/reviewed.json` with the schema exemplified by data/curated/frame.json. The import is an explicit human approval. Search results alone never enter the viewer.
 
+## Cosmic atlas
+
+Press A or select Cosmic atlas. Scroll or use the logarithmic scale to travel from Jupiter’s moons past the solar system, stellar neighborhood, Milky Way and Local Group to a field spanning billions of light-years. Drag to rotate. Use the depth slider to isolate a thinner slice. Search with / or visit Shapley, Laniakea, Boötes or Eridanus directly. Escape returns to the chapter.
+
+Markers are enlarged and distances in the orthographic atlas are shown as transverse spans. JPL geometric positions for 18 solar-system bodies share the chapter epoch. Run `npm run atlas:solar` to regenerate that snapshot. The local star layer uses ESA Hipparcos positions at J1991.25 and parallax greater than 10 milliarcseconds. The disk is illustrative. McConnachie 2012 supplies nearby galaxy positions and heliocentric distances.
+
+The wider volume uses the 2MASS Redshift Survey and two narrow strips of 2dFGRS spectroscopy. The flat model uses H₀ = 70 km/s/Mpc, Ωₘ = 0.3 and ΩΛ = 0.7. Radial comoving distance is inferred from redshift. Uncorrected local motions, selection limits and overlapping catalogs preclude treating the visualization as a volume-complete density measurement. Blue wedges mark the survey footprint. Void outlines are published spherical approximations, with no implied empty interiors. Laniakea marks our local region and Shapley uses Abell 3558 as an anchor. Read Data & limits and each destination’s source before interpreting the shapes.
+
+The VizieR inputs and derived points remain local. `npm run data:atlas -- --refresh` downloads reviewed query URLs again. The query ledger in reports/atlas.json records the input and selected-row checksums, selection criteria and credits. `npm run inspect:atlas` generates eight local canvas renders. On macOS with Command Line Tools, `npm run inspect:render` runs the chapter shader in offscreen OpenGL with a desktop GLSL wrapper and checks six projected diameters. These are separate from the Playwright interface checks.
+
 ## Controls
 
-Enter plays the 75-second journey. Space pauses, J reverses, K stops and L plays. Drag to interrupt, wheel to zoom, F to recenter, H for controls, I for provenance and Escape to leave overlays. Use 1 for orbit or 2 for the observations viewer. In the viewer, double-click for native pixel size, drag to pan, or compare the original frames side by side. The photographs have no registered surface overlay. In Sources, Offline only suppresses automatic daily checks. Use the production server for Refresh now.
+Enter plays the 75-second journey. Space pauses, J reverses, K stops and L plays. Drag to interrupt, wheel to zoom, F to recenter, H for controls, I for provenance and Escape to leave overlays. B exports a versioned camera bookmark. Sources restores JSON files or the latest local bookmark and offers a clean PNG and separate credit file. Use 1 for orbit or 2 for the observations viewer. In the viewer, double-click for native pixel size, drag to pan, or compare the original frames side by side. The photographs have no registered surface overlay. In Sources, Offline only suppresses automatic daily checks. Use the production server for Refresh now.
 
 ## Reproduce and test
 

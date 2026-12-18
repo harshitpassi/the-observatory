@@ -8,5 +8,6 @@ export default defineConfig({
     command: "npm run dev -- --port 5192 --strictPort",
     url: "http://127.0.0.1:5192",
   },
-  timeout: 140000,
+  timeout: process.env.BENCH ? 140000 : 35000,
+  expect: { timeout: 7000 },
 });

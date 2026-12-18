@@ -1,0 +1,483 @@
+import React, { useEffect, useRef, useState, useMemo } from "react";
+
+import {
+  AU,
+  MPC,
+  centerFor,
+  format,
+  minLog,
+  maxLog,
+  stops,
+  type Catalog,
+  type Mark,
+} from "./space";
+import { pickSurvey,draw, buildLayers, type Hit, type Camera } from "./draw";
+import { clamp } from "../tours/chapter";
+import epoch from "../../data/curated/chapter.json";
+import "./atlas.css";
+const start = Math.log10(0.035 * AU);
+const first: Camera = {
+  log: start,
+  center: centerFor(start),
+  yaw: 0.55,
+  tilt: 0.87,
+  slab: 1.35,
+  selected: "Europa",
+};
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sources = [
+  ["2dFGRS · survey team", "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/250"],
+  ["Hipparcos · ESA 1997", "https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239"],
+  [
+    "Nearby galaxies · McConnachie 2012",
+    "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/144/4",
+  ],
+  [
+    "2MRS · Huchra et al. 2012",
+    "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJS/199/26",
+  ],
+  [
+    "Oort Cloud · NASA",
+    "https://science.nasa.gov/solar-system/oort-cloud/facts/",
+  ],
+  [
+    "Eridanus · DES follow-up",
+    "https://academic.oup.com/mnras/article/510/1/216/6468992",
+  ],
+];
+export function Atlas({ exit }: { exit: () => void }) {
+  const [point,inspect]=useState<Mark|null>(null)
+  const [data, load] = useState<Catalog | null>(null),
+    [error, fail] = useState(false),
+    [cam, set] = useState(first),
+    [query, search] = useState(""),
+    [open, toggle] = useState(false),
+    [notes, explain] = useState(false);
+  const base=useMemo(()=>buildLayers(data),[data])
+ const layers=useMemo(()=>point?{...base,marks:[point,...base.marks]}:base,[base,point]),
+    ref = useRef<HTMLCanvasElement>(null),
+    hits = useRef<Hit[]>([]),
+    frame = useRef(0),
+    pointer = useRef<{ x: number; y: number; moved: boolean } | null>(null),
+    input = useRef<HTMLInputElement>(null);
+  const width = 10 ** cam.log,
+    selected = layers.marks.find((m) => m.name === cam.selected);
+  const stop = () => cancelAnimationFrame(frame.current);
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/cache/atlas.json", { signal: abort.signal })
+      .then((r) => r.json())
+      .then((x: Catalog) => {
+        if (
+          !x.deep?.data?.length ||
+          !x.group?.data?.length ||
+          !x.hip?.data?.length ||
+          !x.galaxies?.data?.length
+        )
+          throw Error();
+        load(x);
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) fail(true);
+      });
+    return () => {
+      abort.abort();
+      stop();
+    };
+  }, []);
+  useEffect(() => {
+    const redraw = () => {
+      if (ref.current && !document.hidden)
+        hits.current = draw(ref.current, cam, layers);
+    };
+    redraw();
+    window.addEventListener("resize", redraw);
+    document.addEventListener("visibilitychange", redraw);
+    return () => {
+      window.removeEventListener("resize", redraw);
+      document.removeEventListener("visibilitychange", redraw);
+    };
+  }, [cam, layers]);
+  function fly(log: number, mark?: Mark) {
+    stop();
+    toggle(false);
+    search("");
+    explain(false);
+    const center = mark?.pos ?? centerFor(log);
+    const dest = {
+      ...cam,
+      center,
+      log,
+      selected: mark?.name ?? "",
+      slab: 1.35,
+    };
+    if (reduced) {
+      set(dest);
+      return;
+    }
+    const startTime = performance.now(),
+      duration = clamp(Math.abs(cam.log - log) * 210, 750, 4200);
+    const bridge = Math.max(
+      log,
+      cam.log,
+      Math.log10(Math.max(1e-20, cam.center.distanceTo(center) * 2.4)),
+    );
+    const displaced =
+      !!mark ||
+      (!!cam.selected &&
+        cam.center.distanceTo(centerFor(cam.log)) > 10 ** cam.log * 0.01);
+    const tick = (now: number) => {
+      const u = clamp((now - startTime) / duration, 0, 1),
+        p = u * u * (3 - 2 * u);
+      if (u >= 1) {
+        set(dest);
+        return;
+      }
+      const z = displaced
+        ? p < 0.4
+          ? cam.log + ((bridge - cam.log) * p) / 0.4
+          : p < 0.6
+            ? bridge
+            : bridge + ((log - bridge) * (p - 0.6)) / 0.4
+        : cam.log + (log - cam.log) * p;
+      // Travel between separated targets only once both fit the current field.
+      const shift = clamp((p - 0.4) * 5, 0, 1);
+      const centerAt = displaced
+        ? cam.center.clone().lerp(center, shift * shift * (3 - 2 * shift))
+        : centerFor(z);
+      set({ ...dest, log: z, center: centerAt, selected: "" });
+      frame.current = requestAnimationFrame(tick);
+    };
+    frame.current = requestAnimationFrame(tick);
+  }
+  const go = (m: Mark) => fly(Math.log10(m.span), m);
+  const zoom = (delta: number) => {
+    stop();
+    set((a) => {
+      const log = clamp(a.log + delta, minLog, maxLog);
+      return {
+        ...a,
+        log,
+        selected: a.selected === "Europa" ? "" : a.selected,
+        center:
+          a.selected && a.selected !== "Europa" ? a.center : centerFor(log),
+      };
+    });
+  };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === "Escape") {
+        if (open) toggle(false);
+        else if (notes) explain(false);
+        else exit();
+        return;
+      }
+      if (e.target instanceof HTMLInputElement) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        toggle(true);
+        requestAnimationFrame(() => input.current?.focus());
+      }
+      if (e.key === "+" || e.key === "=") zoom(-0.15);
+      if (e.key === "-") zoom(0.15);
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        stop();
+        set((a) => ({
+          ...a,
+          yaw: a.yaw + (e.key === "ArrowLeft" ? -0.15 : 0.15),
+        }));
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+  const region =
+    width < 1000 * AU
+      ? "Solar system"
+      : width < 3
+        ? "Oort Cloud"
+        : width < 2200
+          ? "Nearby stars"
+          : width < 1.2e6
+            ? "Milky Way"
+            : width < 1.6e7
+              ? "Local Group"
+              : width < 500 * MPC
+                ? "Nearby universe"
+                : "Cosmic web";
+  const description =
+    width < 1000 * AU
+      ? "JPL Horizons · " + epoch.utc.slice(0, 10) + " · enlarged markers"
+      : width < 3
+        ? "Hypothetical reservoir · illustrative distance limits"
+        : width < 2200
+          ? "Hipparcos · parallax sample within 100 pc · J1991.25"
+          : width < 1.2e6
+            ? "Schematic disk · cataloged companions"
+            : width < 1.6e7
+              ? "Nearby galaxies · heliocentric distances"
+              : width > 240 * MPC
+                ? "2MRS + 2dFGRS · blue wedges show survey coverage"
+                : "2MRS · redshift-space reconstruction";
+  const label = selected?.name ?? region;
+  const match = layers.marks.filter((m) =>
+    (m.name + " " + m.kind)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .includes(
+        query
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, ""),
+      ),
+  );
+  return (
+    <div className="atlas">
+      <canvas
+        ref={ref}
+        role="img"
+        aria-label={
+          region +
+          ", " +
+          format(width) +
+          " across. Drag to rotate, scroll to zoom."
+        }
+        onWheel={(e) => {
+          if (!e.ctrlKey && !e.metaKey)
+            zoom(clamp(e.deltaY * 0.0014, -0.38, 0.38));
+        }}
+        onPointerDown={(e) => {
+          stop();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pointer.current = { x: e.clientX, y: e.clientY, moved: false };
+        }}
+        onPointerMove={(e) => {
+          const p = pointer.current;
+          if (!p) return;
+          if (Math.hypot(p.x - e.clientX, p.y - e.clientY) > 3) p.moved = true;
+          if (!p.moved) return;
+          set((a) => ({
+            ...a,
+            yaw: a.yaw - e.movementX * 0.005,
+            tilt: clamp(a.tilt + e.movementY * 0.005, -1.56, 1.56),
+          }));
+        }}
+        onPointerCancel={() => (pointer.current = null)}
+        onPointerUp={(e) => {
+          if (pointer.current && !pointer.current.moved) {
+            const hit = hits.current.find(
+              (h) => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 13,
+            );
+            if (hit) go(hit.mark);
+ else if(data){
+ const sampled=pickSurvey(base,data,cam,e.currentTarget.clientWidth,e.currentTarget.clientHeight,e.clientX,e.clientY)
+ if(sampled){inspect(sampled);set(a=>({...a,selected:sampled.name}))}
+ }
+          }
+          pointer.current = null;
+        }}
+      />
+      <div className="atlasTop">
+        <div>
+          <small>THE OBSERVATORY &nbsp; / &nbsp; ATLAS</small>
+          <h1>{label}</h1>
+          <p>{description}</p>
+        </div>
+        <div className="atlasTools">
+          <button
+            onClick={() => {
+              toggle(!open);
+              explain(false);
+              requestAnimationFrame(() => input.current?.focus());
+            }}
+          >
+            Search /
+          </button>
+          <button
+            onClick={() => {
+              explain(!notes);
+              toggle(false);
+            }}
+          >
+            Data & limits
+          </button>
+          <button onClick={exit}>← Journey</button>
+        </div>
+      </div>
+      {open && (
+        <div className="atlasPanel">
+          <input
+            type="search"
+            aria-label="Search destinations"
+            ref={input}
+            placeholder="Galaxy, planet, void…"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && match.length) go(match[0]);
+            }}
+          />
+          {match.length ? (
+            match.map((m) => (
+              <button key={m.name} onClick={() => go(m)}>
+                {m.name}
+                <small>{m.kind}</small>
+              </button>
+            ))
+          ) : (
+            <p>No catalog match</p>
+          )}
+        </div>
+      )}
+      {notes && (
+        <div className="atlasPanel">
+          <h2>How to read this map</h2>
+          <p>
+            Positions are projected orthographically. The bar measures a
+            transverse span. Marker sizes and brightness aid visibility. Drag to
+            rotate. Select a dot, search by name or choose a scale below.
+          </p>
+          <p>
+            The solar snapshot is geometric. Star distances invert measured
+            parallaxes without propagating motion. The Milky Way disk is an
+            illustration. Nearby galaxy distances come from a separate catalog.
+          </p>
+          <p>
+            Amber and pale points show 2MRS galaxies with cz ≥ 1,000 km/s. Blue
+            wedges show 2dFGRS best spectra at redshifts 0.08–0.30 with quality
+            ≥ 3. The surveys can overlap. Each point is a catalog entry, not a
+            unique galaxy count. Distances assume flat ΛCDM, H₀ = 70 km/s/Mpc,
+            Ωₘ = 0.3. Local motions distort positions. Selection, dust and
+            survey depth create gaps. These gaps alone do not establish voids.
+          </p>
+          <p>
+            Dashed blue circles show projections of approximate spherical fits.
+            Superclusters are marked by reference locations. No exact edges are
+            implied.
+          </p>
+          {sources.map(([name, url]) => (
+            <p key={name}>
+              <a href={url} target="_blank" rel="noreferrer">
+                {name} ↗
+              </a>
+            </p>
+          ))}
+          <button onClick={() => explain(false)}>Close</button>
+        </div>
+      )}
+      <div className="atlasInfo">
+        {error ? (
+          <p>
+            Local surveys missing. Run npm run data:atlas and reopen the atlas.
+          </p>
+        ) : !data ? (
+          <p>Loading local surveys…</p>
+        ) : null}
+        {selected && (
+          <>
+            <small>{selected.kind}</small>
+            <p>
+              {selected.note}{" "}
+              <a href={selected.url} target="_blank" rel="noreferrer">
+                Source ↗
+              </a>
+            </p>
+          </>
+        )}
+        {!selected && width > 1.6e7 && (
+          <p>
+            Select a galaxy to inspect its redshift. Change the depth to isolate a slice.
+          </p>
+        )}
+        {!selected && width <= 1.6e7 && (
+          <p>
+            Drag to rotate · Scroll to change scale · Select a point to visit
+          </p>
+        )}
+      </div>
+      <div className="atlasScale">
+        <div>{format(width * 0.12)}</div>
+        <div className="scaleLine" />
+      </div>
+      <div className="atlasBar">
+        <div className="atlasRow">
+          <button aria-label="Zoom in" onClick={() => zoom(-0.25)}>
+            +
+          </button>
+          <span>{format(width)} across</span>
+          <button aria-label="Zoom out" onClick={() => zoom(0.25)}>
+            −
+          </button>
+          <input
+            aria-label="Atlas scale"
+            type="range"
+            min={minLog}
+            max={maxLog}
+            step=".001"
+            value={cam.log}
+            onChange={(e) => {
+              stop();
+              const log = +e.target.value;
+              set({ ...cam, log, selected: "", center: centerFor(log) });
+            }}
+          />
+          {width > 7e6 && (
+            <label>
+              Depth{" "}
+              <input
+                aria-label="Slice depth"
+                type="range"
+                min=".03"
+                max="2"
+                step=".01"
+                value={cam.slab}
+                onChange={(e) => {
+                  stop();
+                  set({ ...cam, slab: +e.target.value });
+                }}
+              />
+              {format(width * cam.slab)}
+            </label>
+          )}
+        </div>
+        <nav>
+          {stops.map(([name, size]) => (
+            <button
+              className={
+                Math.abs(Math.log10(size) - cam.log) < 0.08 ? "active" : ""
+              }
+              key={name}
+              onClick={() => fly(Math.log10(size))}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
+        <nav className="deep">
+          <small>VISIT</small>
+          {layers.marks
+            .filter((m) =>
+              [
+                "Andromeda",
+                "Laniakea",
+                "Shapley",
+                "Boötes Void",
+                "Eridanus",
+              ].includes(m.name),
+            )
+            .map((m) => (
+              <button key={m.name} onClick={() => go(m)}>
+                {m.name === "Eridanus"
+                  ? "Eridanus supervoid"
+                  : m.name === "Shapley"
+                    ? "Shapley supercluster"
+                    : m.name}
+              </button>
+            ))}
+        </nav>
+      </div>
+    </div>
+  );
+}

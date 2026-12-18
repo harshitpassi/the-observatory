@@ -1,8 +1,17 @@
+import { Atlas } from "../atlas/Atlas";
+import {
+  bookmark,
+  bookmarkSchema,
+  capture,
+  download,
+  jsonDownload,
+  readCamera,
+} from "../tours/bookmarks";
 import { Collection } from "./Collection";
 import maps from "../../data/curated/maps.json";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { create } from "../render/sky";
+import { create, europaLabel } from "../render/sky";
 import { observer, moon, rad } from "../astro";
 import c from "../../data/curated/chapter.json";
 import pin from "../../data/curated/frame.json";
@@ -10,9 +19,8 @@ import { initial, clamp, distance, stages } from "../tours/chapter";
 import "./style.css";
 const gl = !!document.createElement("canvas").getContext("webgl2");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const read = () =>
-  JSON.parse(localStorage.getItem("chapter1") || "null") || initial;
 export function App() {
+  const [atlas, wide] = useState(false);
   const [offline, restrict] = useState(
       localStorage.getItem("offline") === "yes",
     ),
@@ -60,7 +68,7 @@ export function App() {
     void poll();
     return () => clearInterval(id);
   }, [offline]);
-  const [v, set] = useState<typeof initial>(read),
+  const [v, set] = useState<typeof initial>(readCamera),
     [speed, run] = useState(0),
     [drawer, inspect] = useState(false),
     [hidden, hide] = useState(false),
@@ -82,6 +90,10 @@ export function App() {
   const dist =
     v.orbit ||
     distance(reduced ? Math.min(41, 26 + Math.floor((t - 26) / 5) * 5) : t);
+  const label =
+    !photo && !land
+      ? europaLabel(v.yaw, v.pitch, dist, v.fov, innerWidth, innerHeight)
+      : null;
   const stage = stages.filter((s) => s[1] <= t).at(-1)!;
   const jump = (n: number) => {
     view(false);
@@ -111,6 +123,19 @@ export function App() {
         ready((a) => [...a, name]),
       );
     const resize = () => set((a) => ({ ...a }));
+    const surface = canvas.current!;
+    const lost = (e: Event) => {
+      e.preventDefault();
+      run(0);
+      notify("WebGL context lost. Waiting for restoration.");
+    };
+    const restored = () => {
+      resize();
+      notify("WebGL restored.");
+    };
+    surface.addEventListener("webglcontextlost", lost);
+    surface.addEventListener("webglcontextrestored", restored);
+    document.addEventListener("visibilitychange", resize);
     let timer = 0;
     const awake = () => {
       sleep(false);
@@ -122,6 +147,9 @@ export function App() {
     window.addEventListener("keydown", awake);
     window.addEventListener("resize", resize);
     return () => {
+      surface.removeEventListener("webglcontextlost", lost);
+      surface.removeEventListener("webglcontextrestored", restored);
+      document.removeEventListener("visibilitychange", resize);
       sky.current?.dispose();
       clearTimeout(timer);
       window.removeEventListener("resize", resize);
@@ -156,8 +184,10 @@ export function App() {
   useEffect(() => {
     if ((speed > 0 && t === 75) || (speed < 0 && t === 0)) run(0);
   }, [t, speed]);
-  useEffect(() => {
+  // Install shortcuts before paint, including when restoring a WebGL shot.
+  useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
+      if (atlas) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") {
         inspect(false);
@@ -172,14 +202,23 @@ export function App() {
         e.target.matches(":focus-visible")
       )
         return;
-      if (viewer) return;
+      if (
+        viewer ||
+        e.target instanceof HTMLSelectElement ||
+        (e.target instanceof HTMLInputElement && e.target.type !== "range")
+      )
+        return;
       if (e.key === " ") {
         e.preventDefault();
         toggle();
       }
       if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) play();
       switch (e.key.toLowerCase()) {
+        case "b":
+          saveView();
+          break;
         case "i":
+          run(0);
           inspect(!drawer);
           break;
         case "h":
@@ -194,13 +233,19 @@ export function App() {
         case "l":
           play();
           break;
+        case "/":
+        case "a":
+          e.preventDefault();
+          run(0);
+          wide(true);
+          break;
         case "1":
           jump(35);
           break;
         case "2":
           run(0);
           view(true);
-          update({ zoom: 1, x: 0, y: 0 });
+
           break;
         case "f":
           update({ yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0, orbit: 0, fov: 60 });
@@ -208,7 +253,11 @@ export function App() {
       }
     }
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    document.documentElement.dataset.shortcuts = "ready";
+    return () => {
+      window.removeEventListener("keydown", key);
+      delete document.documentElement.dataset.shortcuts;
+    };
   });
   const scale = viewer
     ? 1
@@ -242,7 +291,9 @@ export function App() {
   const sub = viewer
     ? "Double-click for 1:1   ·   Drag to pan"
     : t < 12
-      ? "Enter to begin the 75-second journey"
+      ? t === 0 && !speed
+        ? "Enter to begin the 75-second journey"
+        : "Look for the bright ovals at the border between cloud bands."
       : photo
         ? "Above the south polar region. Precise footprint unavailable."
         : !land
@@ -255,6 +306,37 @@ export function App() {
               " lunar diameters   ·   Earth-center view " +
               moon.toFixed(3) +
               "°";
+  const saveView = () => {
+    run(0);
+    const entry = bookmark(v, available);
+    localStorage.setItem("bookmark", JSON.stringify(entry));
+    jsonDownload(entry, "observatory-view.json");
+    notify("View saved locally and exported.");
+  };
+  function restoreView(text: string) {
+    try {
+      const b = bookmarkSchema.parse(JSON.parse(text));
+      if (!gl && b.view.t >= 26) throw Error("WebGL2 required");
+      const current = bookmark(b.view, available);
+      const absent = b.assetIds.filter(
+        (x) => !current.assetIds.includes(x) || (x === pin.id && missing),
+      );
+      run(0);
+      view(false);
+      set(b.view);
+      notify(
+        absent.length
+          ? "Missing assets: " + absent.join(", ")
+          : b.catalogRevision !== current.catalogRevision
+            ? "Catalog has changed."
+            : "View restored.",
+      );
+    } catch {
+      notify(
+        "Unable to restore this view. Check the file version, epoch and WebGL2 availability.",
+      );
+    }
+  }
   const chrome = !hidden && !(speed && idle && !drawer);
   return (
     <main>
@@ -287,7 +369,10 @@ export function App() {
         onDoubleClick={() => {
           if (photo)
             update({
-              zoom: Math.max(1, 4000 / innerHeight) / scale,
+              zoom: Math.min(
+                30,
+                4000 / (innerHeight * devicePixelRatio * scale),
+              ),
               x: 0,
               y: 0,
             });
@@ -321,6 +406,11 @@ export function App() {
         )}
       </section>
       <div className="shade" />
+      {label && (
+        <div className="moonLabel" style={label}>
+          Europa
+        </div>
+      )}
       <header>
         <div>
           <small>THE OBSERVATORY &nbsp; / &nbsp; 01</small>
@@ -329,7 +419,7 @@ export function App() {
         <div className="date">
           Scene &nbsp; {c.utc.slice(0, 19).replace("T", " ")} UTC
           <br />
-          Capture &nbsp; 19 May 2017 · Enhanced color
+          JunoCam capture &nbsp; 19 May 2017 · Enhanced color
         </div>
       </header>
       {!gl && <article>WebGL2 unavailable · Observations only</article>}
@@ -353,7 +443,7 @@ export function App() {
       {land && (
         <div className="ruler">
           {Array.from({ length: 21 }, (_, i) => (i - 10) * 5)
-            .filter((x) => Math.abs(x) < v.fov * 0.44)
+            .filter((x) => Math.abs(x) < v.fov * 0.25)
             .map((x) => (
               <span
                 key={x}
@@ -369,7 +459,7 @@ export function App() {
             ))}
         </div>
       )}
-      <div className="caption" hidden={hidden || !!(speed && idle && viewer)}>
+      <div className="caption" hidden={hidden}>
         <small>
           {viewer
             ? "OBSERVATIONS"
@@ -386,7 +476,7 @@ export function App() {
           {land && (
             <div className="site">
               <label>
-                Longitude {v.lon.toFixed(0)}° E{" "}
+                Longitude {Math.abs(v.lon).toFixed(0)}° W{" "}
                 <input
                   aria-label="Longitude"
                   type="range"
@@ -471,11 +561,19 @@ export function App() {
               Recenter
             </button>
             <button
+              className="atlasLaunch"
               style={{ marginLeft: "auto" }}
               onClick={() => {
                 run(0);
+                wide(true);
+              }}
+            >
+              Cosmic atlas ↗
+            </button>
+            <button
+              onClick={() => {
+                run(0);
                 view(!viewer);
-                update({ zoom: 1, x: 0, y: 0 });
               }}
             >
               {viewer ? "Return" : "Observation"}
@@ -504,14 +602,63 @@ export function App() {
         </button>
       )}
       <div className="credit">
-        JunoCam · NASA/JPL-Caltech/SwRI/MSSS · G. Eichstädt & S. Doran · CC
-        BY-NC-SA
+        {photo
+          ? "JunoCam · NASA/JPL-Caltech/SwRI/MSSS · G. Eichstädt & S. Doran · CC BY-NC-SA"
+          : "JPL Horizons · NAIF · " +
+            (available.includes("Jupiter") ? "NASA/ESA Hubble OPAL · " : "") +
+            (!land && available.includes("Europa")
+              ? "USGS Galileo/Voyager · "
+              : "") +
+            "Geometric model"}
       </div>
       {drawer && (
         <aside>
           <button autoFocus onClick={() => inspect(false)}>
             Close ×
           </button>
+          <h2>Save this view</h2>
+          <button onClick={saveView}>Bookmark · B</button>
+          <button
+            onClick={() =>
+              restoreView(localStorage.getItem("bookmark") || "null")
+            }
+          >
+            Restore last
+          </button>
+          <label className="load">
+            Open JSON
+            <input
+              aria-label="Open bookmark"
+              type="file"
+              accept=".json"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file && file.size < 100000) restoreView(await file.text());
+              }}
+            />
+          </label>
+          <button
+            onClick={async () => {
+              try {
+                download(
+                  await capture(canvas.current!, photo),
+                  "observatory.png",
+                );
+              } catch {
+                notify("Image unavailable");
+              }
+            }}
+          >
+            Clean PNG
+          </button>
+          <button
+            onClick={() =>
+              jsonDownload(bookmark(v, available), "observatory.credits.json")
+            }
+          >
+            Credits JSON
+          </button>
+          <p role="status">{message}</p>
           <h2>What was photographed?</h2>
           <p>
             JunoCam looked back at Jupiter on 19 May 2017. The white ovals are
@@ -586,7 +733,7 @@ export function App() {
           <button disabled={offline || checking} onClick={refresh}>
             {checking ? "Checking…" : "Refresh now"}
           </button>
-          <p>{message}</p>
+
           {["Jupiter", "Europa"].map((k) => (
             <p key={k}>
               {k} · {health[k]?.errors?.length ? "Refresh failed · " : ""}
@@ -610,6 +757,7 @@ export function App() {
           }}
         />
       )}
+      {atlas && <Atlas exit={() => wide(false)} />}
     </main>
   );
 }

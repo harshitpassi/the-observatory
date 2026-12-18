@@ -62,7 +62,7 @@ const server = http.createServer(async (req, res) => {
   if (name === "/") file = "dist/index.html";
   else if (/^\/assets\/[\w.-]+\.(js|css)$/.test(name)) file = "dist" + name;
   else if (
-    /^\/cache\/(?:[a-f0-9]{64}\.(?:png|jpg)|(?:maps|frames|health)\.json)$/.test(
+    /^\/cache\/(?:[a-f0-9]{64}\.(?:png|jpg)|(?:maps|frames|health|atlas)\.json)$/.test(
       name,
     )
   )

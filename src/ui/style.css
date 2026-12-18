@@ -292,3 +292,41 @@ article {
 .collection strong {
   margin-right: 12px;
 }
+.load {
+  padding: 12px 0;
+  display: grid;
+}
+.load input,
+aside input[type="checkbox"] {
+  height: auto;
+}
+aside button {
+  margin: 3px;
+}
+.ruler {
+  top: 8.5%;
+}
+.moonLabel {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  color: #efbf83;
+  font:
+    12px ui-monospace,
+    monospace;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 4px black;
+}
+.moonLabel:before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 16px;
+  margin: 0 auto 6px;
+  background: #efbf8380;
+}
+.atlasLaunch {
+  color: #f3c891;
+  border-color: #e9b67955;
+  background: #251f18cc;
+}

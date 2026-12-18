@@ -89,3 +89,219 @@ test("2018 image featured in 2026, unknown capture and derivative", () => {
   expect(rank(rows, true)[0].published).toBe("2026-11-22");
   expect(() => frame.parse({ ...pin, credit: " " })).toThrow();
 });
+
+import { vi } from "vitest";
+import { get, validate } from "../tools/ingest/io";
+import { createHash } from "node:crypto";
+import { bookmark, bookmarkSchema, readCamera } from "../src/tours/bookmarks";
+import { initial } from "../src/tours/chapter";
+test("same content preserves attribution and does not mutate input", () => {
+  const a = frame.parse(pin);
+  const merged = rank([a, { ...a, id: "other", credit: "Second processor" }]);
+  expect(merged).toHaveLength(1);
+  expect(merged[0].credit).toContain("Second processor");
+  expect(a.credit).toBe(pin.credit);
+});
+test("reject malformed precision, impossible calendar dates and unreviewed sources", () => {
+  for (const start of ["2023-02-29", "2017", "bad"])
+    expect(
+      frame.safeParse({
+        ...pin,
+        capture: { ...pin.capture, start, end: start },
+      }).success,
+    ).toBe(false);
+  expect(
+    frame.safeParse({ ...pin, publisherPage: "https://example.org/unreviewed" })
+      .success,
+  ).toBe(false);
+});
+test("cached view rejects out of coverage epochs and unsafe zoom", () => {
+  const b = bookmark({ ...initial, t: 55 }, ["Jupiter"]);
+  expect(bookmarkSchema.parse(b).view.t).toBe(55);
+  expect(bookmarkSchema.safeParse({ ...b, epoch: "2040" }).success).toBe(false);
+  expect(
+    bookmarkSchema.safeParse({ ...b, view: { ...b.view, fov: 0 } }).success,
+  ).toBe(false);
+  expect(readCamera()).toEqual(initial);
+});
+test("truncated image rejected even with matching digest", async () => {
+  const b = Buffer.from([255, 216, 255, 224, 0, 16]);
+  await expect(
+    validate(
+      {
+        ...frame.parse(pin),
+        sha256: createHash("sha256").update(b).digest("hex"),
+      },
+      b,
+    ),
+  ).rejects.toThrow();
+});
+test("redirect denies unreviewed host before any second request", async () => {
+  const mock = vi.fn(
+    async () =>
+      new Response(null, {
+        status: 302,
+        headers: { Location: "https://example.org" },
+      }),
+  );
+  vi.stubGlobal("fetch", mock);
+  try {
+    await expect(get(pin.downloadUrl)).rejects.toThrow("Unreviewed");
+    expect(mock).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+test("rate limit and timeout terminate after bounded retries", async () => {
+  vi.useFakeTimers();
+  try {
+    for (const failure of ["429", "timeout"]) {
+      const mock = vi.fn(async () => {
+        if (failure === "timeout") throw new Error("timeout");
+        return new Response(null, {
+          status: 429,
+          headers: { "retry-after": "2" },
+        });
+      });
+      vi.stubGlobal("fetch", mock);
+      const rejected = expect(get(pin.downloadUrl)).rejects.toThrow(failure);
+      await vi.runAllTimersAsync();
+      await rejected;
+      expect(mock).toHaveBeenCalledTimes(3);
+    }
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+import { europaLabel } from "../src/render/sky";
+import { distance } from "../src/tours/chapter";
+test("Europa label enters only when its true-scale location reaches the viewport", () => {
+  expect(europaLabel(0, 0, distance(35), 60, 1440, 900)).toBeNull();
+  const label = europaLabel(0, 0, distance(41), 60, 1440, 900);
+  expect(label?.left).toBeGreaterThan(60);
+  expect(label?.left).toBeLessThan(1380);
+});
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { publish } from "../tools/ingest/atomic";
+test("interruption before atomic switch preserves previous catalog and recovers", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "catalog-"));
+  const file = path.join(dir, "manifest.json");
+  try {
+    publish(file, { revision: 1 });
+    const rename = fs.renameSync;
+    const spy = vi.spyOn(fs, "renameSync").mockImplementation((src, dst) => {
+      if (dst === file) throw Error("interrupted");
+      rename(src, dst);
+    });
+    try {
+      expect(() => publish(file, { revision: 2 }, true)).toThrow("interrupted");
+    } finally {
+      spy.mockRestore();
+    }
+    expect(JSON.parse(fs.readFileSync(file, "utf8")).revision).toBe(1);
+    expect(fs.readdirSync(dir).filter((x) => x.endsWith(".tmp"))).toEqual([]);
+    publish(file, { revision: 3 }, true);
+    expect(
+      JSON.parse(fs.readFileSync(file + ".previous", "utf8")).revision,
+    ).toBe(1);
+    expect(JSON.parse(fs.readFileSync(file, "utf8")).revision).toBe(3);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+import {
+  comoving,
+  features,
+  solarMarks,
+  MPC,
+  AU,
+  centerFor,
+  stops,
+  jupiter,
+  gal,
+  PC,
+  nearby,
+  type Catalog,
+} from "../src/atlas/space";
+test("atlas spans the chapter, heliocentric snapshot and distant supervoid", () => {
+  expect(solarMarks).toHaveLength(18);
+  expect(
+    solarMarks.find((m) => m.name === "Europa")!.pos.distanceTo(jupiter) *
+      9460730472580.8,
+  ).toBeCloseTo(667204, 0);
+  expect(centerFor(Math.log10(stops[0][1])).distanceTo(jupiter)).toBeLessThan(
+    1e-12,
+  );
+  expect(centerFor(Math.log10(108 * AU)).length()).toBe(0);
+  expect(stops.every((s, i) => !i || s[1] > stops[i - 1][1])).toBe(true);
+  expect(comoving(0.22) / MPC).toBeGreaterThan(880);
+  expect(comoving(0.22) / MPC).toBeLessThan(910);
+  expect(
+    features.find((m) => m.name === "Eridanus")!.radius! / MPC,
+  ).toBeCloseTo(314.29, 1);
+  expect(gal(0, 0).dot(gal(90, 0))).toBeCloseTo(0, 8);
+  expect(gal(209, -57).length()).toBeCloseTo(1, 8);
+  const andromeda = nearby({
+    group: { data: [["Andromeda", 10.68, 41.27, 783, 0]] },
+  } as Catalog)[0];
+  expect(andromeda.pos.length() / PC).toBeCloseTo(783000, 2);
+});
+import { buildLayers, pickSurvey } from "../src/atlas/draw";
+test("only visible catalog points are selectable in a thin depth slice", () => {
+  const src = { credit: "fixture", count: 1 };
+  const catalog: Catalog = {
+    hip: { ...src, data: [["999", 0, 0, 100, 2]] },
+    deep: { ...src, data: [["123", 0, 0, 0.18, 4]] },
+    group: { ...src, data: [] },
+    galaxies: { ...src, data: [] },
+  };
+  const layers = buildLayers(catalog);
+  const camera = {
+    log: 2,
+    center: new Vector3(),
+    yaw: 0,
+    tilt: 0,
+    slab: 1,
+    selected: "",
+  };
+  const star = pickSurvey(
+    layers,
+    catalog,
+    camera,
+    1000,
+    800,
+    500 + PC * 100,
+    384,
+  );
+  expect(star?.name).toBe("HIP 999");
+  expect(star?.note).toContain("100 mas");
+  expect(
+    pickSurvey(layers, catalog, { ...camera, log: 5 }, 1000, 800, 500, 384),
+  ).toBeNull();
+  const wide = { ...camera, log: Math.log10(2400 * MPC) };
+  const galaxy = pickSurvey(
+    layers,
+    catalog,
+    wide,
+    1000,
+    800,
+    500 + (1000 * comoving(0.18)) / (2400 * MPC),
+    384,
+  );
+  expect(galaxy?.name).toBe("2dFGRS 123");
+  expect(galaxy?.note).toContain("z = 0.18");
+  expect(
+    pickSurvey(
+      layers,
+      catalog,
+      { ...wide, center: new Vector3(0, 500 * MPC, 0), slab: 0.03 },
+      1000,
+      800,
+      500 + (1000 * comoving(0.18)) / (2400 * MPC),
+      384,
+    ),
+  ).toBeNull();
+});

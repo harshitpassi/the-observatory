@@ -1,0 +1,34 @@
+{
+  "deep": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=VII%2F250%2F2dfgrs&-out=SeqNum,RAJ2000,DEJ2000,z,q_z&q_z=%3E%3D3&z=0.08..0.30&-out.max=unlimited",
+    "credit": "2dFGRS Team 1998–2003, best observations",
+    "count": 160579,
+    "sourceSha256": "666c5edeabf5e212ee96e8ab2b3e02ba6644a1d9282e67a21e0aa932d02470e6",
+    "rowsSha256": "07adb9026d99c712d3f372b4d4cd5e1dbbe8f5f10c47b67819aaaf9100943a11",
+    "selected": "0.08 ≤ z ≤ 0.30, best redshift quality ≥ 3"
+  },
+  "hip": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F239%2Fhip_main&-out=HIP,RAICRS,DEICRS,Plx,Vmag&Plx=%3E10&-out.max=unlimited",
+    "credit": "ESA 1997 Hipparcos, J1991.25",
+    "count": 22951,
+    "sourceSha256": "b3e6f09ff94cd27c3dd721781efe6ea36aaa6cf88ce44f645bf72bebadd48297",
+    "rowsSha256": "b96f61a885c438f46bc22d1ea3e87c928f70bddc9d3c68d1687aaa54e5aa844a",
+    "selected": "Parallax > 10 mas, complete coordinates and V magnitude"
+  },
+  "group": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F144%2F4%2Fcatalog&-out=Name,RAJ2000,DEJ2000,D&-out.max=unlimited",
+    "credit": "McConnachie 2012, AJ 144, 4",
+    "count": 101,
+    "sourceSha256": "49a23603d5f47216a1ec6b4c4ed325e58335b0c1ed377f67eaf6a7d3fbe90587",
+    "rowsSha256": "ca159642166481580988f0516a68a9b0aba62aa3aadfb684bf59aa8975f05c29",
+    "selected": "Published positive heliocentric distance"
+  },
+  "galaxies": {
+    "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FApJS%2F199%2F26%2Ftable3&-out=ID,RAJ2000,DEJ2000,cz,Kcmag&-out.max=unlimited",
+    "credit": "Huchra et al. 2012, ApJS 199, 26",
+    "count": 43107,
+    "sourceSha256": "7dd33f22512fa7d7b641bfd9ab44e16b125d3ad744c1a34ae864dbffc654ed5a",
+    "rowsSha256": "3958d446e20dcca2eb86a9e94b234c39753d272869a7c9195e0988998487788a",
+    "selected": "Barycentric cz >= 1000 km/s, complete positions and corrected K magnitude"
+  }
+}
