@@ -10,3 +10,5 @@ test-results/
 reports/*.jpg
 playwright-report/
 reports/render-*.png
+
+reports/browser-watch.*

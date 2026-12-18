@@ -1,0 +1,13 @@
+{
+  "hash": "3958d446e20dcca2eb86a9e94b234c39753d272869a7c9195e0988998487788a",
+  "rows": 43107,
+  "leaves": 194,
+  "maxLeaf": 937,
+  "preview": 2695,
+  "matchedSample": 100,
+  "elapsedMs": 1098.5104999999999,
+  "peakProcessRSSBytes": 402849792,
+  "platform": "darwin",
+  "architecture": "arm64",
+  "node": "v25.9.0"
+}

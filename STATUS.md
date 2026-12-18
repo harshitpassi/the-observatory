@@ -2,7 +2,14 @@
 
 ## Current build
 
-Run `npm start` in the project and open http://127.0.0.1:4173. The journey opens on a JunoCam frame. Press A or use Cosmic atlas to move from Europa to superclusters and supervoids. No remote service is required after setup.
+Run `npm start` in the project and open http://127.0.0.1:4173. The journey opens on a JunoCam frame. Press A or use Cosmic atlas to open the cosmic web, then choose Quasars or Microwave sky. No remote service is required after setup.
+
+## Universe-scale build
+
+- SDSS DR16Q supplies 39,623 records at catalog redshift 3 through 7. The distance and lookback integrator agrees with five independent Astropy references to within 0.002 Mpc and 0.00001 Gyr. No additional quality cuts were applied.
+- NASA WMAP nine-year ILC DR5 supplies 3,145,728 pixels. The binary was compared with the original FITS data and 128 independent HEALPix directions. The view is a foreground-reduced reconstruction. Small-scale features require caution.
+- The 2MRS pilot partitions 43,107 rows into 194 verified tiles with a 2,695-row preview. A validated angular mask, completeness corrections, more redshift coverage, deep fields, and CMB uncertainty layers are pending. Universe-scale acceptance comes before expanded local work.
+- The current Playwright suite has three journeys. The current sandbox cannot register Chromium’s Mach service. Browser results below apply to earlier builds. Run the foreground watcher described in README.md for current browser verification.
 
 ## Scientific data and verification
 
@@ -23,4 +30,4 @@ Run `npm start` in the project and open http://127.0.0.1:4173. The journey opens
 ## Open gates
 
 - Actual M4 hardware budgets remain unmeasured. Run npm run benchmark on power. Check context restoration, long-session memory and both aspect ratios. Independent OPAL latitude/landmark review is pending. The shader uses simplified lighting, single-level residency and illustrative terrain.
-- The solar-system atlas gives a snapshot, not continuous 30-day flight or full planet chapters. Outstanding work includes additional planet maps, mission-specific feeds and complete reconciliation, additional chapters, tiling and cache eviction, the solar mass experiment and scenario tools. Keep the overall project open.
+- The atlas now interpolates 18 JPL trajectories over 30 days. Planet chapters remain incomplete. Outstanding work includes additional planet maps, mission-specific feeds and complete reconciliation, additional chapters, tiling and cache eviction, the solar mass experiment and scenario tools. Keep the overall project open.

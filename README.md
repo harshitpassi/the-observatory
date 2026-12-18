@@ -2,6 +2,8 @@
 
 A private explorer from Europa to the cosmic web. The opening Jupiter–Europa chapter leads into a rotatable three-dimensional survey atlas. No account or cloud service is required during playback.
 
+[Observable-universe specification](docs/OBSERVABLE-UNIVERSE.md) · [Coverage and source register](docs/coverage-register.json) · [Current implementation status](STATUS.md)
+
 ## Run the prepared copy
 
 Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm start` and open http://127.0.0.1:4173. The server reads the built app and the current local cache. It binds only to IPv4 loopback. Rebuild with `npm run build` after editing.
@@ -14,6 +16,9 @@ Allow about 1 GB for dependencies, build output, the npm cache and chapter data,
 npm ci
 npm run data:maps
 npm run data:atlas
+npm run data:quasars
+npm run data:sky
+npm run ephemeris:month
 npm run data:planets
 npm run data:sync -- --target Jupiter --target Europa
 npm run data:review
@@ -26,13 +31,13 @@ Run the corresponding data command above to retry failed downloads. Missing prod
 
 ## Cosmic atlas
 
-Press A or select Cosmic atlas. Scroll or use the logarithmic scale to travel from Jupiter’s moons past the solar system, stellar neighborhood, Milky Way and Local Group to a field spanning billions of light-years. Drag to rotate. Use the depth slider to isolate a thinner slice. Search with / or visit Shapley, Laniakea, Boötes or Eridanus directly. Select a measured star or galaxy for its catalog ID and distance evidence. Choose a planet and use View imagery for its reviewed NASA observation. Neptune opens a two-filter-set comparison. Escape returns to the chapter.
+Press A or select Cosmic atlas to open the cosmic web. Scroll or use the logarithmic scale to travel from Jupiter’s moons past the solar system, stellar neighborhood, Milky Way and Local Group to a field spanning billions of light-years. Drag to rotate. Use the depth slider to isolate a thinner slice. Search with / or visit Shapley, Laniakea, Boötes or Eridanus directly. Select a measured star or galaxy for its catalog ID and distance evidence. Choose a planet and use View imagery for its reviewed NASA observation. Neptune opens a two-filter-set comparison. Escape returns to the chapter.
 
-Markers are enlarged and distances in the orthographic atlas are shown as transverse spans. JPL geometric positions for 18 solar-system bodies share the chapter epoch. Run `npm run atlas:solar` to regenerate that snapshot. The local star layer uses ESA Hipparcos positions at J1991.25 and parallax greater than 10 milliarcseconds. The disk is illustrative. McConnachie 2012 supplies nearby galaxy positions and heliocentric distances.
+Markers are enlarged and distances in the orthographic atlas are shown as transverse spans. A 30-day JPL Horizons window covers 18 bodies around the chapter epoch. Playback stops at the data limits. Run `npm run atlas:solar` to regenerate that snapshot. The local star layer uses ESA Hipparcos positions at J1991.25 and parallax greater than 10 milliarcseconds. The disk is illustrative. McConnachie 2012 supplies nearby galaxy positions and heliocentric distances.
 
 The wider volume uses the 2MASS Redshift Survey and two narrow strips of 2dFGRS spectroscopy. The flat model uses H₀ = 70 km/s/Mpc, Ωₘ = 0.3 and ΩΛ = 0.7. Radial comoving distance is inferred from redshift. Uncorrected local motions, selection limits and overlapping catalogs preclude treating the visualization as a volume-complete density measurement. Blue wedges mark the survey footprint. Void outlines are published spherical approximations, with no implied empty interiors. Laniakea marks our local region and Shapley uses Abell 3558 as an anchor. Read Data & limits and each destination’s source before interpreting the shapes.
 
-The VizieR inputs and derived points remain local. `npm run data:atlas -- --refresh` downloads reviewed query URLs again. The query ledger in reports/atlas.json records the input and selected-row checksums, selection criteria and credits. `npm run inspect:atlas` generates eight local canvas renders. On macOS with Command Line Tools, `npm run inspect:render` runs the chapter shader in offscreen OpenGL with a desktop GLSL wrapper and checks six projected diameters. These are separate from the Playwright interface checks.
+The VizieR inputs and derived points remain local. `npm run data:atlas -- --refresh` downloads reviewed query URLs again. The query ledger in reports/atlas.json records the input and selected-row checksums, selection criteria and credits. `npm run inspect:atlas` generates nine atlas renders and a microwave map. On macOS with Command Line Tools, `npm run inspect:render` runs the chapter shader in offscreen OpenGL with a desktop GLSL wrapper and checks six projected diameters. These are separate from the Playwright interface checks.
 
 ## Controls
 
@@ -68,3 +73,13 @@ Geometric body-center states use barycentric ICRF km and km/s at ten-minute TDB 
 Both maps run eastward from the zero meridian. The Jupiter map uses planetographic latitude and a SPICE rotation into IAU_JUPITER. OPAL cycle 30 rotation A is a historical three-filter display composite. The cycle notes describe 0 to +90 degrees, inconsistent with the full 3600 by 1800 product at ten pixels per degree. This build interprets the full raster as 90 N through 90 S, consistent with the Great Red Spot south of the equator. Independent landmark checks remain open. Jupiter uses an equatorial reference sphere. Europa uses an ellipsoid surface normal and a simplified ice foreground. Apparent light time, meter-scale local terrain and a registered Juno footprint are unavailable.
 
 Publisher records, exact credits and processing metadata are in data/curated, public/cache/maps.json and reports. The two processed JunoCam frames have noncommercial attribution and share-alike terms. Other rights and credits are item-specific. Review each original before any redistribution. The Hubble OPAL data are from NASA/ESA HST, OPAL PI A. Simon, archived by STScI, operated by AURA under NASA contract NAS 5-26555, DOI 10.17909/T9G593.
+
+## Explore the distant universe
+
+Choose Quasars to inspect 39,623 SDSS DR16Q catalog entries with best available redshift 3 through 7. Adjust minimum redshift, rotate the survey and select a point for its J2000 coordinates, lookback time and comoving distance. The two lobes reflect the survey footprint and the inner gap reflects the redshift cut. Catalog redshifts can include outliers. The radial model assumes flat ΛCDM with H₀ = 70 km/s/Mpc, Ωₘ = 0.3, and no radiation term. Do not extrapolate it to last scattering.
+
+Microwave sky opens NASA’s nine-year WMAP ILC map. Select a sky direction or use the arrow keys on the focused map. Contrast changes the palette only. Escape restores the atlas. The sky projection has angular coordinates, with no invented depth. See reports/quasars.json and reports/wmap.json for the release queries and checksums.
+
+## Run browser checks continuously
+
+In a separate Terminal window in this trusted checkout, run `npm run test:watch` and leave it open. This runs all Playwright journeys once and repeats after source, fixture or test changes settle. It executes project code under your Terminal account. No administrator privileges or browser debugging port are needed. Leave port 5192 free. Stop with Control-C. Local results appear in reports/browser-watch.json and reports/browser-watch.log. If the browser is missing, run `PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install chromium` once. To isolate the chapter use `npm run test:e2e -- --grep 'chapter$'`.

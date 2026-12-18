@@ -305,3 +305,92 @@ test("only visible catalog points are selectable in a thin depth slice", () => {
     ),
   ).toBeNull();
 });
+import { partition, readTiles, visible } from "../src/atlas/octree";
+import { utc, epochSeconds, limit } from "../src/atlas/Motion";
+import chapter from "../data/curated/chapter.json";
+test("UTC anchors preserve chapter and refuse extrapolation", () => {
+  expect(
+    Math.abs(Date.parse(utc(epochSeconds)) - Date.parse(chapter.utc)),
+  ).toBeLessThan(2);
+  expect(() => utc(limit + 1)).toThrow();
+});
+test("a late tile cannot overwrite the active view", async () => {
+  const controller = new AbortController();
+  const result = readTiles(
+    [{ center: [0, 0, 0], half: 1, count: 1, file: "a".repeat(64) }],
+    controller.signal,
+    async () => {
+      controller.abort();
+      return [["x", 1, 2, 3, 4]];
+    },
+  );
+  await expect(result).rejects.toThrow();
+});
+test("spatial index counts and culls off-axis cells", () => {
+  const root = partition(
+    [
+      ["a", 0, 0, 1000, 1],
+      ["b", 180, 0, 1000, 1],
+    ],
+    (r) => r[0][0],
+    1,
+  );
+  expect(root.children?.map((c) => c.count)).toEqual([1, 1]);
+  const center = new Vector3(comoving(1000 / 299792.458), 0, 0);
+  expect(
+    visible(
+      root,
+      { log: 5, yaw: 0, tilt: 0, slab: 1, center, selected: "" },
+      1,
+    ).map((c) => c.file),
+  ).toEqual(["a"]);
+});
+import samples from "./wmap-reference.json";
+import { pixel, skyAt } from "../src/sky/healpix";
+test("WMAP nested HEALPix matches 128 independent Astropy positions", () => {
+  for (const [l, b, n] of samples) expect(pixel(l, b)).toBe(n);
+  expect(skyAt(0.5, 0.5, 0)?.lon).toBe(0);
+  expect(skyAt(0, 0, 0)).toBeNull();
+});
+import { distanceAt, positions } from "../src/atlas/quasars";
+test("DR16Q distances agree with Astropy FlatLambdaCDM H0=70 Om0=.3 Tcmb0=0", () => {
+  for (const [z, d, t] of [
+    [3, 6355.6854363, 11.35445676],
+    [4, 7170.3664145, 11.95098234],
+    [5, 7775.3704955, 12.31222604],
+    [6, 8246.9200282, 12.550007],
+    [7, 8627.6023232, 12.71616996],
+  ]) {
+    const { mpc, gyr } = distanceAt(z);
+    expect(Math.abs(mpc - d)).toBeLessThan(0.002);
+    expect(Math.abs(gyr - t)).toBeLessThan(0.00001);
+  }
+});
+test("a quasar beyond the local surveys resolves to the correct redshift and ID", () => {
+  const empty = { data: [], count: 0, credit: "fixture" },
+    catalog = { hip: empty, group: empty, deep: empty, galaxies: empty };
+  const layers = buildLayers(catalog);
+  layers.quasars = positions([["fixture", 0, 0, 4]]);
+  const camera = {
+    log: Math.log10(28500 * MPC),
+    center: new Vector3(),
+    yaw: 0,
+    tilt: 0,
+    slab: 1,
+    selected: "",
+  };
+  const select = () =>
+    pickSurvey(
+      layers,
+      catalog,
+      camera,
+      1000,
+      800,
+      500 + (1000 * 7170.3664) / 28500,
+      384,
+    );
+  expect(select()?.name).toBe("SDSS Jfixture");
+  expect(select()?.note).toContain("11.95 billion years");
+  layers.quasars = [];
+  expect(select()).toBeNull();
+});

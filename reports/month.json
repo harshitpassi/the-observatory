@@ -1,0 +1,182 @@
+[
+  {
+    "id": 10,
+    "name": "Sun",
+    "step": 3600,
+    "maxKm": 9.47998922487158e-10,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=10&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "7823bd26671a7ebcdf96cf184ef5395332bd3df91c515c78a89cadb56ff00be1"
+  },
+  {
+    "id": 199,
+    "name": "Mercury",
+    "step": 3600,
+    "maxKm": 0.000060481991569410645,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=199&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "e9ac3e862bceed9557da41e532d26d56cff27cd90842e93cd4194dd6ca815f13"
+  },
+  {
+    "id": 299,
+    "name": "Venus",
+    "step": 3600,
+    "maxKm": 6.267849361284264e-7,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=299&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "e5d8b37202dfdeb1252b05d0ad8fc40e80e38245c3f6f5ec951db74d49d341ea"
+  },
+  {
+    "id": 301,
+    "name": "Moon",
+    "step": 600,
+    "maxKm": 1.202668879729355e-7,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=301&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "ffcdfeebb19c37a2223541cdfa1722338a5f7d432afcead7a8091edc56e5783f"
+  },
+  {
+    "id": 399,
+    "name": "Earth",
+    "step": 3600,
+    "maxKm": 3.424026159368771e-7,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=399&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "9605647f0320c4b93eafa071c6a579384ab7a02ae5ac98e89151a8e805cf1d90"
+  },
+  {
+    "id": 499,
+    "name": "Mars",
+    "step": 3600,
+    "maxKm": 3.4603114484945303e-7,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=499&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "132a8d7a49c83a71522ed9e83eb5055b39530ede42e1326c4ebdaf5fbbd28002"
+  },
+  {
+    "id": 501,
+    "name": "Io",
+    "step": 600,
+    "maxKm": 0.0004203170831143353,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=501&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "745dc9e5c73c06d69f18be1cb675e325a532f35ee2914d860fc85d77f3ad9d42"
+  },
+  {
+    "id": 502,
+    "name": "Europa",
+    "step": 600,
+    "maxKm": 0.00004306823307125754,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=502&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "84c0d448a778429676da197fe06ffa44b175ccdce13f4e93b8e1e2ee5a4d7af3"
+  },
+  {
+    "id": 503,
+    "name": "Ganymede",
+    "step": 600,
+    "maxKm": 0.0000041135842342325725,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=503&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "8c085a7ba350f21916e9ba7e4689399f35faa4a5a4449cb007df1d56417f73d3"
+  },
+  {
+    "id": 504,
+    "name": "Callisto",
+    "step": 600,
+    "maxKm": 4.339283638763737e-7,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=504&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "296bcf6250f8b61541bf245051125343ee5e96fe75a5a2f1e3087433343950cd"
+  },
+  {
+    "id": 599,
+    "name": "Jupiter",
+    "step": 3600,
+    "maxKm": 0.00003273223135600787,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=599&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "edbfa15abe40fd0b0d68d410a0b42ca05166f83014b14459a1a87c9121f4be19"
+  },
+  {
+    "id": 602,
+    "name": "Enceladus",
+    "step": 600,
+    "maxKm": 0.0006625445388155037,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=602&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "c8cc92e653fc71d0316b0284c07b9142bbce30245210a147dfca8f6817831de8"
+  },
+  {
+    "id": 606,
+    "name": "Titan",
+    "step": 600,
+    "maxKm": 0.000001432992849370397,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=606&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "577d8eeae5e04992cd355881c36aa6b4bc6f72402c1530564ffe4db0b6952417"
+  },
+  {
+    "id": 699,
+    "name": "Saturn",
+    "step": 3600,
+    "maxKm": 0.0000016691961246657903,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=699&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "c485323c63c2d175237965341ba3a1a4b5022d141a0024cdc5ee6365061e183c"
+  },
+  {
+    "id": 799,
+    "name": "Uranus",
+    "step": 3600,
+    "maxKm": 0.000024339722910652477,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=799&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "1acc85982fe064c0b248815456e86767dd49ea9d9eb1bcf60d0b43b870c75be2"
+  },
+  {
+    "id": 899,
+    "name": "Neptune",
+    "step": 3600,
+    "maxKm": 0.00000951609200971521,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=899&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "f11edd017ceea6dac8293f61892134e6a4ab3498d1efc1972f68e81314c2f08b"
+  },
+  {
+    "id": 901,
+    "name": "Charon",
+    "step": 600,
+    "maxKm": 0.0000020784849851325384,
+    "heldOut": 4320,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=901&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%275+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "4d6f4f2eecfe65aba7f4b8d8b66a9059670bdb5119aaa2e46f3234b977a86169"
+  },
+  {
+    "id": 999,
+    "name": "Pluto",
+    "step": 3600,
+    "maxKm": 0.000017676772145328502,
+    "heldOut": 720,
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=999&CENTER=%27%400%27&EPHEM_TYPE=VECTORS&REF_PLANE=FRAME&REF_SYSTEM=ICRF&VEC_CORR=NONE&OUT_UNITS=KM-S&VEC_TABLE=2&CSV_FORMAT=YES&START_TIME=%272023-12-19+00%3A00%27&STOP_TIME=%272024-01-18+00%3A00%27&STEP_SIZE=%2730+m%27&OBJ_DATA=NO",
+    "version": "1.2",
+    "sha256": "f197875526e107e87a0f6916b4c60719b5d77592584cb49547d1e47bed52a01b"
+  }
+]

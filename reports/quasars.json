@@ -1,0 +1,9 @@
+{
+  "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=VII%2F289%2Fdr16q&-out=SDSS,RAJ2000,DEJ2000,z&z=3..7&-out.max=unlimited",
+  "source": "Lyke et al. (2020) SDSS DR16Q via CDS VizieR VII/289/dr16q",
+  "selection": "3 ≤ best available z ≤ 7. No additional quality cuts. J2000 angles in degrees.",
+  "sourceRowsSha256": "603deeef6a9d0cdc544ac21d530a5e85ce0a9cc3e9bbfcad6f7b39e188ddd0f3",
+  "sha256": "90b7537c2529e38030aa55ee1b4b8ee9a75b4a2ae4333f7b962bdd3a84bc4c2b",
+  "count": 39623,
+  "maxZ": 6.999438
+}

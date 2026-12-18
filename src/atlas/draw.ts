@@ -1,6 +1,8 @@
+import type { positions } from "./quasars";
 import { Vector3 as V } from "three";
 import {
-  AU,format,
+  AU,
+  format,
   PC,
   MPC,
   core,
@@ -77,7 +79,14 @@ export function buildLayers(catalog: Catalog | null) {
       m: r,
     };
   });
-  return { marks, stars, galaxies, disk, deep };
+  return {
+    marks,
+    stars,
+    galaxies,
+    disk,
+    deep,
+    quasars: [] as ReturnType<typeof positions>,
+  };
 }
 export function draw(
   canvas: HTMLCanvasElement,
@@ -101,7 +110,14 @@ export function draw(
   ctx.setTransform(d, 0, 0, d, 0, 0);
   ctx.fillStyle = "#030609";
   ctx.fillRect(0, 0, w, h);
-const {normal,oz,screen,scale,right,up,ox,oy}=projection(yaw,tilt,center,w,h,span)
+  const { normal, oz, screen, scale, right, up, ox, oy } = projection(
+    yaw,
+    tilt,
+    center,
+    w,
+    h,
+    span,
+  );
   const hits: Hit[] = [],
     used: number[][] = [];
   if (span > 240 * MPC && layers.deep.length) {
@@ -138,6 +154,15 @@ const {normal,oz,screen,scale,right,up,ox,oy}=projection(yaw,tilt,center,w,h,spa
     ctx.fillRect(0, 0, w, h);
   }
   ctx.globalCompositeOperation = "lighter";
+  if (span > 4800 * MPC) {
+    for (const { p, z } of layers.quasars) {
+      if (Math.abs(p.dot(normal) - oz) > slab * span * 0.5) continue;
+      const [x, y] = screen(p);
+      ctx.fillStyle = z >= 5 ? "#ffe5a2" : z >= 4 ? "#ff927bba" : "#ab8bf58c";
+      const size = z >= 5 ? 3 : z >= 4 ? 2 : 1.35;
+      ctx.fillRect(x - size / 2, y - size / 2, size, size);
+    }
+  }
   const cloud = (rows: typeof layers.stars, kind: string) => {
     for (let i = 0; i < rows.length; i++) {
       const { p, m } = rows[i],
@@ -300,28 +325,100 @@ const {normal,oz,screen,scale,right,up,ox,oy}=projection(yaw,tilt,center,w,h,spa
 }
 
 // Pick in the same projected slab as the renderer. Never pick an illustrative star.
-export function pickSurvey(layers:ReturnType<typeof buildLayers>,data:Catalog,view:Camera,w:number,h:number,x:number,y:number):Mark|null{
- const {yaw,tilt,center,slab}=view,span=10**view.log
- const {normal,oz,screen}=projection(yaw,tilt,center,w,h,span)
- const candidate=new V()
- let best=7**2,hit:Mark|null=null
- const consider=(p:V,source:'deep'|'galaxies'|'hip',i:number)=>{
- if(Math.abs(p.dot(normal)-oz)>span*slab*.5)return
- const [sx,sy]=screen(p),distance=(sx-x)**2+(sy-y)**2
- if(distance>=best)return
- best=distance
- const [id,ra,dec,value,mag]=data[source].data[i]
- const star=source==='hip',deep=source==='deep'
- const measurement=star?'Parallax '+value+' mas · V '+mag:deep?'z = '+value+' · quality '+mag:'cz = '+value+' km/s · K '+mag
- hit={name:(star?'HIP ':deep?'2dFGRS ':'2MASS ')+id,pos:p.clone(),span,kind:star?'Star · J1991.25':'Galaxy · redshift distance',note:measurement+' · '+format(p.length())+(star?' from the Sun':' comoving')+'. RA '+ra.toFixed(3)+'°, Dec '+dec.toFixed(3)+'°.',url:'https://cdsarc.cds.unistra.fr/viz-bin/cat/'+(star?'I/239':deep?'VII/250':'J/ApJS/199/26')}
- }
- if(span>2&&span<38000)layers.stars.forEach((s,i)=>consider(s.p,'hip',i))
- if(span>7e6)layers.galaxies.forEach((s,i)=>consider(s.p,'galaxies',i))
- if(span>240*MPC)for(let i=0;i<layers.deep.length;i+=3)consider(candidate.fromArray(layers.deep,i),'deep',i/3)
- return hit
+export function pickSurvey(
+  layers: ReturnType<typeof buildLayers>,
+  data: Catalog,
+  view: Camera,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+): Mark | null {
+  const { yaw, tilt, center, slab } = view,
+    span = 10 ** view.log;
+  const { normal, oz, screen } = projection(yaw, tilt, center, w, h, span);
+  const candidate = new V();
+  let best = 7 ** 2,
+    hit: Mark | null = null;
+  const consider = (p: V, source: "deep" | "galaxies" | "hip", i: number) => {
+    if (Math.abs(p.dot(normal) - oz) > span * slab * 0.5) return;
+    const [sx, sy] = screen(p),
+      distance = (sx - x) ** 2 + (sy - y) ** 2;
+    if (distance >= best) return;
+    best = distance;
+    const [id, ra, dec, value, mag] = data[source].data[i];
+    const star = source === "hip",
+      deep = source === "deep";
+    const measurement = star
+      ? "Parallax " + value + " mas · V " + mag
+      : deep
+        ? "z = " + value + " · quality " + mag
+        : "cz = " + value + " km/s · K " + mag;
+    hit = {
+      name: (star ? "HIP " : deep ? "2dFGRS " : "2MASS ") + id,
+      pos: p.clone(),
+      span,
+      kind: star ? "Star · J1991.25" : "Galaxy · redshift distance",
+      note:
+        measurement +
+        " · " +
+        format(p.length()) +
+        (star ? " from the Sun" : " comoving") +
+        ". RA " +
+        ra.toFixed(3) +
+        "°, Dec " +
+        dec.toFixed(3) +
+        "°.",
+      url:
+        "https://cdsarc.cds.unistra.fr/viz-bin/cat/" +
+        (star ? "I/239" : deep ? "VII/250" : "J/ApJS/199/26"),
+    };
+  };
+  if (span > 2 && span < 38000)
+    layers.stars.forEach((s, i) => consider(s.p, "hip", i));
+  if (span > 7e6)
+    layers.galaxies.forEach((s, i) => consider(s.p, "galaxies", i));
+  if (span > 240 * MPC)
+    for (let i = 0; i < layers.deep.length; i += 3)
+      consider(candidate.fromArray(layers.deep, i), "deep", i / 3);
+  if (span > 4800 * MPC)
+    for (const { p, id, ra, dec, z, gyr } of layers.quasars) {
+      if (Math.abs(p.dot(normal) - oz) > slab * span * 0.5) continue;
+      const [sx, sy] = screen(p),
+        distance = (sx - x) ** 2 + (sy - y) ** 2;
+      if (distance >= best) continue;
+      best = distance;
+      hit = {
+        name: "SDSS J" + id,
+        pos: p,
+        span,
+        kind: "Quasar · DR16Q",
+        note:
+          "Catalog z = " +
+          z +
+          " · " +
+          gyr.toFixed(2) +
+          " billion years of lookback time · " +
+          format(p.length()) +
+          " comoving. J2000 RA " +
+          ra +
+          "°, Dec " +
+          dec +
+          "°. Catalog redshifts may be uncertain.",
+        url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/289",
+      };
+    }
+  return hit;
 }
 
-function projection(yaw:number,tilt:number,center:V,w:number,h:number,span:number){
+function projection(
+  yaw: number,
+  tilt: number,
+  center: V,
+  w: number,
+  h: number,
+  span: number,
+) {
   const right = new V(Math.cos(yaw), Math.sin(yaw), 0);
   const up = new V(
     -Math.sin(yaw) * Math.sin(tilt),
@@ -337,5 +434,5 @@ function projection(yaw:number,tilt:number,center:V,w:number,h:number,span:numbe
     oz = center.dot(normal);
   const screen = (p: V) => [ox + p.dot(right) * scale, oy - p.dot(up) * scale];
 
-return {normal,oz,screen,scale,right,up,ox,oy}
+  return { normal, oz, screen, scale, right, up, ox, oy };
 }

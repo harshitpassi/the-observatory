@@ -119,3 +119,28 @@ test("atlas · solar system to the cosmic web", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.locator(".atlas")).toHaveCount(0);
 });
+
+test("deep universe · quasars and microwave sky", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cosmic atlas ↗" }).click();
+  await page.getByRole("button", { name: "Quasars", exact: true }).click();
+  await expect(page.getByText(/DR16Q · [0-9,]+ quasars/)).toBeVisible({
+    timeout: 20000,
+  });
+  await page.getByLabel("Minimum redshift").fill("4");
+  await page.screenshot({ path: "reports/quasars.jpg" });
+  await page.getByRole("button", { name: "Microwave sky" }).click();
+  const canvas = page.locator(".skyMap canvas");
+  await expect(canvas).toBeVisible({ timeout: 15000 });
+  await canvas.click();
+  await canvas.press("ArrowRight");
+  await expect(page.locator(".skyread")).toContainText("µK");
+  await page.getByLabel("Central longitude").fill("180");
+  await page.getByLabel("Contrast").selectOption("500");
+  await expect(page.getByText("+500 µK", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "reports/microwave.jpg" });
+  await page.keyboard.press("Escape");
+  await expect(canvas).toHaveCount(0);
+  await expect(page.getByLabel("Minimum redshift")).toHaveValue("4");
+});

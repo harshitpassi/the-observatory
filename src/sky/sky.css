@@ -1,0 +1,82 @@
+.microwave {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #030609;
+  color: #f5efe5;
+  padding: 3vh 5vw;
+  overflow: auto;
+  text-align: center;
+}
+.skyhead,
+.skycontrols {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.skyhead {
+  text-align: left;
+}
+.microwave p {
+  max-width: 970px;
+  margin: 1.2vh auto;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.skyMap {
+  position: relative;
+  width: min(87vw, 105vh);
+  aspect-ratio: 2;
+  margin: 2vh auto;
+}
+.atlas .skyMap canvas {
+  position: static;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  display: block;
+}
+.skyMap span {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 1px #000;
+}
+.skycontrols {
+  max-width: 870px;
+  margin: 1.5vh auto;
+  font-size: 12px;
+}
+.skycontrols select {
+  color-scheme: dark;
+  padding: 5px;
+}
+.skygradient {
+  background: linear-gradient(
+    90deg,
+    #0d164d,
+    #2f7abf,
+    #8dd1e1,
+    #f3edcc,
+    #fab254,
+    #c13e25,
+    #500c26
+  );
+  flex: 1;
+  min-width: 90px;
+  height: 9px;
+}
+.skyread {
+  font:
+    13px ui-monospace,
+    monospace;
+  color: #efc688;
+}

@@ -132,9 +132,10 @@ export const stops = [
   ["Laniakea", 275 * MPC],
   ["Cosmic web", 850 * MPC],
   ["Supervoids", 2650 * MPC],
+  ["Quasars", 28500 * MPC],
 ] as const;
 export const minLog = Math.log10(0.012 * AU),
-  maxLog = Math.log10(4800 * MPC);
+  maxLog = Math.log10(33000 * MPC);
 export function format(ly: number) {
   if (ly < 0.00001) return Math.round(ly * LY).toLocaleString() + " km";
   if (ly < 0.12) return +(ly / AU).toPrecision(3) + " AU";

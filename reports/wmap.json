@@ -1,0 +1,14 @@
+{
+  "url": "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/ilc/wmap_ilc_9yr_v5.fits",
+  "source": "NASA LAMBDA · WMAP Science Team · nine-year internal linear combination DR5",
+  "documentation": "https://lambda.gsfc.nasa.gov/product/wmap/dr5/ilc_map_info.html",
+  "originalSha256": "4501090f824f9140e916339f9e8e490333f6ffe4257a6ee6a02526c8640099a9",
+  "derivedSha256": "e8073f186cb7c7e01386cf804b854f972c6224dfdd38bd9cd833ccb0f0fa353e",
+  "pixels": 3145728,
+  "invalid": 0,
+  "min": -0.45245516300201416,
+  "max": 0.4422299861907959,
+  "units": "thermodynamic mK",
+  "projection": "HEALPix NESTED NSIDE 512 Galactic",
+  "recipe": "Read pinned FITS extension 1 column TEMPERATURE. Preserve float32 values in little-endian order. Missing pixels become NaN."
+}

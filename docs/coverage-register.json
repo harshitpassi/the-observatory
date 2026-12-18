@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "baseline": "26a6667",
+  "scope": "Candidate discovery register. No entry authorizes redistribution or establishes release completeness.",
+  "required_before_activation": [
+    "release_id",
+    "publisher_product_id",
+    "query_or_download",
+    "selection",
+    "footprint_or_validity",
+    "units_and_frame",
+    "rights_review",
+    "citation",
+    "checksum",
+    "quality_tests",
+    "reviewed_utc",
+    "rollback_revision"
+  ],
+  "scales": [
+    {
+      "id": "S1",
+      "name": "Solar system",
+      "baseline_state": "partial",
+      "deliverable": "Geometric states, mapped surfaces, mission observations and small-body orbits",
+      "gate": "Test ephemeris validity, polar masks and camera geometry",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "NASA JPL Horizons",
+          "url": "https://ssd.jpl.nasa.gov/horizons/",
+          "use": "Body-center state vectors"
+        },
+        {
+          "name": "NAIF SPICE",
+          "url": "https://naif.jpl.nasa.gov/naif/",
+          "use": "Kernel coverage, frames, time and instrument geometry"
+        },
+        {
+          "name": "NASA PDS",
+          "url": "https://pds.nasa.gov/",
+          "use": "Mission products, calibration and labels"
+        },
+        {
+          "name": "ESA Planetary Science Archive",
+          "url": "https://archives.esac.esa.int/psa/",
+          "use": "European planetary mission products"
+        },
+        {
+          "name": "JPL Small-Body Database",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+          "use": "Orbital solutions, physical parameters and uncertainty"
+        },
+        {
+          "name": "NASA SPDF",
+          "url": "https://spdf.gsfc.nasa.gov/",
+          "use": "Heliophysics observations and in-situ time series"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "Stars and planetary systems",
+      "baseline_state": "partial",
+      "deliverable": "Release-qualified astrometry, posterior distances, confirmed and candidate planets",
+      "gate": "Retain direction-only records and missing velocities",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "ESA Gaia Archive",
+          "url": "https://gea.esac.esa.int/archive/",
+          "use": "Pilot Gaia DR3, preserve release-qualified identifiers"
+        },
+        {
+          "name": "ESA Hipparcos via CDS",
+          "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239",
+          "use": "Existing bright-star comparison sample"
+        },
+        {
+          "name": "NASA Exoplanet Archive",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/",
+          "use": "Planetary systems, discovery methods and literature"
+        },
+        {
+          "name": "MAST",
+          "url": "https://archive.stsci.edu/",
+          "use": "Kepler and TESS light curves"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "Milky Way",
+      "baseline_state": "illustrative",
+      "deliverable": "Three-dimensional stellar tracers, dust, gas, compact objects and multi-band sky",
+      "gate": "Remove illustrations and retain the measured tracer distribution",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "ESA Gaia Archive",
+          "url": "https://gea.esac.esa.int/archive/",
+          "use": "Astrometry and stellar populations"
+        },
+        {
+          "name": "NASA IRSA",
+          "url": "https://irsa.ipac.caltech.edu/",
+          "use": "2MASS, WISE and other infrared products"
+        },
+        {
+          "name": "NASA HEASARC",
+          "url": "https://heasarc.gsfc.nasa.gov/",
+          "use": "High-energy sources and spectral products"
+        },
+        {
+          "name": "ESA Planck Legacy Archive",
+          "url": "https://pla.esac.esa.int/",
+          "use": "Galactic foreground components"
+        },
+        {
+          "name": "Canadian Astronomy Data Centre",
+          "url": "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/",
+          "use": "Radio survey discovery and spectral cubes"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "Local Group and Local Volume",
+      "baseline_state": "partial",
+      "deliverable": "Distance indicators, candidate memberships, resolved imagery and aliases",
+      "gate": "Reconcile M31 identifiers and retain conflicting distances",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "McConnachie 2012",
+          "url": "https://arxiv.org/abs/1204.1562",
+          "use": "Nearby galaxy baseline and selection"
+        },
+        {
+          "name": "CDS VizieR",
+          "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/144/4",
+          "use": "Reproduce existing nearby catalog"
+        },
+        {
+          "name": "NASA NED",
+          "url": "https://ned.ipac.caltech.edu/",
+          "use": "Aliases, redshift-independent distances and references"
+        },
+        {
+          "name": "MAST",
+          "url": "https://archive.stsci.edu/",
+          "use": "Hubble and JWST resolved fields"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "Large-scale structure",
+      "baseline_state": "partial",
+      "deliverable": "Galaxy surveys, selection functions, density fields, flow basins and void fits",
+      "gate": "Reject spurious voids caused by masks",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "2MRS via CDS",
+          "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJS/199/26",
+          "use": "Current local redshift sample"
+        },
+        {
+          "name": "2dFGRS via CDS",
+          "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/250",
+          "use": "Existing deeper survey strips"
+        },
+        {
+          "name": "DESI DR1",
+          "url": "https://data.desi.lbl.gov/doc/releases/dr1/",
+          "use": "Spectra, redshifts and large-scale structure products"
+        },
+        {
+          "name": "SDSS",
+          "url": "https://www.sdss.org/",
+          "use": "Release-specific spectra, target selection and masks"
+        },
+        {
+          "name": "Tully et al. 2014",
+          "url": "https://arxiv.org/abs/1409.0880",
+          "use": "Laniakea velocity-basin definition"
+        },
+        {
+          "name": "Proust et al.",
+          "url": "https://arxiv.org/abs/astro-ph/0509903",
+          "use": "Shapley survey and cluster locations"
+        },
+        {
+          "name": "Kirshner et al. 1987",
+          "url": "https://articles.adsabs.harvard.edu/pdf/1987ApJ...314..493K",
+          "use": "Historical Boötes fit"
+        },
+        {
+          "name": "Szapudi et al.",
+          "url": "https://arxiv.org/abs/1405.1566",
+          "use": "Eridanus spherical approximation"
+        },
+        {
+          "name": "DES follow-up",
+          "url": "https://academic.oup.com/mnras/article/510/1/216/6468992",
+          "use": "Alternate Eridanus profile and limitations"
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "Deep fields and cosmic evolution",
+      "baseline_state": "planned",
+      "deliverable": "Past light cone, spectroscopic anchors, redshift probability distributions and lens systems",
+      "gate": "Preserve pencil-beam boundaries and repeat-image associations",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "MAST",
+          "url": "https://archive.stsci.edu/",
+          "use": "Hubble and JWST images, spectra and calibration"
+        },
+        {
+          "name": "ESA Euclid Q1",
+          "url": "https://euclid.esac.esa.int/dr/q1/expsup/master.html",
+          "use": "Use actual release footprints and quality documentation"
+        },
+        {
+          "name": "DESI DR1",
+          "url": "https://data.desi.lbl.gov/doc/releases/dr1/",
+          "use": "Spectroscopic comparisons"
+        },
+        {
+          "name": "Planck 2018 VI",
+          "url": "https://arxiv.org/abs/1807.06209",
+          "use": "Cosmological parameter reference"
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "name": "Microwave sky and horizon",
+      "baseline_state": "planned",
+      "deliverable": "Calibrated microwave maps, uncertainty masks and model-dependent horizons",
+      "gate": "Check original map pixels, masks, power and distance definitions",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "ESA Planck Legacy Archive",
+          "url": "https://pla.esac.esa.int/",
+          "use": "Frequency and component maps, masks and beams"
+        },
+        {
+          "name": "NASA LAMBDA",
+          "url": "https://lambda.gsfc.nasa.gov/",
+          "use": "WMAP, background data products and comparisons"
+        },
+        {
+          "name": "ESA Planck science",
+          "url": "https://www.esa.int/ga/articles/about-us/directorates/science/planck/planck-and-the-cosmic-microwave-background",
+          "use": "Last scattering and observational limits"
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "name": "Time-domain and multi-messenger astronomy",
+      "baseline_state": "planned",
+      "deliverable": "Events, sky probability maps, light curves and revised associations",
+      "gate": "Replay an event revision and retain a retraction",
+      "accepted": false,
+      "sources": [
+        {
+          "name": "NASA GCN",
+          "url": "https://gcn.nasa.gov/",
+          "use": "Transient and multi-messenger notices"
+        },
+        {
+          "name": "NASA HEASARC",
+          "url": "https://heasarc.gsfc.nasa.gov/",
+          "use": "High-energy observations"
+        },
+        {
+          "name": "GWOSC",
+          "url": "https://gwosc.org/about/",
+          "use": "Released gravitational-wave strain and event products"
+        },
+        {
+          "name": "IceCube",
+          "url": "https://icecube.wisc.edu/science/data-releases/",
+          "use": "Released neutrino events and response documentation"
+        }
+      ]
+    }
+  ]
+}

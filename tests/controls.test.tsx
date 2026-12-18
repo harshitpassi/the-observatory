@@ -89,6 +89,16 @@ test("cosmic atlas supports scale presets, depth slicing, search, and return", a
   render(<App />);
   fireEvent.click(screen.getByText("Cosmic atlas ↗"));
   await screen.findByText("Andromeda");
+  expect(screen.getByRole("heading", { name: "Cosmic web" })).toBeTruthy();
+  fireEvent.click(screen.getByText("Quasars"));
+  const scale = screen.getByLabelText("Atlas scale") as HTMLInputElement;
+  expect(+scale.value).toBeGreaterThan(10.9);
+  fireEvent.click(screen.getByText("Microwave sky"));
+  expect(
+    screen.getByRole("heading", { name: "The oldest light we can see" }),
+  ).toBeTruthy();
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.getByRole("heading", { name: "Distant quasars" })).toBeTruthy();
   fireEvent.click(screen.getByText("Supervoids"));
   fireEvent.click(screen.getByText("Eridanus supervoid"));
   expect(screen.getByRole("heading", { name: "Eridanus" })).toBeTruthy();

@@ -1,3 +1,6 @@
+import { loadQuasars, positions, distanceAt } from "./quasars";
+import { Microwave } from "../sky/Microwave";
+import { useSurvey } from "./useSurvey";
 import { Collection, targetNames } from "../ui/Collection";
 import planetFrames from "../../data/curated/planets.json";
 import React, { useEffect, useRef, useState, useMemo } from "react";
@@ -15,19 +18,24 @@ import {
 } from "./space";
 import { pickSurvey, draw, buildLayers, type Hit, type Camera } from "./draw";
 import { clamp } from "../tours/chapter";
-import epoch from "../../data/curated/chapter.json";
+import { useMotion } from "./Motion";
+import { jupiter } from "./space";
 import "./atlas.css";
-const start = Math.log10(0.035 * AU);
+const start = Math.log10(850 * MPC);
 const first: Camera = {
   log: start,
   center: centerFor(start),
   yaw: 0.55,
   tilt: 0.87,
   slab: 1.35,
-  selected: "Europa",
+  selected: "",
 };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sources = [
+  [
+    "SDSS DR16Q · Lyke et al. 2020",
+    "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/289",
+  ],
   ["2dFGRS · survey team", "https://cdsarc.cds.unistra.fr/viz-bin/cat/VII/250"],
   ["Hipparcos · ESA 1997", "https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239"],
   [
@@ -48,15 +56,64 @@ const sources = [
   ],
 ];
 export function Atlas({ exit }: { exit: () => void }) {
+  const [sky, showSky] = useState(false);
   const [album, showAlbum] = useState("");
   const [point, inspect] = useState<Mark | null>(null);
-  const [data, load] = useState<Catalog | null>(null),
+  const [catalog, load] = useState<Catalog | null>(null),
+    [indexed, indexMode] = useState(true),
     [error, fail] = useState(false),
     [cam, set] = useState(first),
     [query, search] = useState(""),
     [open, toggle] = useState(false),
     [notes, explain] = useState(false);
-  const base = useMemo(() => buildLayers(data), [data]);
+  const local = 10 ** cam.log < 1000 * AU;
+  const motion = useMotion(local && !album && !sky);
+  const followed = motion.marks.find((m) => m.name === cam.selected);
+  const jp = motion.marks.find((m) => m.name === "Jupiter")!.pos;
+  const drawCam = local
+    ? {
+        ...cam,
+        center: followed
+          ? followed.pos
+          : cam.selected
+            ? cam.center
+            : jp
+                .clone()
+                .multiplyScalar(centerFor(cam.log).length() / jupiter.length()),
+      }
+    : cam;
+  const { data, galaxies, status } = useSurvey(catalog, cam);
+  const distant = 10 ** cam.log > 4800 * MPC;
+  const [qs, setQs] = useState<ReturnType<typeof positions>>(),
+    [minZ, filterZ] = useState(3),
+    [missing, setMissing] = useState(false);
+  useEffect(() => {
+    if (!distant || qs) return;
+    const controller = new AbortController();
+    setMissing(false);
+    loadQuasars(controller.signal)
+      .then((rows) => {
+        if (!controller.signal.aborted) setQs(rows);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMissing(true);
+      });
+    return () => controller.abort();
+  }, [distant, qs]);
+  const quasars = useMemo(
+    () => qs?.filter((q) => q.z >= minZ) ?? [],
+    [qs, minZ],
+  );
+  const fixed = useMemo(() => buildLayers(catalog), [catalog]);
+  const base = useMemo(
+    () => ({
+      ...fixed,
+      galaxies,
+      quasars,
+      marks: [...motion.marks, ...fixed.marks.slice(motion.marks.length)],
+    }),
+    [fixed, galaxies, motion.marks, quasars],
+  );
   const layers = useMemo(
       () => (point ? { ...base, marks: [point, ...base.marks] } : base),
       [base, point],
@@ -71,7 +128,9 @@ export function Atlas({ exit }: { exit: () => void }) {
   const stop = () => cancelAnimationFrame(frame.current);
   useEffect(() => {
     const abort = new AbortController();
-    fetch("/cache/atlas.json", { signal: abort.signal })
+    fetch(indexed ? "/cache/spatial.json" : "/cache/atlas.json", {
+      signal: abort.signal,
+    })
       .then((r) => r.json())
       .then((x: Catalog) => {
         if (
@@ -81,20 +140,26 @@ export function Atlas({ exit }: { exit: () => void }) {
           !x.galaxies?.data?.length
         )
           throw Error();
-        load(x);
+        if (!abort.signal.aborted) {
+          load(x);
+          fail(false);
+        }
       })
       .catch(() => {
-        if (!abort.signal.aborted) fail(true);
+        if (!abort.signal.aborted) {
+          if (indexed) indexMode(false);
+          else fail(true);
+        }
       });
     return () => {
       abort.abort();
       stop();
     };
-  }, []);
+  }, [indexed]);
   useEffect(() => {
     const redraw = () => {
       if (ref.current && !document.hidden)
-        hits.current = draw(ref.current, cam, layers);
+        hits.current = draw(ref.current, drawCam, layers);
     };
     redraw();
     window.addEventListener("resize", redraw);
@@ -172,6 +237,10 @@ export function Atlas({ exit }: { exit: () => void }) {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (sky) {
+        if (e.key === "Escape") showSky(false);
+        return;
+      }
       if (album) {
         if (e.key === "Escape") showAlbum("");
         return;
@@ -202,8 +271,9 @@ export function Atlas({ exit }: { exit: () => void }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const region =
-    width < 1000 * AU
+  const region = distant
+    ? "Distant quasars"
+    : width < 1000 * AU
       ? "Solar system"
       : width < 3
         ? "Oort Cloud"
@@ -216,9 +286,16 @@ export function Atlas({ exit }: { exit: () => void }) {
               : width < 500 * MPC
                 ? "Nearby universe"
                 : "Cosmic web";
-  const description =
-    width < 1000 * AU
-      ? "JPL Horizons · " + epoch.utc.slice(0, 10) + " · enlarged markers"
+  const description = distant
+    ? missing
+      ? "Run npm run data:quasars to restore this catalog"
+      : qs
+        ? "DR16Q · " +
+          quasars.length.toLocaleString("en-US") +
+          " quasars · survey gaps and redshift cuts shape this view"
+        : "Loading SDSS DR16Q…"
+    : width < 1000 * AU
+      ? "JPL Horizons · " + motion.date + " · enlarged markers"
       : width < 3
         ? "Hypothetical reservoir · illustrative distance limits"
         : width < 2200
@@ -248,271 +325,338 @@ export function Atlas({ exit }: { exit: () => void }) {
   );
   return (
     <div className="atlas">
-      {album && (
-        <Collection initialTarget={album} onClose={() => showAlbum("")} />
-      )}
-      <canvas
-        ref={ref}
-        role="img"
-        aria-label={
-          region +
-          ", " +
-          format(width) +
-          " across. Drag to rotate, scroll to zoom."
-        }
-        onWheel={(e) => {
-          if (!e.ctrlKey && !e.metaKey)
-            zoom(clamp(e.deltaY * 0.0014, -0.38, 0.38));
-        }}
-        onPointerDown={(e) => {
-          stop();
-          e.currentTarget.setPointerCapture(e.pointerId);
-          pointer.current = { x: e.clientX, y: e.clientY, moved: false };
-        }}
-        onPointerMove={(e) => {
-          const p = pointer.current;
-          if (!p) return;
-          if (Math.hypot(p.x - e.clientX, p.y - e.clientY) > 3) p.moved = true;
-          if (!p.moved) return;
-          set((a) => ({
-            ...a,
-            yaw: a.yaw - e.movementX * 0.005,
-            tilt: clamp(a.tilt + e.movementY * 0.005, -1.56, 1.56),
-          }));
-        }}
-        onPointerCancel={() => (pointer.current = null)}
-        onPointerUp={(e) => {
-          if (pointer.current && !pointer.current.moved) {
-            const hit = hits.current.find(
-              (h) => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 13,
-            );
-            if (hit) go(hit.mark);
-            else if (data) {
-              const sampled = pickSurvey(
-                base,
-                data,
-                cam,
-                e.currentTarget.clientWidth,
-                e.currentTarget.clientHeight,
-                e.clientX,
-                e.clientY,
+      {sky && <Microwave close={() => showSky(false)} />}
+      <div className="atlasWorld" inert={sky}>
+        {album && (
+          <Collection initialTarget={album} onClose={() => showAlbum("")} />
+        )}
+        <canvas
+          ref={ref}
+          role="img"
+          aria-label={
+            region +
+            ", " +
+            format(width) +
+            " across. Drag to rotate, scroll to zoom."
+          }
+          onWheel={(e) => {
+            if (!e.ctrlKey && !e.metaKey)
+              zoom(clamp(e.deltaY * 0.0014, -0.38, 0.38));
+          }}
+          onPointerDown={(e) => {
+            stop();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            pointer.current = { x: e.clientX, y: e.clientY, moved: false };
+          }}
+          onPointerMove={(e) => {
+            const p = pointer.current;
+            if (!p) return;
+            if (Math.hypot(p.x - e.clientX, p.y - e.clientY) > 3)
+              p.moved = true;
+            if (!p.moved) return;
+            set((a) => ({
+              ...a,
+              yaw: a.yaw - e.movementX * 0.005,
+              tilt: clamp(a.tilt + e.movementY * 0.005, -1.56, 1.56),
+            }));
+          }}
+          onPointerCancel={() => (pointer.current = null)}
+          onPointerUp={(e) => {
+            if (pointer.current && !pointer.current.moved) {
+              const hit = hits.current.find(
+                (h) => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 13,
               );
-              if (sampled) {
-                inspect(sampled);
-                set((a) => ({ ...a, selected: sampled.name }));
+              if (hit) go(hit.mark);
+              else if (data) {
+                const sampled = pickSurvey(
+                  base,
+                  data,
+                  cam,
+                  e.currentTarget.clientWidth,
+                  e.currentTarget.clientHeight,
+                  e.clientX,
+                  e.clientY,
+                );
+                if (sampled) {
+                  inspect(sampled);
+                  set((a) => ({ ...a, selected: sampled.name }));
+                }
               }
             }
-          }
-          pointer.current = null;
-        }}
-      />
-      <div className="atlasTop">
-        <div>
-          <small>THE OBSERVATORY &nbsp; / &nbsp; ATLAS</small>
-          <h1>{label}</h1>
-          <p>{description}</p>
-        </div>
-        <div className="atlasTools">
-          <button
-            onClick={() => {
-              toggle(!open);
-              explain(false);
-              requestAnimationFrame(() => input.current?.focus());
-            }}
-          >
-            Search /
-          </button>
-          <button
-            onClick={() => {
-              explain(!notes);
-              toggle(false);
-            }}
-          >
-            Data & limits
-          </button>
-          <button onClick={exit}>← Journey</button>
-        </div>
-      </div>
-      {open && (
-        <div className="atlasPanel">
-          <input
-            type="search"
-            aria-label="Search destinations"
-            ref={input}
-            placeholder="Galaxy, planet, void…"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && match.length) go(match[0]);
-            }}
-          />
-          {match.length ? (
-            match.map((m) => (
-              <button key={m.name} onClick={() => go(m)}>
-                {m.name}
-                <small>{m.kind}</small>
-              </button>
-            ))
-          ) : (
-            <p>No catalog match</p>
-          )}
-        </div>
-      )}
-      {notes && (
-        <div className="atlasPanel">
-          <h2>How to read this map</h2>
-          <p>
-            Positions are projected orthographically. The bar measures a
-            transverse span. Marker sizes and brightness aid visibility. Drag to
-            rotate. Select a dot, search by name or choose a scale below.
-          </p>
-          <p>
-            The solar snapshot is geometric. Star distances invert measured
-            parallaxes without propagating motion. The Milky Way disk is an
-            illustration. Nearby galaxy distances come from a separate catalog.
-          </p>
-          <p>
-            Amber and pale points show 2MRS galaxies with cz ≥ 1,000 km/s. Blue
-            wedges show 2dFGRS best spectra at redshifts 0.08–0.30 with quality
-            ≥ 3. The surveys can overlap. Each point is a catalog entry, not a
-            unique galaxy count. Distances assume flat ΛCDM, H₀ = 70 km/s/Mpc,
-            Ωₘ = 0.3. Local motions distort positions. Selection, dust and
-            survey depth create gaps. These gaps alone do not establish voids.
-          </p>
-          <p>
-            Dashed blue circles show projections of approximate spherical fits.
-            Superclusters are marked by reference locations. No exact edges are
-            implied.
-          </p>
-          {sources.map(([name, url]) => (
-            <p key={name}>
-              <a href={url} target="_blank" rel="noreferrer">
-                {name} ↗
-              </a>
-            </p>
-          ))}
-          <button onClick={() => explain(false)}>Close</button>
-        </div>
-      )}
-      <div className="atlasInfo">
-        {error ? (
-          <p>
-            Local surveys missing. Run npm run data:atlas and reopen the atlas.
-          </p>
-        ) : !data ? (
-          <p>Loading local surveys…</p>
-        ) : null}
-        {selected && (
-          <>
-            <small>{selected.kind}</small>
-            {albumId && (
-              <button
-                className="album"
-                onClick={() => showAlbum(String(albumId))}
-              >
-                View {selected.name} imagery ↗
-              </button>
+            pointer.current = null;
+          }}
+        />
+        <div className="atlasTop">
+          <div>
+            <small>THE OBSERVATORY &nbsp; / &nbsp; ATLAS</small>
+            <h1>{label}</h1>
+            <p>{description}</p>
+            {distant && qs && (
+              <div className="redshift">
+                <label>
+                  Minimum redshift{" "}
+                  <input
+                    type="range"
+                    min="3"
+                    max="6.9"
+                    step="0.1"
+                    value={minZ}
+                    onChange={(e) => {
+                      filterZ(+e.target.value);
+                      inspect(null);
+                      set((a) => ({ ...a, selected: "" }));
+                    }}
+                  />{" "}
+                  {minZ.toFixed(1)}
+                </label>
+                <p>
+                  At least {distanceAt(minZ).gyr.toFixed(2)} billion years ago
+                </p>
+                <p>
+                  <span style={{ color: "#c5acff" }}>● 3 ≤ z &lt; 4</span>　
+                  <span style={{ color: "#ff927b" }}>● 4 ≤ z &lt; 5</span>　
+                  <span style={{ color: "#ffe5a2" }}>● z ≥ 5</span>
+                </p>
+              </div>
             )}
+            {!distant && width > 7e6 && data && <p>2MRS · {status}</p>}
+          </div>
+          <div className="atlasTools">
+            {local && motion.controls}
+            <button
+              onClick={() => {
+                toggle(!open);
+                explain(false);
+                requestAnimationFrame(() => input.current?.focus());
+              }}
+            >
+              Search /
+            </button>
+            <button
+              onClick={() => {
+                explain(!notes);
+                toggle(false);
+              }}
+            >
+              Data & limits
+            </button>
+            <button onClick={exit}>← Journey</button>
+          </div>
+        </div>
+        {open && (
+          <div className="atlasPanel">
+            <input
+              type="search"
+              aria-label="Search destinations"
+              ref={input}
+              placeholder="Galaxy, planet, void…"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && match.length) go(match[0]);
+              }}
+            />
+            {match.length ? (
+              match.map((m) => (
+                <button key={m.name} onClick={() => go(m)}>
+                  {m.name}
+                  <small>{m.kind}</small>
+                </button>
+              ))
+            ) : (
+              <p>No catalog match</p>
+            )}
+          </div>
+        )}
+        {notes && (
+          <div className="atlasPanel">
+            <h2>How to read this map</h2>
+            <button onClick={() => indexMode(!indexed)}>
+              {indexed ? "Use original catalog" : "Use spatial tiles"}
+            </button>
             <p>
-              {selected.note}{" "}
-              <a href={selected.url} target="_blank" rel="noreferrer">
-                Source ↗
-              </a>
+              SDSS DR16Q uses catalog redshifts from 3 to 7 with no extra
+              quality cuts. The hollow center comes from the redshift selection.
+              Lookback time and comoving distance assume flat ΛCDM with H₀ = 70
+              km/s/Mpc and Ωₘ = 0.3. The microwave map shows directions on our
+              sky.
             </p>
-          </>
+            <p>
+              The 2MRS preview samples every sixteenth row in spatial order.
+              After movement stops, visible regions load at full detail. Tile
+              counts include off-screen rows. A validated angular completeness
+              mask is still pending.
+            </p>
+            <p>
+              Positions are projected orthographically. The bar measures a
+              transverse span. Marker sizes and brightness aid visibility. Drag
+              to rotate. Select a dot, search by name or choose a scale below.
+            </p>
+            <p>
+              The solar snapshot is geometric. Star distances invert measured
+              parallaxes without propagating motion. The Milky Way disk is an
+              illustration. Nearby galaxy distances come from a separate
+              catalog.
+            </p>
+            <p>
+              Amber and pale points show 2MRS galaxies with cz ≥ 1,000 km/s.
+              Blue wedges show 2dFGRS best spectra at redshifts 0.08–0.30 with
+              quality ≥ 3. The surveys can overlap. Each point is a catalog
+              entry, not a unique galaxy count. Distances assume flat ΛCDM, H₀ =
+              70 km/s/Mpc, Ωₘ = 0.3. Local motions distort positions. Selection,
+              dust and survey depth create gaps. These gaps alone do not
+              establish voids.
+            </p>
+            <p>
+              Dashed blue circles show projections of approximate spherical
+              fits. Superclusters are marked by reference locations. No exact
+              edges are implied.
+            </p>
+            {sources.map(([name, url]) => (
+              <p key={name}>
+                <a href={url} target="_blank" rel="noreferrer">
+                  {name} ↗
+                </a>
+              </p>
+            ))}
+            <button onClick={() => explain(false)}>Close</button>
+          </div>
         )}
-        {!selected && width > 1.6e7 && (
-          <p>
-            Select a galaxy to inspect its redshift. Change the depth to isolate
-            a slice.
-          </p>
-        )}
-        {!selected && width <= 1.6e7 && (
-          <p>
-            Drag to rotate · Scroll to change scale · Select a point to visit
-          </p>
-        )}
-      </div>
-      <div className="atlasScale">
-        <div>{format(width * 0.12)}</div>
-        <div className="scaleLine" />
-      </div>
-      <div className="atlasBar">
-        <div className="atlasRow">
-          <button aria-label="Zoom in" onClick={() => zoom(-0.25)}>
-            +
-          </button>
-          <span>{format(width)} across</span>
-          <button aria-label="Zoom out" onClick={() => zoom(0.25)}>
-            −
-          </button>
-          <input
-            aria-label="Atlas scale"
-            type="range"
-            min={minLog}
-            max={maxLog}
-            step=".001"
-            value={cam.log}
-            onChange={(e) => {
-              stop();
-              const log = +e.target.value;
-              set({ ...cam, log, selected: "", center: centerFor(log) });
-            }}
-          />
-          {width > 7e6 && (
-            <label>
-              Depth{" "}
-              <input
-                aria-label="Slice depth"
-                type="range"
-                min=".03"
-                max="2"
-                step=".01"
-                value={cam.slab}
-                onChange={(e) => {
-                  stop();
-                  set({ ...cam, slab: +e.target.value });
-                }}
-              />
-              {format(width * cam.slab)}
-            </label>
+        <div className="atlasInfo">
+          {error ? (
+            <p>
+              Local surveys missing. Run npm run data:atlas and reopen the
+              atlas.
+            </p>
+          ) : !data ? (
+            <p>Loading local surveys…</p>
+          ) : null}
+          {selected && (
+            <>
+              <small>{selected.kind}</small>
+              {albumId && (
+                <button
+                  className="album"
+                  onClick={() => showAlbum(String(albumId))}
+                >
+                  View {selected.name} imagery ↗
+                </button>
+              )}
+              <p>
+                {selected.note}{" "}
+                <a href={selected.url} target="_blank" rel="noreferrer">
+                  Source ↗
+                </a>
+              </p>
+            </>
+          )}
+          {!selected && distant && (
+            <p>
+              Select a quasar for its redshift, lookback time and comoving
+              distance. The central gap comes from the redshift cut.
+            </p>
+          )}
+          {!selected && !distant && width > 1.6e7 && (
+            <p>
+              Select a galaxy to inspect its redshift. Change the depth to
+              isolate a slice.
+            </p>
+          )}
+          {!selected && width <= 1.6e7 && (
+            <p>
+              Drag to rotate · Scroll to change scale · Select a point to visit
+            </p>
           )}
         </div>
-        <nav>
-          {stops.map(([name, size]) => (
-            <button
-              className={
-                Math.abs(Math.log10(size) - cam.log) < 0.08 ? "active" : ""
-              }
-              key={name}
-              onClick={() => fly(Math.log10(size))}
-            >
-              {name}
+        <div className="atlasScale">
+          <div>{format(width * 0.12)}</div>
+          <div className="scaleLine" />
+        </div>
+        <div className="atlasBar">
+          <div className="atlasRow">
+            <button aria-label="Zoom in" onClick={() => zoom(-0.25)}>
+              +
             </button>
-          ))}
-        </nav>
-        <nav className="deep">
-          <small>VISIT</small>
-          {layers.marks
-            .filter((m) =>
-              [
-                "Andromeda",
-                "Laniakea",
-                "Shapley",
-                "Boötes Void",
-                "Eridanus",
-              ].includes(m.name),
-            )
-            .map((m) => (
-              <button key={m.name} onClick={() => go(m)}>
-                {m.name === "Eridanus"
-                  ? "Eridanus supervoid"
-                  : m.name === "Shapley"
-                    ? "Shapley supercluster"
-                    : m.name}
+            <span>{format(width)} across</span>
+            <button aria-label="Zoom out" onClick={() => zoom(0.25)}>
+              −
+            </button>
+            <input
+              aria-label="Atlas scale"
+              type="range"
+              min={minLog}
+              max={maxLog}
+              step=".001"
+              value={cam.log}
+              onChange={(e) => {
+                stop();
+                const log = +e.target.value;
+                set({ ...cam, log, selected: "", center: centerFor(log) });
+              }}
+            />
+            {width > 7e6 && (
+              <label>
+                Depth{" "}
+                <input
+                  aria-label="Slice depth"
+                  type="range"
+                  min=".03"
+                  max="2"
+                  step=".01"
+                  value={cam.slab}
+                  onChange={(e) => {
+                    stop();
+                    set({ ...cam, slab: +e.target.value });
+                  }}
+                />
+                {format(width * cam.slab)}
+              </label>
+            )}
+          </div>
+          <nav>
+            {stops.map(([name, size]) => (
+              <button
+                className={
+                  Math.abs(Math.log10(size) - cam.log) < 0.08 ? "active" : ""
+                }
+                key={name}
+                onClick={() => fly(Math.log10(size))}
+              >
+                {name}
               </button>
             ))}
-        </nav>
+          </nav>
+          <nav className="deep">
+            <small>VISIT</small>
+            <button
+              onClick={() => {
+                stop();
+                showSky(true);
+              }}
+            >
+              Microwave sky
+            </button>
+            {layers.marks
+              .filter((m) =>
+                [
+                  "Andromeda",
+                  "Laniakea",
+                  "Shapley",
+                  "Boötes Void",
+                  "Eridanus",
+                ].includes(m.name),
+              )
+              .map((m) => (
+                <button key={m.name} onClick={() => go(m)}>
+                  {m.name === "Eridanus"
+                    ? "Eridanus supervoid"
+                    : m.name === "Shapley"
+                      ? "Shapley supercluster"
+                      : m.name}
+                </button>
+              ))}
+          </nav>
+        </div>
       </div>
     </div>
   );

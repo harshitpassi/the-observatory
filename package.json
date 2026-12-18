@@ -18,10 +18,15 @@
     "ephemeris:build": "node tools/ephemeris/build.mjs && python3 tools/ephemeris/site.py && tsx tools/ephemeris/check.ts",
     "data:maps": "tsx tools/ingest/index.ts maps",
     "inspect:render": "tsx tools/render/inspect.ts",
-    "data:atlas": "node tools/atlas/catalog.mjs",
+    "data:atlas": "node tools/atlas/catalog.mjs && npm run atlas:index",
     "atlas:solar": "node tools/atlas/solar.mjs",
     "inspect:atlas": "tsx tools/atlas/inspect.ts",
-    "data:planets": "tsx tools/ingest/index.ts planets"
+    "data:planets": "tsx tools/ingest/index.ts planets",
+    "atlas:index": "node --import tsx tools/atlas/index.ts",
+    "ephemeris:month": "node --import tsx tools/ephemeris/month.ts",
+    "test:watch": "node tools/watch-browser.mjs",
+    "data:sky": "node tools/atlas/wmap.mjs",
+    "data:quasars": "node tools/atlas/quasars.mjs"
   },
   "keywords": [],
   "author": "",

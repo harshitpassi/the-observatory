@@ -13,6 +13,7 @@ const types = {
   ".png": "image/png",
   ".json": "application/json",
   ".tif": "image/tiff",
+  ".bin": "application/octet-stream",
 };
 let syncing;
 const server = http.createServer(async (req, res) => {
@@ -60,9 +61,10 @@ const server = http.createServer(async (req, res) => {
   if (!["GET", "HEAD"].includes(req.method)) return finish(405, "Read only");
   let file;
   if (name === "/") file = "dist/index.html";
+  else if (name === "/cache/wmap.bin") file = "public/cache/wmap.bin";
   else if (/^\/assets\/[\w.-]+\.(js|css)$/.test(name)) file = "dist" + name;
   else if (
-    /^\/cache\/(?:[a-f0-9]{64}\.(?:png|jpg)|(?:maps|frames|health|atlas)\.json)$/.test(
+    /^\/cache\/(?:[a-f0-9]{64}\.(?:png|jpg)|(?:maps|frames|health|atlas|quasars|month|spatial|spatial\/[a-f0-9]{64})\.json)$/.test(
       name,
     )
   )
