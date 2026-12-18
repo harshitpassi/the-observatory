@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
     "Content-Length": fs.statSync(file).size,
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy":
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'",
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'",
   });
   if (req.method === "HEAD") return res.end();
   fs.createReadStream(file)

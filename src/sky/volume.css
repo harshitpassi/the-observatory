@@ -1,0 +1,177 @@
+.volumeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(405px, 1fr);
+  gap: 3vw;
+  max-width: 1590px;
+  margin: 12px auto 0;
+  align-items: start;
+}
+.volumeScene {
+  position: sticky;
+  top: 0;
+  text-align: center;
+}
+.horizon .volumeScene canvas {
+  position: static;
+  display: block;
+  inset: auto;
+  width: min(100%, 75vh);
+  height: auto;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+  margin: auto;
+}
+.volumeScene canvas:focus-visible {
+  outline: 1px solid #9cd2cf;
+}
+.volumeInfo {
+  max-width: 670px;
+  min-width: 0;
+}
+.volumeInfo h2 {
+  font:
+    clamp(26px, 2.5vw, 39px) Georgia,
+    serif;
+  color: #fff1d5;
+  margin: 7px 0 13px;
+}
+.volumeInfo small {
+  letter-spacing: 0.1em;
+  color: #acc5d7;
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.volumeTools,
+.volumeInfo label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.volumeScene .volumeTools {
+  justify-content: center;
+}
+.volumeInfo label {
+  margin: 12px 0;
+  color: #c2d3dd;
+  font: 13px system-ui;
+}
+.volumeInfo output {
+  min-width: 82px;
+  text-align: right;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.volumeInfo input,
+.volumeInfo select {
+  flex: 1;
+  min-width: 75px;
+  color-scheme: dark;
+  accent-color: #79dbce;
+}
+.volumeGrid button,
+.volumeGrid select {
+  font: 13px system-ui;
+  color: #c7d8e9;
+  border-radius: 7px;
+  border: 1px solid #324357;
+  background: #0f1925;
+  padding: 8px 11px;
+}
+.volumeGrid button[aria-pressed="true"] {
+  background: #173035;
+  border-color: #538986;
+  color: #a8f6e6;
+}
+.volumeLayers {
+  border-block: 1px solid #233643;
+  margin: 15px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 14px 0;
+}
+.volumeLayers button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.volumeLayers button[aria-pressed="true"] {
+  background: #101e2a;
+  border-color: #334b5d;
+  color: #e0f1f7;
+}
+.volumeLayers button[aria-pressed="false"] {
+  opacity: 0.57;
+}
+.volumeLayers i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.volumeLayers span {
+  margin-left: auto;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.volumeGrid .volumeRead {
+  margin: 13px 0;
+  background: #111c28;
+  border: 1px solid #354659;
+  border-radius: 10px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.volumeGrid .volumeRead strong {
+  color: #ffd891;
+  font:
+    20px Georgia,
+    serif;
+}
+.volumeGrid summary,
+.volumeGrid a {
+  cursor: pointer;
+  color: #91dfd3;
+}
+.volumeGrid details {
+  margin: 16px 0;
+}
+@media (max-width: 960px) {
+  .volumeGrid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .volumeScene {
+    position: static;
+    width: 100%;
+  }
+  .volumeInfo {
+    width: 100%;
+  }
+  .horizon .volumeScene canvas {
+    width: min(100%, 56vh);
+  }
+}
+@media (max-width: 520px) {
+  .volumeLayers button {
+    padding: 8px 5px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .volumeLayers span {
+    font-size: 10px;
+  }
+  .volumeGrid select {
+    max-width: 66%;
+  }
+  .volumeGrid .volumeTools button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+}

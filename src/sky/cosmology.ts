@@ -61,3 +61,19 @@ export function surveyRadius(z: number) {
   const i = Math.min(6999, Math.floor(z * 1000));
   return grid[i] + (grid[i + 1] - grid[i]) * (z * 1000 - i);
 }
+
+// Invert distance in log(1+z) only where the microwave sky is transparent.
+export function emissionAtRadius(radius: number) {
+  if (!Number.isFinite(radius) || radius < 0)
+    throw RangeError("Invalid distance");
+  if (radius > cmb.comoving) return null;
+  let lo = 0,
+    hi = Math.log1p(lastScattering);
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (epoch(Math.expm1(mid)).comoving < radius) lo = mid;
+    else hi = mid;
+  }
+  const z = radius === 0 ? 0 : Math.expm1(hi);
+  return { z, ...epoch(z) };
+}

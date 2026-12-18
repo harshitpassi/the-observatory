@@ -124,7 +124,8 @@ export function Atlas({ exit }: { exit: () => void }) {
   const [lens, showLens] = useState(false);
   const [field, showField] = useState(false),
     [fieldSource, traceField] = useState<{ name: string; z: number }>();
-  const [horizon, showHorizon] = useState(false);
+  const [horizon, changeHorizon] = useState<boolean | "volume">(false);
+  const showHorizon = (active: boolean) => changeHorizon(active);
   const [album, showAlbum] = useState("");
   const [point, inspect] = useState<Mark | null>(null);
   const [catalog, load] = useState<Catalog | null>(null),
@@ -528,12 +529,12 @@ export function Atlas({ exit }: { exit: () => void }) {
       {sky && (
         <Microwave
           cold={sky === "cold"}
-          fromHorizon={horizon}
+          fromHorizon={!!horizon}
           close={() => showSky(false)}
         />
       )}
       {lens && (
-        <div inert={horizon}>
+        <div inert={!!horizon}>
           <Lens
             close={() => showLens(false)}
             trace={(source) => {
@@ -544,7 +545,7 @@ export function Atlas({ exit }: { exit: () => void }) {
         </div>
       )}
       {field && (
-        <div inert={horizon}>
+        <div inert={!!horizon}>
           <Field
             close={() => showField(false)}
             trace={(source) => {
@@ -557,6 +558,7 @@ export function Atlas({ exit }: { exit: () => void }) {
       {horizon && (
         <div inert={!!sky}>
           <Horizon
+            startVolume={horizon === "volume"}
             fromField={field}
             fromLens={lens}
             rows={qs}
@@ -576,7 +578,7 @@ export function Atlas({ exit }: { exit: () => void }) {
       <div
         className="atlasWorld"
         inert={
-          lens || desOpen || !!clusterId || !!sky || horizon || field || voids
+          lens || desOpen || !!clusterId || !!sky || !!horizon || field || voids
         }
       >
         {album && (
@@ -1085,6 +1087,14 @@ export function Atlas({ exit }: { exit: () => void }) {
               }}
             >
               Observable universe
+            </button>
+            <button
+              onClick={() => {
+                stop();
+                changeHorizon("volume");
+              }}
+            >
+              Universe in 3D
             </button>
             <button
               onClick={() => {

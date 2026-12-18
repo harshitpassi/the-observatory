@@ -1,3 +1,4 @@
+import { SurveyVolume } from "./SurveyVolume";
 import { Timeline } from "./Timeline";
 import { useState, useRef, useEffect, useMemo } from "react";
 import type { positions } from "../atlas/quasars";
@@ -49,6 +50,7 @@ export function Horizon({
   close,
   fromField,
   fromLens,
+  startVolume,
   openSky,
   source,
   rows,
@@ -57,11 +59,15 @@ export function Horizon({
   close: () => void;
   fromField?: boolean;
   fromLens?: boolean;
+  startVolume?: boolean;
   openSky: () => void;
   rows?: ReturnType<typeof positions>;
   missing: boolean;
   source?: { name: string; z: number };
 }) {
+  const [volume, setVolume] = useState(!!startVolume),
+    [visited, visit] = useState(!!startVolume),
+    [target, setTarget] = useState<{ name: string; z: number }>();
   const [history, showTime] = useState(false);
   const [z, set] = useState(source?.z ?? 3);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -96,7 +102,7 @@ export function Horizon({
       const size = q.z >= 5 ? 2 : q.z >= 4 ? 1.25 : 0.75;
       ctx.fillRect(x - size / 2, y - size / 2, size, size);
     }
-  }, [points, show, history]);
+  }, [points, show, history, volume]);
   const model = epoch(z),
     radius = r(model.comoving);
   return (
@@ -112,10 +118,32 @@ export function Horizon({
           <h1>How far can we see?</h1>
         </div>
         <div className="viewTabs">
-          <button aria-pressed={!history} onClick={() => showTime(false)}>
+          <button
+            aria-pressed={!history && !volume}
+            onClick={() => {
+              setVolume(false);
+              showTime(false);
+            }}
+          >
             Horizon map
           </button>
-          <button aria-pressed={history} onClick={() => showTime(true)}>
+          <button
+            aria-pressed={volume}
+            onClick={() => {
+              visit(true);
+              setVolume(true);
+              showTime(false);
+            }}
+          >
+            3D surveys
+          </button>
+          <button
+            aria-pressed={history}
+            onClick={() => {
+              setVolume(false);
+              showTime(true);
+            }}
+          >
             Cosmic timeline
           </button>
           <button autoFocus onClick={close}>
@@ -128,8 +156,23 @@ export function Horizon({
           </button>
         </div>
       </header>
-      {history ? (
-        <Timeline source={source} z={z} select={set} sky={openSky} />
+      {visited && (
+        <div hidden={!volume}>
+          <SurveyVolume
+            rows={rows}
+            missing={missing}
+            trace={(r) => {
+              setTarget(r);
+              set(r.z);
+              setVolume(false);
+              showTime(true);
+            }}
+            sky={openSky}
+          />
+        </div>
+      )}
+      {volume ? null : history ? (
+        <Timeline source={target ?? source} z={z} select={set} sky={openSky} />
       ) : (
         <div className="horizonGrid">
           <div className="shells">

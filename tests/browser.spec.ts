@@ -983,3 +983,35 @@ test("UNCOVER · missing Webb bundle leaves the original Hubble observations usa
   await expect(box.locator(".lensStamps canvas")).toHaveCount(3);
   await expect(box.locator(".lensResidual h3")).toContainText("0.109″ RMS");
 });
+
+test("3D surveys · rotate, pick, trace Webb light and slice the complete DES sample", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Universe in 3D", { exact: true }).click();
+  const panel = page.locator(".volumeGrid"),
+    canvas = panel.locator("canvas");
+  await expect(panel.locator("small")).toContainText("346,746");
+  await canvas.press("ArrowRight");
+  await expect(panel).toContainText("RA 330.0°");
+  await canvas.click();
+  await expect(panel.locator(".volumeRead")).toContainText("comoving");
+  await panel.getByText("Farthest JADES observation").click();
+  await expect(panel.locator(".volumeRead")).toContainText("z 13.20000");
+  await panel.getByLabel("Last scattering surface").selectOption("wmap");
+  await expect(panel.locator(".volumeRead")).toContainText("WMAP");
+  await panel.getByText("Follow this light ↗").click();
+  await expect(page.getByText(/Use JADES DR4 .*13\.2/)).toBeVisible();
+  await page.getByText("3D surveys", { exact: true }).click();
+  await panel.getByText("Reset view").click();
+  await panel.getByLabel("DES volume sample").selectOption("-2");
+  await expect(panel.locator("small")).toContainText("2,840,782", {
+    timeout: 60000,
+  });
+  await panel.getByLabel("Volume thickness").fill("10");
+  await expect(panel.locator("small")).not.toContainText("2,840,782");
+  expect(errors).toEqual([]);
+});

@@ -853,3 +853,55 @@ test("Parity and critical curves remain distinct from unknown magnification", ()
   expect(colors[15]).toBe(0);
   expect(() => magnificationGrid(new Float32Array(1), 1)).toThrow();
 });
+
+import * as survey3d from "../src/sky/volumeData";
+import * as render3d from "../src/sky/volumeDraw";
+import { gal as galacticRay } from "../src/atlas/space";
+
+test("survey volume respects sky orientation, radial cuts and front/back slices", () => {
+  const { mid, extent, home, project, nearest } = render3d;
+  const rows = [0, 180, 90, 270].map((ra) => ({
+    id: String(ra),
+    ra,
+    dec: 0,
+    z: 1,
+  }));
+  const c = survey3d.cloud(0, 4, (i) => rows[i]);
+  const v = { ...home, yaw: 0, pitch: 0, radius: survey3d.radiusFor(1) * 2 };
+  expect(project(v, rows[2]).x).toBeCloseTo(mid + extent / 2);
+  expect(project(v, { ...rows[0], dec: 90 }).y).toBeCloseTo(mid - extent / 2);
+  for (const offset of [-0.5, 0.5]) {
+    const cut = { ...v, offset, half: 0.01 };
+    expect(nearest([c], cut, mid, mid)?.id).toBe(offset > 0 ? "0" : "180");
+    expect(project(cut, rows[2]).inside).toBe(false);
+  }
+  expect(
+    nearest([c], { ...v, radius: v.radius * 0.45 }, mid, mid),
+  ).toBeUndefined();
+  expect(nearest([c], { ...v, show: [false] }, mid, mid)).toBeUndefined();
+  expect(() => survey3d.cloud(0, 1, () => ({ ...rows[0], dec: 91 }))).toThrow();
+});
+test("microwave background uses the far hemisphere in the survey frame", () => {
+  const axes = survey3d.basis(0, 0);
+  expect(survey3d.backRay(1, 1, axes)).toBeNull();
+  expect(survey3d.backRay(0, 0, axes)!.x).toBeCloseTo(-1);
+  expect(survey3d.backRay(0.3, 0.4, axes)!.length()).toBeCloseTo(1);
+  const pos = survey3d.skyLookup(galacticRay(209, -57));
+  expect(pos.l).toBeCloseTo(209, 5);
+  expect(pos.b).toBeCloseTo(-57, 5);
+  expect(pos.index).toBeLessThan(12 * 128 ** 2);
+});
+
+import {
+  emissionAtRadius,
+  epoch as lightEpoch,
+  today as lightToday,
+} from "../src/sky/cosmology";
+test("redshift cuts invert light travel distances up to last scattering", () => {
+  for (const z of [0, 0.023, 0.65, 3, 13.2, 1089.92]) {
+    const at = emissionAtRadius(lightEpoch(z).comoving)!;
+    expect(at.z).toBeCloseTo(z, 4);
+    expect(at.age).toBeCloseTo(lightEpoch(z).age, 5);
+  }
+  expect(emissionAtRadius(lightToday.distance)).toBeNull();
+});
