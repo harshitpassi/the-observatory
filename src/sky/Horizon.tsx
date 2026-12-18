@@ -48,6 +48,7 @@ const rings = [
 export function Horizon({
   close,
   fromField,
+  fromLens,
   openSky,
   source,
   rows,
@@ -55,6 +56,7 @@ export function Horizon({
 }: {
   close: () => void;
   fromField?: boolean;
+  fromLens?: boolean;
   openSky: () => void;
   rows?: ReturnType<typeof positions>;
   missing: boolean;
@@ -117,7 +119,12 @@ export function Horizon({
             Cosmic timeline
           </button>
           <button autoFocus onClick={close}>
-            ← {fromField ? "Deep field" : "Cosmic atlas"}
+            ←{" "}
+            {fromLens
+              ? "Abell 2744"
+              : fromField
+                ? "Deep field"
+                : "Cosmic atlas"}
           </button>
         </div>
       </header>

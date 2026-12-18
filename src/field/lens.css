@@ -1,0 +1,242 @@
+.lensView {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  z-index: 10;
+  background: #060a10;
+  color: #ebf2fc;
+  padding: 3vh 4vw 6vh;
+  line-height: 1.42;
+  font-size: 14px;
+}
+.lensView header,
+.lensColumns {
+  max-width: 1560px;
+  margin: 0 auto;
+}
+.lensView header,
+.lensTools,
+.lensSlide,
+.lensResidual {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.lensView header {
+  position: static;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.lensView h1,
+.lensView h2,
+.lensView h3 {
+  font:
+    clamp(29px, 3vw, 48px) Georgia,
+    serif;
+  margin: 5px 0;
+  color: #fff3e2;
+}
+.lensView small {
+  color: #94b3c4;
+  letter-spacing: 0.1em;
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.lensView h2 {
+  font-size: 25px;
+  margin-top: 17px;
+}
+.lensView h3 {
+  font-size: 23px;
+  color: #93e0dc;
+}
+.lensView h2 span {
+  font:
+    13px ui-monospace,
+    monospace;
+  color: #97b7cd;
+}
+.lensView p {
+  font-size: 13px;
+  color: #adbfce;
+  line-height: 1.5;
+  text-shadow: none;
+  margin: 6px 0;
+}
+.lensView a,
+.lensView summary {
+  color: #94e2dd;
+}
+.lensView summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.lensColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.17fr) minmax(420px, 1fr);
+  gap: 3.2vw;
+  align-items: start;
+}
+.lensColumns > section {
+  min-width: 0;
+}
+.lensColumns > section:first-child {
+  position: sticky;
+  top: 0;
+}
+.lensView button,
+.lensView select {
+  font: 13px system-ui;
+  cursor: pointer;
+  background: #111c28;
+  color: #d5e6ef;
+  border: 1px solid #293949;
+  border-radius: 7px;
+  padding: 8px 12px;
+  min-width: 0;
+}
+.lensView select {
+  flex: 1;
+  color-scheme: dark;
+}
+.lensView button[aria-pressed="true"] {
+  color: #b7fff4;
+  border-color: #67bfae;
+  background: #15332f;
+}
+.lensView .lensColumns > section > canvas {
+  display: block;
+  width: min(100%, 75vh);
+  aspect-ratio: 1;
+  height: auto;
+  cursor: crosshair;
+  border-radius: 9px;
+  outline: 1px solid #1f303c;
+  margin: 13px auto;
+  touch-action: pan-y;
+}
+.lensStamps {
+  display: flex;
+  gap: 9px;
+  margin: 11px 0 4px;
+}
+.lensStamps button {
+  width: calc((100% - 18px) / 3);
+  min-width: 0;
+  padding: 3px 3px 6px;
+  font:
+    13px ui-monospace,
+    monospace;
+}
+.lensView .lensStamps canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  margin-bottom: 5px;
+  touch-action: pan-y;
+}
+.lensReadout {
+  border-block: 1px solid #243441;
+  padding: 12px 0;
+  margin-top: 12px;
+}
+.lensReadout b {
+  color: #e4f3fc;
+  font:
+    14px ui-monospace,
+    monospace;
+}
+.lensReadout button {
+  margin-top: 6px;
+}
+.lensSlide,
+.lensReadout label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.lensView input {
+  accent-color: #80e4d3;
+  flex: 1;
+  min-width: 85px;
+}
+.lensSlide output {
+  width: 42px;
+  text-align: right;
+  font:
+    14px ui-monospace,
+    monospace;
+}
+.lensResidual {
+  background: #0c1520;
+  border: 1px solid #23303f;
+  border-radius: 12px;
+  padding: 10px;
+  flex-wrap: nowrap;
+}
+.lensResidual svg {
+  width: 30%;
+  max-width: 150px;
+  flex: none;
+}
+.lensView .lensCaution {
+  color: #ffca92;
+}
+@media (max-width: 940px) {
+  .lensColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lensColumns > section:first-child {
+    position: static;
+  }
+  .lensView .lensColumns > section > canvas {
+    width: min(100%, 64vh);
+  }
+  .lensView button,
+  .lensView select {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .lensView .lensStamps button {
+    padding: 3px;
+  }
+  .lensTools {
+    gap: 6px;
+  }
+  .lensView {
+    padding: 18px 4vw;
+  }
+  .lensResidual {
+    padding: 6px;
+  }
+}
+.lensGap {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: repeating-linear-gradient(135deg, #0b121f 0 8px, #131d29 8px 9px);
+  font: 12px system-ui;
+  color: #b3bfcd;
+  margin-bottom: 5px;
+}
+.lensView .lensColumns > section,
+.lensView canvas {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  display: block;
+  touch-action: pan-y;
+  cursor: auto;
+  overflow: visible;
+}
+@media (min-width: 941px) {
+  .lensView .lensColumns > section:first-child {
+    position: sticky;
+    top: 0;
+  }
+}

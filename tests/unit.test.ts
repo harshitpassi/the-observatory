@@ -787,3 +787,69 @@ test("Every Planck and WMAP ray on both DES grids matches the Astropy projection
     );
   }
 });
+
+import {
+  type Arc,
+  families,
+  efficiency,
+  determinant,
+  projectSource,
+  magnificationGrid,
+} from "../src/field/lensModel";
+test("CATS deflections reproduce Abell 2744 source 1.1 and retain all three image IDs", () => {
+  const rows = [
+    [
+      "1.1a",
+      -35.06081357259676,
+      -13.436948537342964,
+      -62.983925186079844,
+      -44.881668885518316,
+    ],
+    [
+      "1.1b",
+      -30.095150469488935,
+      -23.808088560812756,
+      -56.14390853753406,
+      -59.178794869197176,
+    ],
+    [
+      "1.1c",
+      0.15213188924419851,
+      -35.24040037581903,
+      -15.18923571436439,
+      -74.57247192503272,
+    ],
+  ].map(
+    ([id, u, v, ax, ay]) =>
+      ({ id, u, v, ax, ay, z: 1.688, source: "1.1" }) as Arc,
+  );
+  const map = families(rows);
+  expect(map.size).toBe(1);
+  expect(map.get("1.1")).toHaveLength(3);
+  expect(() => families([...rows, rows[0]])).toThrow();
+  expect(() => families([rows[0], { ...rows[1], z: 2 }])).toThrow();
+  const q = efficiency(1.688, 0.3072),
+    result = projectSource(rows, q);
+  expect(q).toBeCloseTo(0.7399525881, 8);
+  expect(result.x).toBeCloseTo(11.461477, 5);
+  expect(result.y).toBeCloseTo(19.8981552, 5);
+  expect(result.rms).toBeCloseTo(0.10978792418, 6);
+  expect(projectSource(rows, 0).rms).toBeGreaterThan(15);
+  expect(efficiency(9.756, 0.3072)).toBeCloseTo(0.86995006468, 6);
+  expect(() => efficiency(0.3072, 0.3072)).toThrow();
+  expect(() => efficiency(NaN, 0.3072)).toThrow();
+});
+test("Parity and critical curves remain distinct from unknown magnification", () => {
+  expect(determinant(0.2, 0.1, 0)).toBe(1);
+  expect(determinant(1, 0, 1)).toBe(0);
+  expect(determinant(1, 0.3, 1)).toBeLessThan(0);
+  const colors = magnificationGrid(
+    new Float32Array([1, 0.3, 0.7, 0, 1, 0, NaN, 0]),
+    1,
+  );
+  expect(colors[0]).toBeGreaterThan(colors[2]);
+  expect(colors[4]).toBeLessThan(colors[6]);
+  expect(colors[11]).toBe(255);
+  expect(colors[15]).toBe(0);
+  expect(() => magnificationGrid(new Float32Array(1), 1)).toThrow();
+});

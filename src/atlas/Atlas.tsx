@@ -4,6 +4,7 @@ import { bounds } from "./desProfile";
 import { ClusterBrowser } from "./ClusterBrowser";
 import { loadClusters, clusterMark, type Catalogs } from "./clusters";
 import { VoidExplorer } from "./VoidExplorer";
+import { Lens } from "../field/LensExplorer";
 import { Field } from "../field/Field";
 import { Horizon } from "../sky/Horizon";
 import { loadQuasars, positions, distanceAt } from "./quasars";
@@ -120,6 +121,7 @@ export function Atlas({ exit }: { exit: () => void }) {
   const [voidTarget, aimVoid] = useState("");
   const [voids, showVoids] = useState(false);
   const [sky, showSky] = useState<boolean | "cold">(false);
+  const [lens, showLens] = useState(false);
   const [field, showField] = useState(false),
     [fieldSource, traceField] = useState<{ name: string; z: number }>();
   const [horizon, showHorizon] = useState(false);
@@ -140,6 +142,7 @@ export function Atlas({ exit }: { exit: () => void }) {
       !album &&
       !sky &&
       !horizon &&
+      !lens &&
       !field &&
       !voids,
   );
@@ -361,6 +364,10 @@ export function Atlas({ exit }: { exit: () => void }) {
         if (e.key === "Escape") showHorizon(false);
         return;
       }
+      if (lens) {
+        if (e.key === "Escape") showLens(false);
+        return;
+      }
       if (field) {
         if (e.key === "Escape") showField(false);
         return;
@@ -525,6 +532,17 @@ export function Atlas({ exit }: { exit: () => void }) {
           close={() => showSky(false)}
         />
       )}
+      {lens && (
+        <div inert={horizon}>
+          <Lens
+            close={() => showLens(false)}
+            trace={(source) => {
+              traceField(source);
+              showHorizon(true);
+            }}
+          />
+        </div>
+      )}
       {field && (
         <div inert={horizon}>
           <Field
@@ -540,12 +558,13 @@ export function Atlas({ exit }: { exit: () => void }) {
         <div inert={!!sky}>
           <Horizon
             fromField={field}
+            fromLens={lens}
             rows={qs}
             missing={missing}
             close={() => showHorizon(false)}
             openSky={() => showSky(true)}
             source={
-              field
+              field || lens
                 ? fieldSource
                 : selected?.redshift !== undefined
                   ? { name: selected.name, z: selected.redshift }
@@ -556,7 +575,9 @@ export function Atlas({ exit }: { exit: () => void }) {
       )}
       <div
         className="atlasWorld"
-        inert={desOpen || !!clusterId || !!sky || horizon || field || voids}
+        inert={
+          lens || desOpen || !!clusterId || !!sky || horizon || field || voids
+        }
       >
         {album && (
           <Collection initialTarget={album} onClose={() => showAlbum("")} />
@@ -1048,6 +1069,14 @@ export function Atlas({ exit }: { exit: () => void }) {
               }}
             >
               Deep field
+            </button>
+            <button
+              onClick={() => {
+                stop();
+                showLens(true);
+              }}
+            >
+              Gravitational lens
             </button>
             <button
               onClick={() => {

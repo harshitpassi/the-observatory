@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow at least 22 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 23 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -25,6 +25,7 @@ npm run data:clusters
 npm run data:cluster-maps
 npm run data:field
 npm run data:jades
+npm run data:lens
 npm run data:voids
 npm run data:tracers
 npm run data:des-space
@@ -135,6 +136,18 @@ Open Microwave sky → Frequencies. Select a direction by clicking or by using t
 - The three products retain their native Galactic NESTED HEALPix grids at NSIDE 512, 128 and 64 respectively. The same direction can cover different solid angles in these grids. No extra smoothing or interpolation is applied. The map renderer uses nearest pixels.
 
 Run `npm run data:bands` to prepare 34 checksum-pinned original files and 30 local binary products. The builder and `npm run data:verify` check the original headers, source hashes and every derived file. Run `python tools/atlas/check_bands.py` in the field environment to compare all 20,643,840 stored values against an independent Astropy FITS read.
+
+### Gravitational lensing in Abell 2744
+
+Open **Cosmic atlas → Gravitational lens**. Select system 1.1 and compare the three cutouts. Each depicts a different light path from the same catalog source. Select **Apply model** and inspect the spread of the projected points. Try **JD1** to follow a z = 9.756 source into the cosmic timeline, then compare system 600.1 to see how a model can disagree with later observations. **Full field** shows the cluster environment. **Relative weight** reveals the varying Hubble footprint. The model extends beyond the imaging.
+
+The [Bergamini et al. 2023 machine-readable table 2](https://content.cld.iop.org/journals/0004-637X/952/1/84/revision1/apjacd643t2_mrt.txt) lists 149 positions grouped into 50 source IDs. Remove only the final image letter, preserving prefixes, knot numbers and JD1 capitalization. Distinct knots can belong to one galaxy. Of these positions, 121 carry a spectroscopic redshift with a quality flag. For the other 28, an adjustable trial redshift drives the model only. A redshift is attached to a catalog identification and does not imply that a spectrum was independently obtained at every position.
+
+The [Hubble Frontier Fields v1.0 mosaics](https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/) supply F160W, F814W and F606W in red, green and blue. The display uses the 5,350 × 6,150 F814W grid with north up. PHOTFLAM and PHOTPLAM convert count rates to flux densities before a common asinh stretch. Display colors are illustrative. Positive weights gate support. The weight overview averages 5 × 5 pixels and saturates near twice the sampled positive median per band. The selected position uses the nearest native weight. Total mosaic exposure does not give the local exposure. The JPEG is unsuitable for photometry.
+
+The [CATS v4.1 model](https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/) predates the image catalog. With lens redshift 0.3072, the flat H₀ = 70, Ωₘ = 0.3 cosmology gives q = Dₗₛ / Dₛ. The source position is the observed tangent-plane position minus q times the unscaled deflection. The slider interpolates this subtraction. The residual plot always shows the full projection relative to the mean. Its RMS is a source-plane diagnostic, distinct from an image-plane fit or statistical confidence interval. Signed magnification is the reciprocal of (1 − qκ)² − (qγ)². Its sign reports parity. Near critical curves the estimate is unstable. This view uses one model realization and omits posterior uncertainty.
+
+Run `npm run data:lens` to acquire the pinned model, table, images and weights (about 865 MiB). The build compares predicted absolute magnification against both released z = 2 and z = 9 maps at all native pixels. Run `.venv-field/bin/python tools/field/check_lens.py` to audit record associations, positions, weights, model interpolation, grid registration and projection. With the prepared production site running, use `PLAYWRIGHT_BROWSERS_PATH=.browsers node tools/field/check-lens-browser.mjs` to visit every image with external requests blocked. The atlas keeps observations in their image plane and computes separate inferred directions. It does not reconstruct unlensed surface brightness.
 
 ### Eridanus and the Cold Spot
 

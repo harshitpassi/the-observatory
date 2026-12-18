@@ -847,3 +847,70 @@ test("DES · distinguish corrupt data from an empty sky and recover offline", as
     dialog.getByRole("button", { name: "Planck", exact: true }),
   ).toBeDisabled();
 });
+
+test("Abell 2744 · link repeated images, ray tracing, parity and redshift provenance", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Gravitational lens", { exact: true }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Abell 2744 gravitational lens",
+  });
+  const groups = dialog.getByLabel("Lensed source");
+  await expect(groups.locator("option")).toHaveCount(50);
+  await expect(dialog.locator(".lensStamps button")).toHaveCount(3);
+  await expect(dialog.locator(".lensResidual")).toContainText("0.110″ RMS");
+  await expect(dialog.locator(".lensReadout")).toContainText("3.597551°");
+  await dialog.locator(".lensStamps button").nth(1).click();
+  await expect(dialog.locator(".lensReadout")).toContainText("1.1b");
+  await expect(dialog.locator(".lensResidual")).toContainText("mirrored");
+  const map = dialog.getByLabel("Abell 2744 image plane");
+  const pixel = () =>
+    map.evaluate((c: HTMLCanvasElement) =>
+      c.getContext("2d")!.getImageData(422, 310, 8, 8).data.join(","),
+    );
+  const rgb = await pixel();
+  await dialog.getByText("Relative weight", { exact: true }).click();
+  await expect.poll(pixel).not.toBe(rgb);
+  await dialog.getByText("Magnification", { exact: true }).click();
+  await dialog.getByText("Apply model", { exact: true }).click();
+  await expect(dialog.getByLabel("Apply lens correction")).toHaveValue("100");
+  await dialog.getByText("JD1 · z 9.756").click();
+  await expect(groups).toHaveValue("JD1");
+  await expect(dialog.locator(".lensResidual")).toContainText("0.490″ RMS");
+  await expect(dialog.getByLabel("Apply lens correction")).toHaveValue("0");
+  await dialog.getByText("Trace light through time ↗").click();
+  await expect(page.locator(".horizon")).toContainText("JD1A · z = 9.756");
+  await page.getByText("← Abell 2744", { exact: true }).click();
+  await expect(groups).toHaveValue("JD1");
+  await groups.selectOption("600.1");
+  await expect(dialog.locator(".lensResidual")).toContainText("10.495″ RMS");
+  await expect(dialog).toContainText("Large disagreement");
+  await groups.selectOption("700.1");
+  await expect(dialog).toContainText("No spectroscopic redshift");
+  await expect(dialog.getByText("Trace light through time ↗")).toHaveCount(0);
+  await dialog.getByLabel("Trial redshift").fill("5");
+  await expect(dialog).toContainText("Trial z 5.00");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("Abell 2744 · reject damaged deflection products before displaying an inference", async ({
+  page,
+}) => {
+  const info = JSON.parse(fs.readFileSync("reports/lens.json", "utf8"));
+  await page.route("**/cache/" + info.model.key + ".json", (r) =>
+    r.fulfill({ contentType: "application/json", body: '""' }),
+  );
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Gravitational lens", { exact: true }).click();
+  const dialog = page.locator(".lensView");
+  await expect(dialog.getByRole("alert")).toContainText("missing or damaged");
+  await expect(dialog.locator("canvas")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});

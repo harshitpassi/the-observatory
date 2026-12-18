@@ -1,0 +1,54 @@
+[
+  {
+    "url": "https://content.cld.iop.org/journals/0004-637X/952/1/84/revision1/apjacd643t2_mrt.txt",
+    "sha256": "00ae61bc59e746b8b15e1defdf6eab55ceca3478d643e46288c63e99b54e4aa0"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/hlsp_frontier_model_abell2744_cats_v4.1_gamma.fits",
+    "sha256": "21f4859ba4cbe6331e99ad97018bc01b651a0a13f022e02c097241550a28b3f8"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/hlsp_frontier_model_abell2744_cats_v4.1_kappa.fits",
+    "sha256": "bd1cf25162bd71ced4f8b75d063713b12d4054e83e409e8fd48e98205597d47b"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/hlsp_frontier_model_abell2744_cats_v4.1_x-arcsec-deflect.fits",
+    "sha256": "931b6603f31fc32368cc1f41098ec4cbceffdf910ca99231aa323cfcb4b08e2c"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/hlsp_frontier_model_abell2744_cats_v4.1_y-arcsec-deflect.fits",
+    "sha256": "4a131c57085384b00fe56edbb2c16027734bfd8cd5b8ba57e2f6439c5c2843a3"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/hlsp_frontier_hst_acs-60mas_abell2744_f606w_v1.0_drz.fits",
+    "sha256": "325477a60c65eed3c9d7153a29656e71c89ce0357057c09e11941361141f147a"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/hlsp_frontier_hst_acs-60mas_abell2744_f606w_v1.0_wht.fits",
+    "sha256": "fadbde8c4dcee8013cd79e791a4654fcdd1d358404f84e7075cbf2a62d6ee58d"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/hlsp_frontier_hst_acs-60mas_abell2744_f814w_v1.0_drz.fits",
+    "sha256": "91e356f724745d89a200d449132dc9c6fbc34a3746fb612cd8b291730e9086dd"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/hlsp_frontier_hst_acs-60mas_abell2744_f814w_v1.0_wht.fits",
+    "sha256": "88805fa608f03f687689bb502d0e633a7e4790f4e5987a0eceda97930a5ef1ae"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/hlsp_frontier_hst_wfc3-60mas_abell2744_f160w_v1.0_drz.fits",
+    "sha256": "301dd795846e9039b57d4799050322ba7cad4df5095fa558a5cac28ed73774df"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/hlsp_frontier_hst_wfc3-60mas_abell2744_f160w_v1.0_wht.fits",
+    "sha256": "42c86c72592dc6f9ad833b1b030a5fa142ea59e9ba08c38250c02447657b0e51"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/hlsp_frontier_model_abell2744_cats_v4.1_z02-magnif.fits",
+    "sha256": "d74639912a9b1abc488d6ae5cbe1f8336f53b3e34d138260c65de20e39008132"
+  },
+  {
+    "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/hlsp_frontier_model_abell2744_cats_v4.1_z09-magnif.fits",
+    "sha256": "738b58526f9f0b6973fb09384bd8a7308536cd7cbabeda200f16d754308a6fbe"
+  }
+]

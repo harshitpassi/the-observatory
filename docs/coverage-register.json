@@ -282,12 +282,27 @@
           "use": "Source records, line fits, redshift revisions, exposure and example spectrum"
         },
         {
+          "name": "Bergamini et al. 2023, Table 2",
+          "url": "https://content.cld.iop.org/journals/0004-637X/952/1/84/revision1/apjacd643t2_mrt.txt",
+          "use": "Abell 2744 repeated image IDs, sky positions, redshifts and quality flags"
+        },
+        {
+          "name": "Hubble Frontier Fields Abell 2744",
+          "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/images/hst/v1.0/",
+          "use": "F606W, F814W, F160W drizzled mosaics and weights"
+        },
+        {
+          "name": "CATS v4.1",
+          "url": "https://archive.stsci.edu/pub/hlsp/frontier/abell2744/models/cats/v4.1/",
+          "use": "Deflections, convergence, shear and reference magnification planes"
+        },
+        {
           "name": "JADES at MAST",
           "url": "https://archive.stsci.edu/hlsp/jades",
           "use": "GOODS-S NIRCam science mosaics and NIRSpec targets, spectra, confidence and repeat associations"
         }
       ],
-      "implementation": "Partial Hubble XDF, MUSE DR2 and JADES NIRCam DR2 / NIRSpec DR4 coverage on the XDF grid."
+      "implementation": "Partial Hubble XDF, MUSE DR2 and JADES NIRCam DR2 / NIRSpec DR4 coverage on the XDF grid. Abell 2744 links 149 image positions to 50 source IDs, with three Hubble bands and CATS v4.1 projections. Model ensembles, additional clusters and full photometric posteriors remain open."
     },
     {
       "id": "S7",
