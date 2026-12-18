@@ -1,0 +1,20 @@
+{
+  "sources": {
+    "mcxc": {
+      "id": "J/A+A/534/A109/mcxc",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F534%2FA109%2Fmcxc&-out.all&-out.max=unlimited",
+      "count": 1743,
+      "tableSha256": "03ea6f03c72e080bc9a069c535e1d409053514f61171c90e362aae84b573be16"
+    },
+    "psz": {
+      "id": "J/A+A/594/A27/psz2",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F594%2FA27%2Fpsz2&-out.all&-out.max=unlimited",
+      "count": 1653,
+      "tableSha256": "50e3e7b410387cdf437e3fd4fec3cf39f0c40fa6c1d01d29f1b7aa2e02a09f90"
+    }
+  },
+  "sha256": "268906072f97b2a335078023685ca60f3dbf2e843fcf3e18f03975c14c150c03",
+  "links": 551,
+  "linkedClusters": 550,
+  "skyOnly": 559
+}

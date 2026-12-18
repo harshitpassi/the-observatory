@@ -53,6 +53,7 @@ export type Mark = {
   span: number;
   radius?: number;
   redshift?: number;
+  cluster?: boolean;
 };
 const solar = bodies.map((b) => ({
   ...b,

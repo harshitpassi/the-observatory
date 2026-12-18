@@ -530,3 +530,96 @@ test("Eridanus · Cold Spot aperture means and opposite field match Astropy", as
   await page.keyboard.press("Escape");
   await expect(page.getByText("Inspect Cold Spot ↗")).toBeVisible();
 });
+
+test("Clusters · X-ray and SZ associations, ambiguous IDs and 3D redshift gate", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Shapley supercluster", { exact: true }).click();
+  await page.getByText("Compare cluster measurements ↗").click();
+  const box = page.locator(".clusterBrowser"),
+    input = box.getByLabel("Find a cluster"),
+    items = box.getByLabel("Cluster entry").locator("option");
+  await expect(items).toHaveCount(2846);
+  await expect(box.locator(".clusterCard h2")).toHaveText("A3558");
+  await expect(box.locator(".clusterOffset")).toContainText("0.63′");
+  await box.getByText("Compare masses").click();
+  await expect(items).toHaveCount(551);
+  await box.getByLabel("Minimum SZ signal to noise").selectOption("10");
+  await expect(items).toHaveCount(145);
+  await box.getByLabel("Minimum SZ signal to noise").selectOption("0");
+  await box.getByLabel("Maximum cluster redshift").selectOption("0.1");
+  await expect(items).toHaveCount(201);
+  await box.getByLabel("Maximum cluster redshift").selectOption("0");
+  await input.fill("J1248.7-4118");
+  await expect(items).toHaveCount(2);
+  await input.fill("Coma");
+  await expect(box.locator(".xCluster")).toContainText("4.2846");
+  await expect(box.locator(".szCluster")).toContainText("7.165");
+  await box.getByText("View X-ray position in 3D ↗").click();
+  await expect(page.locator(".atlasTop h1")).toHaveText("MCXC J1259.7+2756");
+  await page.getByText("Compare cluster measurements ↗").click();
+  await box.getByText("View SZ position in 3D ↗").click();
+  await expect(page.locator(".atlasTop h1")).toHaveText("PSZ2 G057.80+88.00");
+  await page.getByText("Compare cluster measurements ↗").click();
+  await box.getByLabel("Cluster selection").selectOption("5");
+  await expect(items).toHaveCount(10);
+  await input.fill("J0330.0-5235");
+  await expect(box.locator(".depthWarning")).toContainText("0.3776");
+  await input.fill("");
+  await box.getByLabel("Cluster selection").selectOption("4");
+  await expect(items).toHaveCount(559);
+  await expect(box.locator(".szCluster")).toContainText("No redshift");
+  await expect(box.getByText(/position in 3D/)).toHaveCount(0);
+  await box.getByText("← Cosmic atlas").click();
+  await page.getByText("Hide clusters").click();
+  await expect(page.getByText("Hide clusters")).toHaveCount(0);
+});
+
+test("Shapley · redshift slices and synchronized ROSAT and Planck samples", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByText("Galaxy clusters", { exact: true }).click();
+  const box = page.locator(".clusterBrowser"),
+    read = box.locator(".volumeRead");
+  await box.getByText("Neighborhood", { exact: true }).click();
+  await expect(read).toContainText("22 X-ray · 7 SZ");
+  await box
+    .getByRole("combobox", { name: "Radius", exact: true })
+    .selectOption("15");
+  await expect(read).toContainText("6 X-ray · 2 SZ");
+  await box.getByText("View along depth").click();
+  await expect(read).toContainText("Tilt 90°");
+  await box.getByLabel("Slice thickness").fill("10");
+  await expect(read).toContainText("Slice thickness 3.0 Mpc");
+  await box.getByLabel("Slice thickness").fill("100");
+  await box.getByLabel("Nearby detection").selectOption("J1329.7-3136");
+  await expect(read).toContainText("3.63 Mpc from origin");
+  await box.getByText("Center on detection").click();
+  await expect(read).toContainText("0.00 Mpc from origin");
+  await box.getByText("Reset", { exact: true }).click();
+  await box.getByText("Survey images", { exact: true }).click();
+  const values = box.locator(".fieldPair output");
+  await expect(values.first()).toHaveText("0.02595 counts/s");
+  await expect(values.last()).toHaveText("36.739 × 10⁻⁶ y");
+  await expect(box.locator(".clusterKey")).toContainText("13529714");
+  await box.getByText("NILC", { exact: true }).click();
+  await expect(values.last()).toHaveText("36.614 × 10⁻⁶ y");
+  await box.getByText("Exposure", { exact: true }).click();
+  await expect(values.first()).toHaveText(/^[1-9]\d*\.\d s$/);
+  await box.getByLabel("Field width").selectOption("10");
+  await expect(values.last()).toHaveText("36.614 × 10⁻⁶ y");
+  await box.locator(".fieldPair canvas").first().press("ArrowUp");
+  await expect(box.locator(".clusterKey")).not.toContainText("13529714");
+  await box.getByText("Recenter cursor").click();
+  await expect(box.locator(".clusterKey")).toContainText("13529714");
+  await box.getByLabel("Cluster selection").selectOption("4");
+  await expect(values.last()).toHaveText("Masked or no exposure");
+  await box.getByText("Neighborhood", { exact: true }).click();
+  await expect(box).toContainText("no catalog redshift");
+});

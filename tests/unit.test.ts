@@ -487,3 +487,56 @@ test("Sky directions round-trip through a rotated Mollweide projection", () => {
   }
   expect(() => skyPosition(1, 90, 0)).toThrow();
 });
+
+import {
+  associate,
+  clusterMark,
+  separation,
+  differentDepths,
+} from "../src/atlas/clusters";
+import catalog from "./cluster-reference.json";
+import { fieldGrid, skyCoords, projectCenter } from "../src/atlas/fieldGrid";
+test("PSZ2 and MCXC keep one-to-many links, separate sky centers and missing radial positions", () => {
+  const rows = associate(catalog);
+  expect(rows.filter((r) => r.x && r.p)).toHaveLength(4);
+  expect(rows.filter((r) => r.x?.id === "J1248.7-4118")).toHaveLength(2);
+  expect(catalog.p.filter((p) => !clusterMark(p))).toHaveLength(1);
+  const a = rows.find((r) => r.x?.name === "A3558")!;
+  expect(a.x!.ra).toBeCloseTo(201.98958333, 6);
+  expect(a.x!.dec).toBeCloseTo(-31.5025, 6);
+  expect(separation(a.x!, a.p!)).toBeCloseTo(0.63, 2);
+  expect(
+    clusterMark(a.x!)!.pos.distanceTo(clusterMark(a.p!)!.pos),
+  ).toBeGreaterThan(0);
+});
+test("Cluster cutouts agree with Astropy Galactic coordinates and NESTED indices", () => {
+  const a = associate(catalog).find((r) => r.x?.name === "A3558")!;
+  const coords = skyCoords(a.x!);
+  expect(coords.lon).toBeCloseTo(311.98705038, 4);
+  expect(coords.lat).toBeCloseTo(30.72630437, 4);
+  const grid = fieldGrid(coords, 3);
+  expect(grid.indices[(grid.indices.length - 1) / 2]).toBe(13529714);
+  const [x, y] = projectCenter(coords, a.x!, 3);
+  expect(x).toBeCloseTo(0.5, 7);
+  expect(y).toBeCloseTo(0.5, 7);
+  expect(
+    associate(catalog)
+      .filter(differentDepths)
+      .map((r) => r.x?.id),
+  ).toEqual(["J0330.0-5235"]);
+});
+import { neighborhood } from "../src/atlas/clusters";
+test("Cluster depth and transverse offsets preserve independent comoving separations", () => {
+  const origin = catalog.x.find((r) => r.name === "A3558")!;
+  const near = neighborhood(catalog, origin);
+  expect(near[0].distance).toBeCloseTo(0, 9);
+  expect(near[1].distance).toBeCloseTo(0.0372, 4);
+  for (const h of near)
+    expect(Math.hypot(h.along, h.east, h.north)).toBeCloseTo(h.distance, 7);
+  expect(
+    neighborhood(
+      catalog,
+      catalog.p.find((r) => !r.z)!,
+    ),
+  ).toEqual([]);
+});

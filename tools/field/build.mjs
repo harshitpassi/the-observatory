@@ -18,10 +18,18 @@ if (!process.env.FIELD_PYTHON)
     "-r",
     "tools/field/requirements.txt",
   ]);
-if (process.argv.includes("--matched")) {
+if (
+  process.argv.includes("--matched") ||
+  process.argv.includes("--cluster-maps")
+) {
   if (!process.env.FIELD_PYTHON)
     run(python, ["-m", "pip", "install", "-q", "healpy==1.17.3"]);
-  run(python, ["-B", "tools/atlas/matched.py"]);
+  run(python, [
+    "-B",
+    process.argv.includes("--matched")
+      ? "tools/atlas/matched.py"
+      : "tools/atlas/cluster_maps.py",
+  ]);
 } else if (process.argv.includes("--planck"))
   run(python, ["-B", "tools/atlas/planck.py"]);
 else if (process.argv.includes("--jades")) {

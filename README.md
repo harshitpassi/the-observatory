@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow at least 12 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 18 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -21,6 +21,8 @@ npm run data:sky
 npm run data:planck
 npm run data:matched
 npm run data:bands
+npm run data:clusters
+npm run data:cluster-maps
 npm run data:field
 npm run data:jades
 npm run data:voids
@@ -34,6 +36,16 @@ npm start
 ```
 
 Run the corresponding data command above to retry failed downloads. Missing products must be reviewed if publisher checksums change. Never substitute an oblique photograph for a map. Review candidates with the printed links and metadata. After independently reviewing rights, dates, original JPEG dimensions and checksum, use `npm run data:review -- --import path/to/reviewed.json` with the schema exemplified by data/curated/frame.json. The import is an explicit human approval. Search results alone never enter the viewer.
+
+## Galaxy clusters
+
+In Cosmic atlas choose Galaxy clusters, or open Shapley and choose Compare cluster measurements. Start at A3558. In Neighborhood switch from 60 to 15 Mpc and rotate the view to put depth on the vertical axis. Radius selects a sphere. Thickness selects a slab through the rotated sphere. The count includes the origin and uses both full catalogs regardless of search filters. Depth follows each entry's redshift in flat ΛCDM with H₀ = 70 km/s/Mpc and Ωₘ = 0.3. Peculiar velocities affect these positions. Membership and completeness cannot be inferred from the display.
+
+The [MCXC catalog](https://doi.org/10.26093/cds/vizier.35340109) supplies 1,743 X-ray clusters. [Planck PSZ2](https://arxiv.org/abs/1502.01598) supplies 1,653 Sunyaev–Zeldovich detections, including 559 without positive redshift. Only the 2,837 positions with redshift enter 3D. Published MCXC identifiers link 551 detections to 550 distinct X-ray entries. Two identifications of J1248.7-4118 are retained. The 2,846 rows represent associations and single entries. Ten pairs exceed the display threshold |Δz| > 0.01. Check both redshifts before comparing mass proxies. The maximum redshift filter uses PSZ2 for linked rows.
+
+Survey images uses Galactic tangent planes with nearest native HEALPix samples at NSIDE 2048. Click or use arrow keys on either image. The cursor samples a shared direction across channels. ROSAT uses the published count rate and positive exposure. The [Planck R2.02 Compton y maps](https://irsa.ipac.caltech.edu/data/Planck/release_2/all-sky-maps/ysz_index.html) use the intersection of M1 ≥ 0.999, M5 = 1 and the NILC mask. Colors use log scaling for ROSAT and inverse hyperbolic sine for y. Readouts preserve unclipped values. The beams differ, so pixel ratios would be misleading.
+
+[ROSAT data](https://cade.irap.omp.eu/doku.php?id=rass) courtesy of D. Paradis and the Centre d’Analyse de Données Etendues (CADE), a service of IRAP-UPS/CNRS (Paradis et al. 2012, A&A 543, A103). Planck products are from ESA and the Planck Collaboration via NASA/IPAC IRSA. Catalog tables are from CDS VizieR. The map builder streams a 12.25 GB archive, retains about 2.82 GB of FITS originals including ROSAT and generates 384 two-channel tiles. To check all catalog centers independently, install astropy-healpix in the field environment and run `python tools/atlas/check_cluster_maps.py` there.
 
 ## Cosmic atlas
 

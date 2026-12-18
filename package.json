@@ -14,7 +14,7 @@
     "benchmark": "BENCH=1 npm run test:e2e",
     "data:sync": "tsx tools/ingest/index.ts sync",
     "data:review": "tsx tools/ingest/index.ts review",
-    "data:verify": "tsx tools/ingest/index.ts verify && node tools/atlas/verify.mjs && node tools/field/verify.mjs && node tools/atlas/vast.mjs --verify && node tools/atlas/verify-planck.mjs && node tools/atlas/verify-matched.mjs && node tools/atlas/bands.mjs --verify",
+    "data:verify": "tsx tools/ingest/index.ts verify && node tools/atlas/verify.mjs && node tools/field/verify.mjs && node tools/atlas/vast.mjs --verify && node tools/atlas/verify-planck.mjs && node tools/atlas/verify-matched.mjs && node tools/atlas/bands.mjs --verify && node tools/atlas/clusters.mjs --verify && node tools/atlas/verify-cluster-maps.mjs",
     "ephemeris:build": "node tools/ephemeris/build.mjs && python3 tools/ephemeris/site.py && tsx tools/ephemeris/check.ts",
     "data:maps": "tsx tools/ingest/index.ts maps",
     "inspect:render": "tsx tools/render/inspect.ts",
@@ -32,7 +32,9 @@
     "data:jades": "node tools/field/build.mjs --jades",
     "data:planck": "node tools/field/build.mjs --planck",
     "data:matched": "node tools/field/build.mjs --matched",
-    "data:bands": "node tools/atlas/bands.mjs"
+    "data:bands": "node tools/atlas/bands.mjs",
+    "data:clusters": "node tools/atlas/clusters.mjs",
+    "data:cluster-maps": "node tools/field/build.mjs --cluster-maps"
   },
   "keywords": [],
   "author": "",

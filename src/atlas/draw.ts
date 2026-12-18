@@ -81,6 +81,7 @@ export function buildLayers(catalog: Catalog | null) {
   });
   return {
     marks,
+    clusters: [] as Mark[],
     stars,
     galaxies,
     disk,
@@ -321,6 +322,23 @@ export function draw(
     ctx.fillStyle = color;
     ctx.fillText(label, lx, ly);
   }
+  if (span >= 10 * MPC)
+    for (const mark of layers.clusters) {
+      if (
+        mark.name === selected ||
+        Math.abs(mark.pos.dot(normal) - oz) > span * slab * 0.5
+      )
+        continue;
+      const [x, y] = screen(mark.pos);
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      ctx.strokeStyle = mark.name.startsWith("MCXC")
+        ? "#80dfddb0"
+        : "#ffb568bf";
+      ctx.beginPath();
+      ctx.arc(x, y, mark.name.startsWith("MCXC") ? 3.4 : 2, 0, 2 * Math.PI);
+      ctx.stroke();
+      hits.push({ x, y, mark });
+    }
   return hits;
 }
 

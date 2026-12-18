@@ -1,3 +1,5 @@
+import { ClusterBrowser } from "./ClusterBrowser";
+import { loadClusters, clusterMark, type Catalogs } from "./clusters";
 import { VoidExplorer } from "./VoidExplorer";
 import { Field } from "../field/Field";
 import { Horizon } from "../sky/Horizon";
@@ -59,6 +61,32 @@ const sources = [
   ],
 ];
 export function Atlas({ exit }: { exit: () => void }) {
+  const [clusterId, openClusters] = useState(""),
+    [clusterData, storeClusters] = useState<Catalogs>(),
+    [clusterError, clusterFail] = useState(false),
+    [overlay, overlayClusters] = useState(false);
+  useEffect(() => {
+    if (!clusterId || clusterData) return;
+    const c = new AbortController();
+    clusterFail(false);
+    loadClusters(c.signal)
+      .then((d) => {
+        if (!c.signal.aborted) storeClusters(d);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) clusterFail(true);
+      });
+    return () => c.abort();
+  }, [!!clusterId, clusterData]);
+  const clusterMarks = useMemo(
+    () =>
+      clusterData
+        ? [...clusterData.x, ...clusterData.p]
+            .map(clusterMark)
+            .filter((r): r is Mark => !!r)
+        : [],
+    [clusterData],
+  );
   const [voids, showVoids] = useState(false);
   const [sky, showSky] = useState<boolean | "cold">(false);
   const [field, showField] = useState(false),
@@ -75,7 +103,7 @@ export function Atlas({ exit }: { exit: () => void }) {
     [notes, explain] = useState(false);
   const local = 10 ** cam.log < 1000 * AU;
   const motion = useMotion(
-    local && !album && !sky && !horizon && !field && !voids,
+    local && !clusterId && !album && !sky && !horizon && !field && !voids,
   );
   const followed = motion.marks.find((m) => m.name === cam.selected);
   const jp = motion.marks.find((m) => m.name === "Jupiter")!.pos;
@@ -117,16 +145,18 @@ export function Atlas({ exit }: { exit: () => void }) {
   const base = useMemo(
     () => ({
       ...fixed,
+      clusters: overlay ? clusterMarks : [],
       galaxies,
       quasars,
       marks: [...motion.marks, ...fixed.marks.slice(motion.marks.length)],
     }),
-    [fixed, galaxies, motion.marks, quasars],
+    [fixed, galaxies, motion.marks, quasars, overlay, clusterMarks],
   );
-  const layers = useMemo(
-      () => (point ? { ...base, marks: [point, ...base.marks] } : base),
-      [base, point],
-    ),
+  const layers = useMemo(() => {
+      const current =
+        clusterMarks.find((m) => m.name === cam.selected) ?? point;
+      return current ? { ...base, marks: [current, ...base.marks] } : base;
+    }, [base, point, cam.selected, clusterMarks]),
     ref = useRef<HTMLCanvasElement>(null),
     hits = useRef<Hit[]>([]),
     frame = useRef(0),
@@ -246,6 +276,10 @@ export function Atlas({ exit }: { exit: () => void }) {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (clusterId) {
+        if (e.key === "Escape") openClusters("");
+        return;
+      }
       if (voids) {
         if (e.key === "Escape") showVoids(false);
         return;
@@ -346,6 +380,20 @@ export function Atlas({ exit }: { exit: () => void }) {
   );
   return (
     <div className="atlas">
+      {clusterId && (
+        <ClusterBrowser
+          initial={clusterId}
+          catalog={clusterData}
+          error={clusterError}
+          close={() => openClusters("")}
+          visit={(mark) => {
+            openClusters("");
+            overlayClusters(true);
+            inspect(null);
+            go(mark);
+          }}
+        />
+      )}
       {voids && <VoidExplorer close={() => showVoids(false)} />}
       {sky && (
         <Microwave
@@ -383,7 +431,10 @@ export function Atlas({ exit }: { exit: () => void }) {
           />
         </div>
       )}
-      <div className="atlasWorld" inert={!!sky || horizon || field || voids}>
+      <div
+        className="atlasWorld"
+        inert={!!clusterId || !!sky || horizon || field || voids}
+      >
         {album && (
           <Collection initialTarget={album} onClose={() => showAlbum("")} />
         )}
@@ -420,9 +471,15 @@ export function Atlas({ exit }: { exit: () => void }) {
           onPointerCancel={() => (pointer.current = null)}
           onPointerUp={(e) => {
             if (pointer.current && !pointer.current.moved) {
-              const hit = hits.current.find(
-                (h) => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 13,
-              );
+              let hit: Hit | undefined,
+                best = 13;
+              for (const h of hits.current) {
+                const d = Math.hypot(h.x - e.clientX, h.y - e.clientY);
+                if (d < best && (!h.mark.cluster || d < 7)) {
+                  best = d;
+                  hit = h;
+                }
+              }
               if (hit) go(hit.mark);
               else if (data) {
                 const sampled = pickSurvey(
@@ -448,6 +505,15 @@ export function Atlas({ exit }: { exit: () => void }) {
             <small>THE OBSERVATORY &nbsp; / &nbsp; ATLAS</small>
             <h1>{label}</h1>
             <p>{description}</p>
+            {overlay && width >= 10 * MPC && (
+              <div className="redshift">
+                <span style={{ color: "#80dfdd" }}>◯ MCXC</span>　
+                <span style={{ color: "#ffb568" }}>○ PSZ2</span>　
+                <button onClick={() => overlayClusters(false)}>
+                  Hide clusters
+                </button>
+              </div>
+            )}
             {distant && qs && (
               <div className="redshift">
                 <label>
@@ -591,6 +657,18 @@ export function Atlas({ exit }: { exit: () => void }) {
           {selected && (
             <>
               <small>{selected.kind}</small>
+              {(selected.cluster || selected.name === "Shapley") && (
+                <button
+                  onClick={() => {
+                    stop();
+                    openClusters(
+                      selected.cluster ? selected.name : "MCXC J1327.9-3130",
+                    );
+                  }}
+                >
+                  Compare cluster measurements ↗
+                </button>
+              )}
               {selected.name === "Eridanus" && (
                 <button
                   onClick={() => {
@@ -705,6 +783,16 @@ export function Atlas({ exit }: { exit: () => void }) {
           </nav>
           <nav className="deep">
             <small>VISIT</small>
+            <button
+              onClick={() => {
+                stop();
+                openClusters(
+                  selected?.cluster ? selected.name : "MCXC J1327.9-3130",
+                );
+              }}
+            >
+              Galaxy clusters
+            </button>
             <button
               onClick={() => {
                 stop();

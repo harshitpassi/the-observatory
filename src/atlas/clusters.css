@@ -1,0 +1,257 @@
+.clusterBrowser {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 3vh 4vw;
+  background: #030609;
+  color: #f6f0e6;
+  z-index: 18;
+}
+.clusterBrowser header,
+.clusterActions,
+.clusterKey {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.clusterBrowser header {
+  justify-content: space-between;
+}
+.clusterBrowser h1 {
+  margin: 0;
+}
+.clusterActions {
+  margin: 1.8vh 0;
+}
+.clusterBrowser input,
+.clusterBrowser select {
+  background: #0d151d;
+  border: 1px solid #ffffff25;
+  border-radius: 7px;
+  font-size: 14px;
+  color: #d4e4ef;
+  padding: 10px;
+  min-width: 0;
+}
+.clusterActions input {
+  flex: 1;
+  min-width: 155px;
+}
+.clusterGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(350px, 1fr);
+  gap: 2.6vw;
+  align-items: start;
+}
+.atlas .clusterBrowser canvas {
+  position: static;
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+}
+.clusterCard {
+  padding: 18px;
+  background: #0d141b;
+  border: 1px solid #ffffff19;
+  border-radius: 12px;
+}
+.clusterCard select {
+  width: 100%;
+  display: block;
+  margin: 5px 0 12px;
+}
+.clusterCard h2 {
+  font:
+    27px Georgia,
+    serif;
+  margin: 8px 0;
+}
+.clusterCard a {
+  color: #7de0e1;
+}
+.szCluster a {
+  color: #b9a4ff;
+}
+.clusterBrowser .clusterCard p,
+.clusterBrowser > p {
+  font-size: 13px;
+}
+.clusterBrowser > p {
+  margin: 16px 0;
+  color: #9eafc1;
+}
+.clusterBrowser button {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.clusterBrowser button[aria-pressed="true"] {
+  background: #33291d;
+  color: #fdd197;
+  border-color: #e6bb7e88;
+}
+.clusterCard > div {
+  border-top: 1px solid #ffffff22;
+  margin: 10px 0;
+  padding: 10px 0 0;
+}
+.clusterKey {
+  justify-content: center;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.clusterCard .clusterOffset {
+  color: #f7c98e;
+}
+@media (max-width: 900px) {
+  .clusterGrid {
+    display: block;
+  }
+  .clusterCard {
+    margin-top: 16px;
+  }
+}
+.clusterBrowser header {
+  position: static;
+  pointer-events: auto;
+}
+.clusterBrowser .clusterCard label {
+  display: block;
+  font-size: 13px;
+}
+.clusterBrowser .clusterCard select {
+  max-width: 100%;
+}
+.fieldPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fieldFrame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #111821;
+  display: grid;
+  place-items: center;
+}
+.clusterLegend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  padding-top: 8px;
+}
+.clusterLegend .emission {
+  background: linear-gradient(
+    90deg,
+    #081023,
+    #1c315c,
+    #286b8f,
+    #30a5ad,
+    #9dd2a6,
+    #f6c565,
+    #fff4cc
+  );
+}
+.clusterImage {
+  text-align: center;
+}
+.clusterImage h3 {
+  font:
+    17px Georgia,
+    serif;
+  margin: 6px 0 10px;
+}
+.clusterImage output {
+  font:
+    13px ui-monospace,
+    monospace;
+  color: #f2c684;
+}
+.fieldFrame i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 1px 1px #141b21;
+}
+.xPin {
+  border: 2px solid #65e6fc;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+}
+.szPin {
+  border: 2px solid #ffbc60;
+  width: 13px;
+  height: 13px;
+}
+.fieldPick {
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  border-radius: 50%;
+}
+.clusterField .clusterKey {
+  margin: 12px auto;
+  color: #b9d3e5;
+}
+.clusterField p,
+.clusterField a {
+  font-size: 13px;
+}
+.clusterField a {
+  color: #afdcff;
+}
+.clusterField .clusterActions {
+  margin-top: 0;
+}
+.clusterCard .depthWarning {
+  color: #ff9789;
+  border-left: 2px solid;
+  padding-left: 10px;
+}
+.volumeGrid {
+  display: grid;
+  grid-template-columns: 1.7fr minmax(190px, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.volumeGrid svg {
+  width: 100%;
+  cursor: crosshair;
+  fill: #afc7d9;
+  text-anchor: middle;
+  font: 13px system-ui;
+}
+.volumeRead {
+  min-width: 0;
+  font-size: 13px;
+}
+.volumeRead label {
+  display: block;
+  margin: 12px 0;
+  color: #a8bac7;
+}
+.volumeRead input,
+.volumeRead select {
+  display: block;
+  width: 100%;
+  padding: 6px 0;
+  accent-color: #ffba75;
+}
+.volumeRead b {
+  color: #75e2de;
+}
+.volumeRead strong {
+  color: #ffbb78;
+}
+.volumeRead button {
+  margin-top: 10px;
+}
+@media (max-width: 630px) {
+  .volumeGrid {
+    display: block;
+  }
+}

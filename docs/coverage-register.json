@@ -209,9 +209,29 @@
           "name": "VAST SDSS DR7 v1.3.1",
           "url": "https://doi.org/10.5281/zenodo.11043278",
           "use": "VoidFinder components, directional mask, VIDE and REVOLVER definitions"
+        },
+        {
+          "name": "MCXC",
+          "url": "https://doi.org/10.26093/cds/vizier.35340109",
+          "use": "X-ray clusters"
+        },
+        {
+          "name": "PSZ2",
+          "url": "https://arxiv.org/abs/1502.01598",
+          "use": "SZ detections and associations"
+        },
+        {
+          "name": "Planck Compton y",
+          "url": "https://irsa.ipac.caltech.edu/data/Planck/release_2/all-sky-maps/ysz_index.html",
+          "use": "MILCA and NILC reconstructions"
+        },
+        {
+          "name": "ROSAT via CADE",
+          "url": "https://cade.irap.omp.eu/doku.php?id=rass",
+          "use": "X-ray count rate and exposure"
         }
       ],
-      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Eridanus links to the matched Cold Spot aperture profile and its opposite field. Density corrections and survey-specific profiles remain open."
+      "implementation": "VAST SDSS DR7 Planck 2018 comparison and published mask. Eridanus links to the matched Cold Spot aperture profile and its opposite field. MCXC and PSZ2 support independent redshift positions, neighborhood slices and linked ROSAT and Planck measurements. Density corrections and survey-specific profiles remain open."
     },
     {
       "id": "S6",
