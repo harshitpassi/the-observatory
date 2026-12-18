@@ -1,33 +1,34 @@
 const pi = Math.PI;
 function spread(x: number) {
   let result = 0;
-  for (let bit = 0; bit < 9; bit++) result |= ((x >> bit) & 1) << (2 * bit);
+  for (let bit = 0; bit < 11; bit++) result |= ((x >> bit) & 1) << (2 * bit);
   return result;
 }
-const offsets = Array.from({ length: 512 }, (_, i) => spread(i));
-export function pixel(l: number, b: number) {
+const offsets = Array.from({ length: 2048 }, (_, i) => spread(i));
+export function pixel(l: number, b: number, order: 9 | 11 = 9) {
   const t = (((l % 360) + 360) % 360) / 90,
     z = Math.sin((b * pi) / 180),
     a = Math.abs(z),
-    n = 512;
+    n = 1 << order,
+    last = n - 1;
   let face, x, y;
   if (a <= 2 / 3) {
     const p = Math.floor(n * (0.5 + t - 0.75 * z)),
       m = Math.floor(n * (0.5 + t + 0.75 * z));
-    const top = p >> 9,
-      bottom = m >> 9;
+    const top = p >> order,
+      bottom = m >> order;
     face = top === bottom ? top | 4 : top < bottom ? top : bottom + 8;
-    x = m & 511;
-    y = 511 - (p & 511);
+    x = m & last;
+    y = last - (p & last);
   } else {
     const segment = Math.floor(t),
       f = t - segment,
       s = n * Math.sqrt(3 * (1 - a));
-    const p = Math.min(511, Math.floor(f * s)),
-      m = Math.min(511, Math.floor((1 - f) * s));
+    const p = Math.min(last, Math.floor(f * s)),
+      m = Math.min(last, Math.floor((1 - f) * s));
     face = segment + (z > 0 ? 0 : 8);
-    x = z > 0 ? 511 - m : p;
-    y = z > 0 ? 511 - p : m;
+    x = z > 0 ? last - m : p;
+    y = z > 0 ? last - p : m;
   }
   return face * n * n + offsets[x] + 2 * offsets[y];
 }
@@ -56,15 +57,27 @@ export function renderSky(
   values: Float32Array,
   offset: number,
   range: number,
+  multiplier = 1000,
+  maskOnly = false,
+  native = false,
 ) {
   const { width: w, height: h } = ctx.canvas,
     img = ctx.createImageData(w, h);
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
-      const sky = skyAt((i + 0.5) / w, (j + 0.5) / h, offset);
+      const sky = native
+        ? { index: j * w + i }
+        : skyAt((i + 0.5) / w, (j + 0.5) / h, offset);
       if (!sky) continue;
-      const v = values[sky.index] * 1000;
-      if (!Number.isFinite(v)) continue;
+      const v = values[sky.index] * multiplier;
+      if (maskOnly || !Number.isFinite(v)) {
+        const k = 4 * (j * w + i);
+        img.data.set(
+          Number.isFinite(v) ? [115, 198, 211, 255] : [37, 44, 56, 255],
+          k,
+        );
+        continue;
+      }
       const t = Math.max(0, Math.min(6, 3 + (3 * v) / range)),
         a = Math.min(5, Math.floor(t)),
         k = 4 * (i + j * w);
@@ -74,4 +87,18 @@ export function renderSky(
       img.data[k + 3] = 255;
     }
   ctx.putImageData(img, 0, 0);
+}
+
+// Inverse gnomonic projection. Local east points left, Galactic north up.
+export function patchAt(lon: number, lat: number, x: number, y: number) {
+  const rad = pi / 180,
+    b = lat * rad,
+    t = Math.tan(5 * rad);
+  const east = (1 - 2 * x) * t,
+    north = (1 - 2 * y) * t;
+  const a = Math.cos(b) - north * Math.sin(b),
+    z = Math.sin(b) + north * Math.cos(b);
+  const l = (lon + Math.atan2(east, a) / rad + 360) % 360;
+  const latitude = Math.atan2(z, Math.hypot(a, east)) / rad;
+  return { lon: l, lat: latitude, index: pixel(l, latitude, 11) };
 }

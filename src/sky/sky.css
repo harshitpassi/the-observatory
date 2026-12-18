@@ -80,3 +80,85 @@
     monospace;
   color: #efc688;
 }
+.skyTabs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 1.2vh auto;
+  color: #abbccc;
+  font-size: 13px;
+}
+.atlas .skyTabs button {
+  font-size: 13px;
+  padding: 8px 13px;
+}
+.atlas .skyTabs button[aria-pressed="true"] {
+  border-color: #d6ac70a6;
+  color: #ffd092;
+  background: #33291d;
+}
+.skyTabs label {
+  padding: 8px;
+}
+.skyTabs input,
+.spectra input {
+  accent-color: #e5b272;
+}
+.skyMap.skyPatch {
+  width: min(80vw, 46vh);
+  aspect-ratio: 1;
+}
+.spectra {
+  max-width: 1050px;
+  margin: 2.5vh auto;
+}
+.spectra svg {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  font: 14px system-ui;
+  fill: #b5c9da;
+}
+.spectra input[type="range"] {
+  width: 88%;
+  margin: 12px auto 18px;
+}
+.spectra .skyread span {
+  color: #91d4f8;
+}
+.microwave .skyread {
+  line-height: 1.65;
+}
+.microwave a {
+  color: #a9cbe8;
+  font-size: 13px;
+}
+@media (max-height: 950px) {
+  .skyMap:not(.skyPatch) {
+    width: min(87vw, 91vh);
+    margin: 1vh auto;
+  }
+  .microwave {
+    padding-top: 2vh;
+  }
+  .microwave p {
+    margin: 1vh auto;
+  }
+}
+.spectra .skyread span {
+  display: inline-block;
+  margin-inline: 1em;
+}
+.spectra svg {
+  max-height: 42vh;
+}
+.spectra {
+  width: min(100%, 101vh);
+  margin: 1.5vh auto;
+}
+.skyMap:not(.skyPatch) {
+  width: min(87vw, 92vh);
+  margin: 1vh auto;
+}

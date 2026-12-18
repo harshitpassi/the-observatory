@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { renderSky, skyAt } from "./healpix";
-import provenance from "../../reports/wmap.json";
+import { renderSky, skyAt, patchAt } from "./healpix";
+import { loadMap, size, type Layer, type Center } from "./planck";
+import wmap from "../../reports/wmap.json";
+import planck from "../../reports/planck.json";
+import { Spectra } from "./Spectra";
 import "./sky.css";
+const layers = {
+  WMAP: "WMAP · ΔT",
+  I_STOKES: "Planck · ΔT",
+  Q_STOKES: "Planck · Q",
+  U_STOKES: "Planck · U",
+};
 export function Microwave({
   close,
   fromHorizon,
@@ -10,140 +19,261 @@ export function Microwave({
   fromHorizon?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [layer, choose] = useState<Layer>("WMAP"),
+    [chart, plot] = useState(false),
+    [mask, showMask] = useState(false);
+  const [center, zoom] = useState<Center>(),
+    [local, move] = useState([0.5, 0.5]);
   const [values, set] = useState<Float32Array>(),
     [error, fail] = useState(false),
     [offset, turn] = useState(0),
     [range, scale] = useState(250),
-    [xy, select] = useState([0.5, 0.5]);
+    [global, select] = useState([0.5, 0.5]);
+  const satellite = layer !== "WMAP",
+    pol = layer === "Q_STOKES" || layer === "U_STOKES",
+    source = satellite ? planck : wmap;
+  const xy = center ? local : global,
+    full = skyAt(global[0], global[1], offset)!;
+  const ix = Math.floor(xy[0] * size),
+    iy = Math.floor(xy[1] * size);
+  const point = center
+    ? patchAt(center.lon, center.lat, (ix + 0.5) / size, (iy + 0.5) / size)
+    : full;
+  const multiplier = satellite ? 1e6 : 1000;
+  const temp = values
+    ? values[center ? iy * size + ix : point.index] * multiplier
+    : NaN;
   useEffect(() => {
     const ctrl = new AbortController();
-    Promise.resolve()
-      .then(() => fetch("/cache/wmap.bin", { signal: ctrl.signal }))
-      .then((r) => r.arrayBuffer())
-      .then(async (bytes) => {
-        if (bytes.byteLength !== provenance.pixels * 4)
-          throw Error("Wrong size");
-        const hash = Array.from(
-          new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-          (b) => b.toString(16).padStart(2, "0"),
-        ).join("");
-        if (hash !== provenance.derivedSha256) throw Error("Changed data");
-        if (!ctrl.signal.aborted) set(new Float32Array(bytes));
+    set(undefined);
+    fail(false);
+    loadMap(layer, ctrl.signal, center)
+      .then((data) => {
+        if (!ctrl.signal.aborted) set(data);
       })
       .catch(() => {
         if (!ctrl.signal.aborted) fail(true);
       });
     return () => ctrl.abort();
-  }, []);
+  }, [layer, center]);
   useEffect(() => {
-    if (ref.current && values)
-      renderSky(ref.current.getContext("2d")!, values, offset, range);
-  }, [values, offset, range]);
-  const point = skyAt(xy[0], xy[1], offset);
-  const temp = point && values ? values[point.index] * 1000 : NaN;
+    if (ref.current && values && !chart)
+      renderSky(
+        ref.current.getContext("2d")!,
+        values,
+        offset,
+        range,
+        multiplier,
+        mask,
+        !!center,
+      );
+  }, [values, offset, range, multiplier, mask, center, chart]);
+  function aim(x: number, y: number) {
+    if (center) {
+      if (x >= 0 && y >= 0 && x < 1 && y < 1) move([x, y]);
+    } else if (skyAt(x, y, offset)) select([x, y]);
+  }
   return (
-    <div className="microwave">
+    <div className="microwave" role="dialog" aria-label="Microwave sky">
       <div className="skyhead">
         <div>
           <small>THE OBSERVATORY / MICROWAVE SKY</small>
-          <h1>The oldest light we can see</h1>
+          <h1>
+            {chart
+              ? "The sound of the early universe"
+              : "The oldest light we can see"}
+          </h1>
         </div>
         <button autoFocus onClick={close}>
           ← {fromHorizon ? "Observable universe" : "Cosmic atlas"}
         </button>
       </div>
-      <p>
-        About 380,000 years after the Big Bang, light began to travel freely. We
-        see that epoch in every direction. The ellipse unfolds our whole sky
-        onto a flat map.
-      </p>
-      {error ? (
-        <p role="alert">
-          WMAP data missing or damaged. Run npm run data:sky and reopen this
-          view.
-        </p>
-      ) : !values ? (
-        <p>Reading 3,145,728 local sky pixels…</p>
-      ) : (
-        <div className="skyMap">
-          <canvas
-            ref={ref}
-            width={1536}
-            height={768}
-            aria-label="Galactic Mollweide map. Select a pixel or use arrow keys."
-            tabIndex={0}
-            onKeyDown={(e) => {
-              const delta: Record<string, number[]> = {
-                ArrowLeft: [-1, 0],
-                ArrowRight: [1, 0],
-                ArrowUp: [0, -1],
-                ArrowDown: [0, 1],
-              };
-              const d = delta[e.key];
-              if (d) {
-                e.preventDefault();
-                const next = [xy[0] + d[0] / 256, xy[1] + d[1] / 128];
-                if (skyAt(next[0], next[1], offset)) select(next);
+      <div className="skyTabs">
+        {(Object.keys(layers) as Layer[]).map((key) => (
+          <button
+            key={key}
+            aria-pressed={!chart && layer === key}
+            onClick={() => {
+              plot(false);
+              if (key === layer) return;
+              set(undefined);
+              choose(key);
+              scale(key === "Q_STOKES" || key === "U_STOKES" ? 25 : 250);
+              if (key === "WMAP") {
+                zoom(undefined);
+                showMask(false);
               }
             }}
-            onPointerDown={(e) => {
-              const r = e.currentTarget.getBoundingClientRect(),
-                x = (e.clientX - r.left) / r.width,
-                y = (e.clientY - r.top) / r.height;
-              if (skyAt(x, y, offset)) select([x, y]);
-            }}
-          />
-          <span style={{ left: xy[0] * 100 + "%", top: xy[1] * 100 + "%" }} />
-        </div>
+          >
+            {layers[key]}
+          </button>
+        ))}
+        <button aria-pressed={chart} onClick={() => plot(true)}>
+          Angular power
+        </button>
+      </div>
+      {chart ? (
+        <Spectra />
+      ) : (
+        <>
+          <p>
+            {pol
+              ? "Scattering polarized the early light. Q and U measure signed components of linear polarization in local Galactic axes (COSMO convention). Noise contributes to the fine grain."
+              : "About 380,000 years after the Big Bang, the universe became transparent. Blue and red show tiny departures from the average temperature of the microwave sky."}
+          </p>
+          {error ? (
+            <p role="alert">
+              Missing or damaged map. Run npm run{" "}
+              {satellite ? "data:planck" : "data:sky"} and reopen this view.
+            </p>
+          ) : !values ? (
+            <p role="status">Reading local sky pixels…</p>
+          ) : (
+            <div className={"skyMap" + (center ? " skyPatch" : "")}>
+              <canvas
+                ref={ref}
+                width={center ? size : 1536}
+                height={center ? size : 768}
+                aria-label={
+                  (center ? "10° Galactic detail" : "Galactic Mollweide map") +
+                  ". Select a pixel or use arrow keys."
+                }
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  const d = (
+                    {
+                      ArrowLeft: [-1, 0],
+                      ArrowRight: [1, 0],
+                      ArrowUp: [0, -1],
+                      ArrowDown: [0, 1],
+                    } as Record<string, number[]>
+                  )[e.key];
+                  if (d) {
+                    e.preventDefault();
+                    aim(
+                      xy[0] + d[0] / (center ? size : 256),
+                      xy[1] + d[1] / (center ? size : 128),
+                    );
+                  }
+                }}
+                onPointerDown={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  aim(
+                    (e.clientX - r.left) / r.width,
+                    (e.clientY - r.top) / r.height,
+                  );
+                }}
+              />
+              <span
+                style={{ left: xy[0] * 100 + "%", top: xy[1] * 100 + "%" }}
+              />
+            </div>
+          )}
+          <div className="skyread" aria-live="polite">
+            {values && (
+              <>
+                Galactic ℓ {point.lon.toFixed(3)}° · b {point.lat.toFixed(3)}
+                °　/　HEALPix {point.index}　/{" "}
+                {Number.isFinite(temp)
+                  ? mask
+                    ? "Accepted"
+                    : (pol ? layer[0] : "ΔT") + " " + temp.toFixed(2) + " µK"
+                  : satellite
+                    ? "Masked"
+                    : "Unavailable"}
+              </>
+            )}
+          </div>
+          <div className="skycontrols">
+            {!center ? (
+              <label>
+                Central longitude{" "}
+                <input
+                  type="range"
+                  min="0"
+                  max="360"
+                  value={offset}
+                  onChange={(e) => turn(+e.target.value)}
+                />
+                {offset}°
+              </label>
+            ) : (
+              <span>10° field · NSIDE 2048</span>
+            )}
+            {mask ? (
+              <span>Blue · accepted　 Slate · excluded</span>
+            ) : (
+              <>
+                <span>−{range} µK</span>
+                <div className="skygradient" />
+                <span>+{range} µK</span>
+                <label>
+                  Contrast{" "}
+                  <select
+                    value={range}
+                    onChange={(e) => scale(+e.target.value)}
+                  >
+                    {(pol ? [5, 15, 25, 50, 100] : [100, 250, 500]).map((r) => (
+                      <option key={r} value={r}>
+                        ±{r} µK
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+          </div>
+          {satellite ? (
+            <>
+              <div className="skyTabs">
+                <button
+                  onClick={() => {
+                    set(undefined);
+                    move([0.5, 0.5]);
+                    zoom(center ? undefined : full);
+                  }}
+                >
+                  {center ? "← Whole sky" : "Inspect 10° field"}
+                </button>
+                <button aria-pressed={mask} onClick={() => showMask(!mask)}>
+                  Confidence mask
+                </button>
+                <span>
+                  {planck.layers[layer].mask} ·{" "}
+                  {(
+                    (100 * planck.layers[layer].accepted) /
+                    planck.pixels
+                  ).toFixed(1)}
+                  % of native sky retained
+                </span>
+              </div>
+              <p>
+                {center
+                  ? "Each sample uses the nearest native SMICA pixel. Galactic north is up at the center."
+                  : "Each overview pixel averages 16 native samples. One excluded sample masks the whole pixel. Select a direction to inspect the original resolution."}{" "}
+                Slate gaps follow the confidence mask. Contrast affects display
+                only.
+              </p>
+            </>
+          ) : (
+            <p>
+              This five-band reconstruction reduces Galactic foregrounds. NASA
+              cautions that features below about 10° have uncertain bias
+              corrections. Contrast clips the display only.
+            </p>
+          )}
+          <p>
+            <a href={source.documentation} target="_blank" rel="noreferrer">
+              {satellite
+                ? "ESA Planck · SMICA PR3"
+                : "NASA LAMBDA · WMAP Science Team · nine-year ILC DR5"}{" "}
+              ↗
+            </a>{" "}
+            · Galactic NESTED · NSIDE {center ? 2048 : 512} ·{" "}
+            <a href={source.url}>Original FITS</a>
+          </p>
+        </>
       )}
-      <div className="skyread" aria-live="polite">
-        {point && values && (
-          <>
-            Galactic ℓ {point.lon.toFixed(2)}° · b {point.lat.toFixed(2)}°
-            &nbsp; / &nbsp; HEALPix {point.index} &nbsp; / &nbsp; ΔT{" "}
-            {Number.isFinite(temp) ? temp.toFixed(2) + " µK" : "unavailable"}
-          </>
-        )}
-      </div>
-      <div className="skycontrols">
-        <label>
-          Central longitude{" "}
-          <input
-            type="range"
-            min="0"
-            max="360"
-            value={offset}
-            onChange={(e) => turn(+e.target.value)}
-          />
-          {offset}°
-        </label>
-        <span>−{range} µK</span>
-        <div className="skygradient" />
-        <span>+{range} µK</span>
-        <label>
-          Contrast
-          <select value={range} onChange={(e) => scale(+e.target.value)}>
-            {[100, 250, 500].map((r) => (
-              <option key={r} value={r}>
-                ±{r} µK
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p>
-        Blue and red encode cooler and warmer fluctuations. Contrast clips the
-        display only. This five-band reconstruction reduces Galactic
-        foregrounds. NASA cautions that features below about 10° have uncertain
-        bias corrections.
-      </p>
-      <p>
-        <a href={provenance.documentation} target="_blank" rel="noreferrer">
-          NASA LAMBDA · WMAP Science Team · nine-year ILC DR5 ↗
-        </a>{" "}
-        · Galactic north up · Longitude increases left ·{" "}
-        <a href={provenance.url}>Original FITS</a>
-      </p>
     </div>
   );
 }

@@ -18,7 +18,9 @@ if (!process.env.FIELD_PYTHON)
     "-r",
     "tools/field/requirements.txt",
   ]);
-if (process.argv.includes("--jades")) {
+if (process.argv.includes("--planck"))
+  run(python, ["-B", "tools/atlas/planck.py"]);
+else if (process.argv.includes("--jades")) {
   run(python, ["-B", "tools/field/jades_catalog.py"]);
   run(python, ["-B", "tools/field/nircam.py"]);
   run(python, ["-B", "tools/field/register.py"]);

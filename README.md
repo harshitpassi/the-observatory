@@ -10,7 +10,7 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow at least 6 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow at least 12 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
@@ -18,6 +18,7 @@ npm run data:maps
 npm run data:atlas
 npm run data:quasars
 npm run data:sky
+npm run data:planck
 npm run data:field
 npm run data:jades
 npm run data:voids
@@ -82,6 +83,17 @@ Publisher records, exact credits and processing metadata are in data/curated, pu
 Choose Quasars to inspect 39,623 SDSS DR16Q catalog entries with best available redshift 3 through 7. Adjust minimum redshift, rotate the survey and select a point for its J2000 coordinates, lookback time and comoving distance. The two lobes reflect the survey footprint and the inner gap reflects the redshift cut. Catalog redshifts can include outliers. The radial model assumes flat ΛCDM with H₀ = 70 km/s/Mpc, Ωₘ = 0.3, and no radiation term. Do not extrapolate it to last scattering.
 
 Microwave sky opens NASA’s nine-year WMAP ILC map. Select a sky direction or use the arrow keys on the focused map. Contrast changes the palette only. Escape restores the atlas. The sky projection has angular coordinates, with no invented depth. See reports/quasars.json and reports/wmap.json for the release queries and checksums.
+
+### Planck sky and angular power
+
+Choose Planck ΔT, Q or U in Microwave sky. Pick any direction, then Inspect 10° field. The detail panel projects the nearest native pixel onto a tangent plane. Switch among the three layers to keep that field and cursor position. Confidence mask highlights accepted samples in blue. A missing measurement remains a gap even when the mask overlay is off.
+
+The [ESA Planck PR3 SMICA FITS product](https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/previews/COM_CMB_IQU-smica_2048_R3.00_full/index.html) uses Galactic NESTED NSIDE 2048. The local cache stores non-inpainted I, Q and U as thermodynamic K with rejected samples replaced by NaN. The interface converts to µK. The original FITS retains INT_BEAM, POL_BEAM and the native HEALPix pixelization. No beam or pixel-window deconvolution is applied to this display. For the NSIDE 512 overview only, we average each group of 16 native samples if all pass the relevant mask. Q and U previews average local components without parallel transport and are unsuitable for quantitative spin analysis. The native view reads the original components. Temperature and polarization masks are confidence selections, not per-pixel error estimates. Avoid interpreting a noisy patch as a detection.
+
+Angular power loads the [published Planck binned spectra](https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/) independently of the displayed sky maps. TT uses R3.01, TE and EE use R3.02. Each row carries effective multipole, Dℓ, lower and upper errors, and fit in the same bin. Subtract fit shows signed residuals. This is a comparison with the release model. Independent cross-mission estimation still requires matched sky cuts, beams, noise treatment and pixel windows.
+
+Run `npm run data:planck` with curl and the field Python environment to cache the 2.01 GB original and about 642 MB of derivatives. The builder checks source hashes and produces 192 tiles per native layer. `npm run data:verify` validates every tile, spectrum row and 128 directions per layer against original FITS records. The Astropy HEALPix references reuse the WMAP test directions at NSIDE 2048.
+
 
 ## Run browser checks continuously
 

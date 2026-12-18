@@ -283,7 +283,7 @@
           "use": "Last scattering and observational limits"
         }
       ],
-      "implementation": "WMAP ILC temperature, approximate background cosmology and photon propagation timeline. Planck maps and matched uncertainty products remain open."
+      "implementation": "WMAP ILC temperature, approximate background cosmology and photon propagation timeline. Planck PR3 SMICA I/Q/U, confidence masks, native tiles and published TT/TE/EE spectra with fit residuals. Frequency and foreground maps, matched uncertainty products and independent cross-mission estimation remain open."
     },
     {
       "id": "S8",

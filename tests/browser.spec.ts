@@ -392,3 +392,48 @@ test("Hubble and Webb · common grid and instrument comparison", async ({
   });
   await expect(page.locator(".fieldRead h2")).toContainText("#1037");
 });
+
+test("Planck · confidence masks, native IQU, measured peaks and residuals", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByRole("button", { name: "Microwave sky" }).click();
+  const sky = page.locator(".microwave"),
+    read = sky.locator(".skyread"),
+    map = sky.locator("canvas");
+  const button = (name: string) =>
+    sky.getByRole("button", { name, exact: true });
+  await button("Planck · ΔT").click();
+  await expect(read).toContainText("Masked");
+  await button("Confidence mask").click();
+  await expect(button("Confidence mask")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await map.focus();
+  await page.keyboard.down("ArrowUp");
+  for (let i = 1; i < 24; i++) await page.keyboard.press("ArrowUp");
+  await page.keyboard.up("ArrowUp");
+  await expect(read).toContainText("Accepted");
+  await button("Confidence mask").click();
+  await button("Inspect 10° field").click();
+  await expect(read).toContainText("ΔT -100.82 µK");
+  await button("Planck · Q").click();
+  await expect(read).toContainText("Q -8.86 µK");
+  await button("Planck · U").click();
+  await expect(read).toContainText("U 16.95 µK");
+  await expect(read).toContainText("20771023");
+  await button("← Whole sky").click();
+  await expect(read).toContainText("1298188");
+  await button("Angular power").click();
+  await expect(read).toContainText("5,793.4");
+  await button("Cross-correlation · TE").click();
+  await sky.getByLabel("Subtract fit").check();
+  await expect(read).toContainText("Δ 0.612");
+  await button("Polarization · EE").click();
+  await sky.getByLabel("Planck multipole bin").fill("65");
+  await expect(read).toContainText("1988.0");
+  await button("WMAP · ΔT").click();
+  await expect(map).toBeVisible();
+});

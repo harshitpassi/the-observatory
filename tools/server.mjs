@@ -61,7 +61,11 @@ const server = http.createServer(async (req, res) => {
   if (!["GET", "HEAD"].includes(req.method)) return finish(405, "Read only");
   let file;
   if (name === "/") file = "dist/index.html";
-  else if (name === "/cache/wmap.bin") file = "public/cache/wmap.bin";
+  else if (
+    name === "/cache/wmap.bin" ||
+    /^\/cache\/planck\/[a-f0-9]{64}\.bin$/.test(name)
+  )
+    file = "public" + name;
   else if (/^\/assets\/[\w.-]+\.(js|css)$/.test(name)) file = "dist" + name;
   else if (
     /^\/cache\/(?:[a-f0-9]{64}\.(?:png|jpg|json)|(?:maps|frames|health|atlas|quasars|month|spatial|spatial\/[a-f0-9]{64})\.json)$/.test(

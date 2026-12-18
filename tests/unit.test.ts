@@ -460,3 +460,16 @@ test("masked positions and off-plane spheres cannot create a void detection", ()
   expect(sectionRadius(5, -3)).toBe(4);
   expect(sectionRadius(5, 5.1)).toBe(0);
 });
+
+import planckSamples from "./planck-reference.json";
+import { patchAt } from "../src/sky/healpix";
+test("Planck native pixels, parent positions and gnomonic center agree with Astropy", () => {
+  for (const [l, b, i] of planckSamples) {
+    expect(pixel(l!, b!, 11)).toBe(i);
+    expect(pixel(l!, b!)).toBe(Math.floor(i! / 16));
+    expect(patchAt(l!, b!, 0.5, 0.5).index).toBe(i);
+  }
+  expect(patchAt(0, 0, 0, 0.5).lon).toBeCloseTo(5);
+  expect(patchAt(0, 0, 1, 0.5).lon).toBeCloseTo(355);
+  expect(patchAt(0, 0, 0.5, 0).lat).toBeCloseTo(5);
+});
