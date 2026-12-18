@@ -8,12 +8,13 @@ Use Node 25.9 and npm 11 or compatible versions. From this directory run `npm st
 
 ## Prepare a clean checkout
 
-Allow about 1 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The two photographs and four map derivatives use about 22 MiB. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
+Allow about 1 GB for dependencies, build output, the npm cache and chapter data, plus space for optional browser binaries. The two original map TIFFs are about 203 MiB together. The ten observations, four map derivatives and atlas data use about 40 MiB plus survey originals. Keep these private, noncommercial local files out of Git. A fresh clone needs publisher access for setup.
 
 ```sh
 npm ci
 npm run data:maps
 npm run data:atlas
+npm run data:planets
 npm run data:sync -- --target Jupiter --target Europa
 npm run data:review
 npm run data:verify
@@ -21,11 +22,11 @@ npm run build
 npm start
 ```
 
-Run the same map and sync commands to retry failed downloads. Missing products must be reviewed if publisher checksums change. Never substitute an oblique photograph for a map. Review candidates with the printed links and metadata. After independently reviewing rights, dates, original JPEG dimensions and checksum, use `npm run data:review -- --import path/to/reviewed.json` with the schema exemplified by data/curated/frame.json. The import is an explicit human approval. Search results alone never enter the viewer.
+Run the corresponding data command above to retry failed downloads. Missing products must be reviewed if publisher checksums change. Never substitute an oblique photograph for a map. Review candidates with the printed links and metadata. After independently reviewing rights, dates, original JPEG dimensions and checksum, use `npm run data:review -- --import path/to/reviewed.json` with the schema exemplified by data/curated/frame.json. The import is an explicit human approval. Search results alone never enter the viewer.
 
 ## Cosmic atlas
 
-Press A or select Cosmic atlas. Scroll or use the logarithmic scale to travel from Jupiter’s moons past the solar system, stellar neighborhood, Milky Way and Local Group to a field spanning billions of light-years. Drag to rotate. Use the depth slider to isolate a thinner slice. Search with / or visit Shapley, Laniakea, Boötes or Eridanus directly. Escape returns to the chapter.
+Press A or select Cosmic atlas. Scroll or use the logarithmic scale to travel from Jupiter’s moons past the solar system, stellar neighborhood, Milky Way and Local Group to a field spanning billions of light-years. Drag to rotate. Use the depth slider to isolate a thinner slice. Search with / or visit Shapley, Laniakea, Boötes or Eridanus directly. Select a measured star or galaxy for its catalog ID and distance evidence. Choose a planet and use View imagery for its reviewed NASA observation. Neptune opens a two-filter-set comparison. Escape returns to the chapter.
 
 Markers are enlarged and distances in the orthographic atlas are shown as transverse spans. JPL geometric positions for 18 solar-system bodies share the chapter epoch. Run `npm run atlas:solar` to regenerate that snapshot. The local star layer uses ESA Hipparcos positions at J1991.25 and parallax greater than 10 milliarcseconds. The disk is illustrative. McConnachie 2012 supplies nearby galaxy positions and heliocentric distances.
 
@@ -66,4 +67,4 @@ Geometric body-center states use barycentric ICRF km and km/s at ten-minute TDB 
 
 Both maps run eastward from the zero meridian. The Jupiter map uses planetographic latitude and a SPICE rotation into IAU_JUPITER. OPAL cycle 30 rotation A is a historical three-filter display composite. The cycle notes describe 0 to +90 degrees, inconsistent with the full 3600 by 1800 product at ten pixels per degree. This build interprets the full raster as 90 N through 90 S, consistent with the Great Red Spot south of the equator. Independent landmark checks remain open. Jupiter uses an equatorial reference sphere. Europa uses an ellipsoid surface normal and a simplified ice foreground. Apparent light time, meter-scale local terrain and a registered Juno footprint are unavailable.
 
-Publisher records, exact credits and processing metadata are in data/curated, public/cache/maps.json and reports. The NASA images are licensed for noncommercial use with attribution and share-alike conditions. Review each original before any redistribution. The Hubble OPAL data are from NASA/ESA HST, OPAL PI A. Simon, archived by STScI, operated by AURA under NASA contract NAS 5-26555, DOI 10.17909/T9G593.
+Publisher records, exact credits and processing metadata are in data/curated, public/cache/maps.json and reports. The two processed JunoCam frames have noncommercial attribution and share-alike terms. Other rights and credits are item-specific. Review each original before any redistribution. The Hubble OPAL data are from NASA/ESA HST, OPAL PI A. Simon, archived by STScI, operated by AURA under NASA contract NAS 5-26555, DOI 10.17909/T9G593.

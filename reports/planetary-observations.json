@@ -1,0 +1,120 @@
+[
+  {
+    "targetNaifId": 199,
+    "productId": "PIA10179",
+    "source": "https://science.nasa.gov/photojournal/an-overview-of-mercury-as-messenger-approached/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:24.211Z",
+    "capture": {
+      "start": "2008-01-14",
+      "end": "2008-01-14",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "2008-01-18",
+    "verifiedUtc": "2026-12-18T13:22:45.263Z"
+  },
+  {
+    "targetNaifId": 299,
+    "productId": "PIA00072",
+    "source": "https://science.nasa.gov/photojournal/venus-cloud-patterns-colorized-and-filtered/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:24.400Z",
+    "capture": {
+      "start": "1990-02-14",
+      "end": "1990-02-14",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "1996-02-01",
+    "verifiedUtc": "2026-12-18T13:22:45.300Z"
+  },
+  {
+    "targetNaifId": 399,
+    "productId": "PIA00122",
+    "source": "https://science.nasa.gov/photojournal/earth-india-and-australia/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:24.724Z",
+    "capture": {
+      "start": "1990-12-11",
+      "end": "1990-12-11",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "1996-02-08",
+    "verifiedUtc": "2026-12-18T13:22:45.335Z"
+  },
+  {
+    "targetNaifId": 499,
+    "productId": "PIA00407",
+    "source": "https://science.nasa.gov/photojournal/global-color-views-of-mars/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:24.959Z",
+    "capture": null,
+    "published": "1998-06-08",
+    "verifiedUtc": "2026-12-18T13:22:45.754Z"
+  },
+  {
+    "targetNaifId": 699,
+    "productId": "PIA14934",
+    "source": "https://science.nasa.gov/photojournal/a-splendor-seldom-seen/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:25.300Z",
+    "capture": {
+      "start": "2012-10-17",
+      "end": "2012-10-17",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "2012-12-18",
+    "verifiedUtc": "2026-12-18T13:22:45.916Z"
+  },
+  {
+    "targetNaifId": 799,
+    "productId": "PIA18182",
+    "source": "https://science.nasa.gov/photojournal/uranus-as-seen-by-nasas-voyager-2/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:25.354Z",
+    "capture": {
+      "start": "1986",
+      "end": "1986",
+      "precision": "year",
+      "scale": "publisher calendar"
+    },
+    "published": "1986-12-18",
+    "verifiedUtc": "2026-12-18T13:22:45.956Z"
+  },
+  {
+    "targetNaifId": 899,
+    "productId": "PIA01492",
+    "source": "https://science.nasa.gov/photojournal/neptune-full-disk-view/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:25.754Z",
+    "capture": {
+      "start": "1989-08",
+      "end": "1989-08",
+      "precision": "month",
+      "scale": "publisher calendar"
+    },
+    "published": "1998-10-30",
+    "verifiedUtc": "2026-12-18T13:22:46.014Z"
+  },
+  {
+    "targetNaifId": 899,
+    "productId": "PIA00057",
+    "source": "https://science.nasa.gov/photojournal/neptune-false-color-image-of-haze/",
+    "provider": "NASA Photojournal",
+    "coverage": "manual item review",
+    "reviewedUtc": "2026-12-18T13:22:26.110Z",
+    "capture": null,
+    "published": "1996-01-29",
+    "verifiedUtc": "2026-12-18T13:22:46.044Z"
+  }
+]

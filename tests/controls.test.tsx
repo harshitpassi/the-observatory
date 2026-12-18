@@ -106,15 +106,43 @@ test("cosmic atlas supports scale presets, depth slicing, search, and return", a
   fireEvent.keyDown(window, { key: "Escape" });
   expect(screen.queryByLabelText("Atlas scale")).toBeNull();
 });
-test("the first key immediately after restoring a surface camera opens Observations",async()=>{
- const {App}=await import('../src/ui/main')
- const {initial}=await import('../src/tours/chapter')
- localStorage.setItem('chapter1',JSON.stringify({...initial,t:65}))
- vi.mocked(fetch).mockImplementation(async(url)=>({json:async()=>String(url).includes("frames")?[pin,europa]:{}} as Response))
- render(<App/>)
- expect(document.documentElement.dataset.shortcuts).toBe('ready')
- expect(screen.getByText(/Europa · Surface model/)).toBeTruthy()
- fireEvent.keyDown(window,{key:"2"})
- fireEvent.click(await screen.findByRole('button',{name:'Compare side by side'}))
- expect(document.querySelectorAll('.pane')).toHaveLength(2)
-})
+test("the first key immediately after restoring a surface camera opens Observations", async () => {
+  const { App } = await import("../src/ui/main");
+  const { initial } = await import("../src/tours/chapter");
+  localStorage.setItem("chapter1", JSON.stringify({ ...initial, t: 65 }));
+  vi.mocked(fetch).mockImplementation(
+    async (url) =>
+      ({
+        json: async () => (String(url).includes("frames") ? [pin, europa] : {}),
+      }) as Response,
+  );
+  render(<App />);
+  expect(document.documentElement.dataset.shortcuts).toBe("ready");
+  expect(screen.getByText(/Europa · Surface model/)).toBeTruthy();
+  fireEvent.keyDown(window, { key: "2" });
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Compare side by side" }),
+  );
+  expect(document.querySelectorAll(".pane")).toHaveLength(2);
+});
+test("all core planets have reviewed images and Neptune opens two distinct filter sets", async () => {
+  const { Collection } = await import("../src/ui/Collection");
+  const { default: planets } = await import("../data/curated/planets.json");
+  vi.mocked(fetch).mockImplementation(
+    async () => ({ json: async () => [pin, europa, ...planets] }) as Response,
+  );
+  render(<Collection initialTarget="899" onClose={() => {}} />);
+  await screen.findByText(/green, orange/, { selector: ".meta" });
+  expect(
+    screen.getByText(/blue, green, methane absorption/, { selector: ".meta" }),
+  ).toBeTruthy();
+  expect(document.querySelectorAll(".pane")).toHaveLength(2);
+  const target = screen.getByLabelText("Target") as HTMLSelectElement;
+  for (const id of [199, 299, 399, 499, 599, 699, 799, 899]) {
+    fireEvent.change(target, { target: { value: String(id) } });
+    expect(document.querySelector(".pane img")).toBeTruthy();
+    expect(document.querySelector(".pane a")?.getAttribute("href")).toMatch(
+      /^https:\/\/science.nasa.gov/,
+    );
+  }
+});

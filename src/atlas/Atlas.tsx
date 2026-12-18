@@ -1,3 +1,5 @@
+import { Collection, targetNames } from "../ui/Collection";
+import planetFrames from "../../data/curated/planets.json";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 
 import {
@@ -11,7 +13,7 @@ import {
   type Catalog,
   type Mark,
 } from "./space";
-import { pickSurvey,draw, buildLayers, type Hit, type Camera } from "./draw";
+import { pickSurvey, draw, buildLayers, type Hit, type Camera } from "./draw";
 import { clamp } from "../tours/chapter";
 import epoch from "../../data/curated/chapter.json";
 import "./atlas.css";
@@ -46,15 +48,19 @@ const sources = [
   ],
 ];
 export function Atlas({ exit }: { exit: () => void }) {
-  const [point,inspect]=useState<Mark|null>(null)
+  const [album, showAlbum] = useState("");
+  const [point, inspect] = useState<Mark | null>(null);
   const [data, load] = useState<Catalog | null>(null),
     [error, fail] = useState(false),
     [cam, set] = useState(first),
     [query, search] = useState(""),
     [open, toggle] = useState(false),
     [notes, explain] = useState(false);
-  const base=useMemo(()=>buildLayers(data),[data])
- const layers=useMemo(()=>point?{...base,marks:[point,...base.marks]}:base,[base,point]),
+  const base = useMemo(() => buildLayers(data), [data]);
+  const layers = useMemo(
+      () => (point ? { ...base, marks: [point, ...base.marks] } : base),
+      [base, point],
+    ),
     ref = useRef<HTMLCanvasElement>(null),
     hits = useRef<Hit[]>([]),
     frame = useRef(0),
@@ -166,6 +172,10 @@ export function Atlas({ exit }: { exit: () => void }) {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (album) {
+        if (e.key === "Escape") showAlbum("");
+        return;
+      }
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.key === "Escape") {
         if (open) toggle(false);
@@ -221,6 +231,9 @@ export function Atlas({ exit }: { exit: () => void }) {
                 ? "2MRS + 2dFGRS · blue wedges show survey coverage"
                 : "2MRS · redshift-space reconstruction";
   const label = selected?.name ?? region;
+  const albumId = [599, 502, ...planetFrames.map((x) => x.targetNaifId)].find(
+    (id) => targetNames.get(id) === selected?.name,
+  );
   const match = layers.marks.filter((m) =>
     (m.name + " " + m.kind)
       .toLowerCase()
@@ -235,6 +248,9 @@ export function Atlas({ exit }: { exit: () => void }) {
   );
   return (
     <div className="atlas">
+      {album && (
+        <Collection initialTarget={album} onClose={() => showAlbum("")} />
+      )}
       <canvas
         ref={ref}
         role="img"
@@ -271,10 +287,21 @@ export function Atlas({ exit }: { exit: () => void }) {
               (h) => Math.hypot(h.x - e.clientX, h.y - e.clientY) < 13,
             );
             if (hit) go(hit.mark);
- else if(data){
- const sampled=pickSurvey(base,data,cam,e.currentTarget.clientWidth,e.currentTarget.clientHeight,e.clientX,e.clientY)
- if(sampled){inspect(sampled);set(a=>({...a,selected:sampled.name}))}
- }
+            else if (data) {
+              const sampled = pickSurvey(
+                base,
+                data,
+                cam,
+                e.currentTarget.clientWidth,
+                e.currentTarget.clientHeight,
+                e.clientX,
+                e.clientY,
+              );
+              if (sampled) {
+                inspect(sampled);
+                set((a) => ({ ...a, selected: sampled.name }));
+              }
+            }
           }
           pointer.current = null;
         }}
@@ -378,6 +405,14 @@ export function Atlas({ exit }: { exit: () => void }) {
         {selected && (
           <>
             <small>{selected.kind}</small>
+            {albumId && (
+              <button
+                className="album"
+                onClick={() => showAlbum(String(albumId))}
+              >
+                View {selected.name} imagery ↗
+              </button>
+            )}
             <p>
               {selected.note}{" "}
               <a href={selected.url} target="_blank" rel="noreferrer">
@@ -388,7 +423,8 @@ export function Atlas({ exit }: { exit: () => void }) {
         )}
         {!selected && width > 1.6e7 && (
           <p>
-            Select a galaxy to inspect its redshift. Change the depth to isolate a slice.
+            Select a galaxy to inspect its redshift. Change the depth to isolate
+            a slice.
           </p>
         )}
         {!selected && width <= 1.6e7 && (

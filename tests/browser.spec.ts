@@ -45,10 +45,10 @@ test("chapter", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.reload();
   await expect(page.getByText(/Surface model/)).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("data-shortcuts","ready");
+  await expect(page.locator("html")).toHaveAttribute("data-shortcuts", "ready");
   await page.keyboard.press("2");
-  await expect(page.getByText("Observations",{exact:true})).toBeVisible();
-  const compare=page.getByRole("button",{name:"Compare side by side"});
+  await expect(page.getByText("Observations", { exact: true })).toBeVisible();
+  const compare = page.getByRole("button", { name: "Compare side by side" });
   await expect(compare).toBeVisible();
   await compare.click();
   await expect(page.locator(".pane")).toHaveCount(2);

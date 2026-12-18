@@ -35,7 +35,7 @@ function validDate(value: string, precision?: string) {
 export const frame = z.object({
   id: str,
   targetNaifId: z.number().int(),
-  kind: z.literal("frame"),
+  kind: z.enum(["frame", "mosaic"]),
   mission: str.nullable(),
   instrument: str.nullable(),
   productId: str,

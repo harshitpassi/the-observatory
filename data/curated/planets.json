@@ -1,0 +1,278 @@
+[
+  {
+    "id": "PIA10179",
+    "targetNaifId": 199,
+    "kind": "frame",
+    "mission": "MESSENGER",
+    "instrument": "MDIS WAC",
+    "productId": "PIA10179",
+    "publisherPage": "https://science.nasa.gov/photojournal/an-overview-of-mercury-as-messenger-approached/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA10179/PIA10179~orig.jpg",
+    "capture": {
+      "start": "2008-01-14",
+      "end": "2008-01-14",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "2008-01-18",
+    "checkedUtc": "2026-12-18T13:22:24.211Z",
+    "treatment": [
+      "unknown"
+    ],
+    "filters": [
+      "750 nm"
+    ],
+    "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
+    "rights": "local-use-reviewed",
+    "sha256": "2f2ebeb4482d88f638bed5fcfd27008bbf0391f0424834317ce3269423b1f4ce",
+    "dimensionsPx": [
+      1016,
+      1024
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  },
+  {
+    "id": "PIA00072",
+    "targetNaifId": 299,
+    "kind": "frame",
+    "mission": "Galileo",
+    "instrument": "SSI",
+    "productId": "PIA00072",
+    "publisherPage": "https://science.nasa.gov/photojournal/venus-cloud-patterns-colorized-and-filtered/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA00072/PIA00072~orig.jpg",
+    "capture": {
+      "start": "1990-02-14",
+      "end": "1990-02-14",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "1996-02-01",
+    "checkedUtc": "2026-12-18T13:22:24.400Z",
+    "treatment": [
+      "false-color"
+    ],
+    "filters": [
+      "violet"
+    ],
+    "credit": "NASA/JPL",
+    "rights": "local-use-reviewed",
+    "sha256": "8352427e42415232c0402da4a9af9a03980575980546855b907795832da59d96",
+    "dimensionsPx": [
+      800,
+      800
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  },
+  {
+    "id": "PIA00122",
+    "targetNaifId": 399,
+    "kind": "frame",
+    "mission": "Galileo",
+    "instrument": "SSI",
+    "productId": "PIA00122",
+    "publisherPage": "https://science.nasa.gov/photojournal/earth-india-and-australia/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA00122/PIA00122~orig.jpg",
+    "capture": {
+      "start": "1990-12-11",
+      "end": "1990-12-11",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "1996-02-08",
+    "checkedUtc": "2026-12-18T13:22:24.724Z",
+    "treatment": [
+      "unknown"
+    ],
+    "filters": [
+      "red",
+      "green",
+      "violet"
+    ],
+    "credit": "NASA/JPL",
+    "rights": "local-use-reviewed",
+    "sha256": "43b33182049829a2aeaae2d8b06fbc34349ecd9114779f3d12c80f0934af24d8",
+    "dimensionsPx": [
+      800,
+      800
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  },
+  {
+    "id": "PIA00407",
+    "targetNaifId": 499,
+    "kind": "mosaic",
+    "mission": "Viking Orbiter",
+    "instrument": "VIS",
+    "productId": "PIA00407",
+    "publisherPage": "https://science.nasa.gov/photojournal/global-color-views-of-mars/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA00407/PIA00407~orig.jpg",
+    "capture": null,
+    "published": "1998-06-08",
+    "checkedUtc": "2026-12-18T13:22:24.959Z",
+    "treatment": [
+      "enhanced"
+    ],
+    "filters": [
+      "red",
+      "violet"
+    ],
+    "credit": "NASA/JPL/USGS",
+    "rights": "local-use-reviewed",
+    "sha256": "076d0be8f7cf603f05e8b7281709400d9d39f21c6f615e8e385b8dfffc9bafdd",
+    "dimensionsPx": [
+      6787,
+      6787
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  },
+  {
+    "id": "PIA14934",
+    "targetNaifId": 699,
+    "kind": "mosaic",
+    "mission": "Cassini",
+    "instrument": "ISS WAC",
+    "productId": "PIA14934",
+    "publisherPage": "https://science.nasa.gov/photojournal/a-splendor-seldom-seen/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA14934/PIA14934~orig.jpg",
+    "capture": {
+      "start": "2012-10-17",
+      "end": "2012-10-17",
+      "precision": "day",
+      "scale": "publisher calendar"
+    },
+    "published": "2012-12-18",
+    "checkedUtc": "2026-12-18T13:22:25.300Z",
+    "treatment": [
+      "enhanced"
+    ],
+    "filters": [
+      "infrared",
+      "red",
+      "violet"
+    ],
+    "credit": "NASA/JPL-Caltech/Space Science Institute",
+    "rights": "local-use-reviewed",
+    "sha256": "60514e9102a993cb0f8f9016505e10bb4f8a2175a4b0c66389f1295d24071cec",
+    "dimensionsPx": [
+      6672,
+      3104
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  },
+  {
+    "id": "PIA18182",
+    "targetNaifId": 799,
+    "kind": "frame",
+    "mission": "Voyager 2",
+    "instrument": "ISS",
+    "productId": "PIA18182",
+    "publisherPage": "https://science.nasa.gov/photojournal/uranus-as-seen-by-nasas-voyager-2/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA18182/PIA18182~orig.jpg",
+    "capture": {
+      "start": "1986",
+      "end": "1986",
+      "precision": "year",
+      "scale": "publisher calendar"
+    },
+    "published": "1986-12-18",
+    "checkedUtc": "2026-12-18T13:22:25.354Z",
+    "treatment": [
+      "unknown"
+    ],
+    "filters": [],
+    "credit": "NASA/JPL-Caltech",
+    "rights": "local-use-reviewed",
+    "sha256": "3dcc83114f1a25caa1ae1a1436830fffaa15a3e429666dbf4c68bcf035e8932b",
+    "dimensionsPx": [
+      1720,
+      1720
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  },
+  {
+    "id": "PIA01492",
+    "targetNaifId": 899,
+    "kind": "frame",
+    "mission": "Voyager 2",
+    "instrument": "ISS NAC",
+    "productId": "PIA01492",
+    "publisherPage": "https://science.nasa.gov/photojournal/neptune-full-disk-view/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA01492/PIA01492~orig.jpg",
+    "capture": {
+      "start": "1989-08",
+      "end": "1989-08",
+      "precision": "month",
+      "scale": "publisher calendar"
+    },
+    "published": "1998-10-30",
+    "checkedUtc": "2026-12-18T13:22:25.754Z",
+    "treatment": [
+      "unknown"
+    ],
+    "filters": [
+      "green",
+      "orange"
+    ],
+    "credit": "NASA/JPL",
+    "rights": "local-use-reviewed",
+    "sha256": "97b57802f44be2218578a98c8c26f8426ff7a95890d266d34486734f14c1edb6",
+    "dimensionsPx": [
+      2188,
+      2185
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  },
+  {
+    "id": "PIA00057",
+    "targetNaifId": 899,
+    "kind": "frame",
+    "mission": "Voyager 2",
+    "instrument": "ISS",
+    "productId": "PIA00057",
+    "publisherPage": "https://science.nasa.gov/photojournal/neptune-false-color-image-of-haze/",
+    "downloadUrl": "https://images-assets.nasa.gov/image/PIA00057/PIA00057~orig.jpg",
+    "capture": null,
+    "published": "1996-01-29",
+    "checkedUtc": "2026-12-18T13:22:26.110Z",
+    "treatment": [
+      "false-color"
+    ],
+    "filters": [
+      "blue",
+      "green",
+      "methane absorption"
+    ],
+    "credit": "NASA/JPL",
+    "rights": "local-use-reviewed",
+    "sha256": "5bd4d240832509e1c29e54a4f06837412b7b2c514393a373469858a45aecd00d",
+    "dimensionsPx": [
+      780,
+      780
+    ],
+    "geometryRef": null,
+    "projectionRef": null,
+    "parentIds": [],
+    "processingRecipe": []
+  }
+]

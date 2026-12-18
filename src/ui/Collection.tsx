@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
 import { frame, rank, type Frame } from "../catalog";
-type Props = { onClose: () => void };
-export function Collection({ onClose }: Props) {
+import bodies from "../../data/curated/solar.json";
+export const targetNames = new Map(bodies.map((x) => [x.id, x.name]));
+type Props = { onClose: () => void; initialTarget?: string };
+export function Collection({ onClose, initialTarget }: Props) {
   const [rows, load] = useState<Frame[]>([]),
     [sort, order] = useState("Latest observed"),
-    [target, select] = useState("All"),
+    [target, select] = useState(initialTarget ?? "All"),
     [chosen, pick] = useState(""),
-    [pair, compare] = useState(false),
+    [pair, compare] = useState(initialTarget === "899"),
+    [second, setSecond] = useState(""),
     [caption, show] = useState(true),
     [copy, copied] = useState(false),
     [start, from] = useState(""),
@@ -47,7 +50,9 @@ export function Collection({ onClose }: Props) {
       (a, b) => Number(b.id === "PIA21392") - Number(a.id === "PIA21392"),
     );
   const item = matches.find((x) => x.id === chosen) || matches[0];
-  const other = matches.find((x) => x !== item);
+  const other =
+    matches.find((x) => x !== item && x.id === second) ??
+    matches.find((x) => x !== item);
   const reset = () => {
     move({ x: 0, y: 0, k: 1 });
     copied(false);
@@ -55,7 +60,9 @@ export function Collection({ onClose }: Props) {
   return (
     <div className="collection">
       <nav>
-        <button onClick={onClose}>← Journey</button>
+        <button onClick={onClose}>
+          ← {initialTarget ? "Atlas" : "Journey"}
+        </button>
         <strong>Observations</strong>
         <select
           aria-label="Order"
@@ -73,14 +80,20 @@ export function Collection({ onClose }: Props) {
         </select>
         <select
           aria-label="Target"
+          value={target}
           onChange={(e) => {
             select(e.target.value);
             reset();
           }}
         >
           <option value="All">All targets</option>
-          <option value="599">Jupiter</option>
-          <option value="502">Europa</option>
+          {[...new Set(rows.map((m) => m.targetNaifId))]
+            .sort((a, b) => a - b)
+            .map((id) => (
+              <option key={id} value={id}>
+                {targetNames.get(id) ?? id}
+              </option>
+            ))}
         </select>
         {Object.entries(fields).map(([k, get]) => (
           <select
@@ -117,7 +130,7 @@ export function Collection({ onClose }: Props) {
               reset();
             }}
           >
-            {m.targetNaifId === 502 ? "Europa" : "Jupiter"} · {m.id}
+            {targetNames.get(m.targetNaifId) ?? m.targetNaifId} · {m.id}
           </button>
         ))}
         {other && (
@@ -129,6 +142,24 @@ export function Collection({ onClose }: Props) {
           >
             {pair ? "Single" : "Compare side by side"}
           </button>
+        )}
+        {pair && other && (
+          <select
+            aria-label="Second observation"
+            value={other.id}
+            onChange={(e) => {
+              setSecond(e.target.value);
+              reset();
+            }}
+          >
+            {matches
+              .filter((m) => m !== item)
+              .map((m) => (
+                <option key={m.id} value={m.id}>
+                  {targetNames.get(m.targetNaifId)} · {m.id}
+                </option>
+              ))}
+          </select>
         )}
         <button onClick={reset}>Fit</button>
         <button onClick={() => show(!caption)}>Caption</button>
@@ -198,9 +229,11 @@ export function Collection({ onClose }: Props) {
               {caption && (
                 <div className="meta">
                   <strong>
-                    {m.instrument} · {m.treatment.join(", ")}
+                    {m.mission} · {m.instrument} · {m.kind} ·{" "}
+                    {m.treatment.join(", ")}
                   </strong>{" "}
-                  · Captured {m.capture?.end ?? "unknown"} · Published{" "}
+                  {m.filters.length > 0 && " · " + m.filters.join(", ")} ·
+                  Captured {m.capture?.end ?? "unknown"} · Published{" "}
                   {m.published ?? "unknown"} · {m.dimensionsPx.join(" × ")} px
                   <br />
                   {m.credit}
@@ -223,7 +256,12 @@ export function Collection({ onClose }: Props) {
                   >
                     {copy ? "Copied" : "Copy credit"}
                   </button>{" "}
-                  · Double-click 1:1 · Scale unknown
+                  · Double-click 1:1 ·{" "}
+                  {m.id === "PIA14934"
+                    ? "≈50 km/px at Saturn"
+                    : m.id === "PIA25334"
+                      ? "≈1 km/px at Europa"
+                      : "Scale unknown"}
                 </div>
               )}
             </div>

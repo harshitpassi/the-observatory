@@ -330,3 +330,20 @@ aside button {
   border-color: #e9b67955;
   background: #251f18cc;
 }
+.collection {
+  z-index: 10;
+}
+.atlasInfo .album {
+  margin-left: 12px;
+  color: #efbf83;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.collection nav:nth-child(2) {
+  max-height: 100px;
+  overflow: auto;
+}
+.collection nav:nth-child(2) button {
+  padding: 5px 9px;
+  font-size: 12px;
+}

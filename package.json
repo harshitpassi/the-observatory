@@ -20,7 +20,8 @@
     "inspect:render": "tsx tools/render/inspect.ts",
     "data:atlas": "node tools/atlas/catalog.mjs",
     "atlas:solar": "node tools/atlas/solar.mjs",
-    "inspect:atlas": "tsx tools/atlas/inspect.ts"
+    "inspect:atlas": "tsx tools/atlas/inspect.ts",
+    "data:planets": "tsx tools/ingest/index.ts planets"
   },
   "keywords": [],
   "author": "",

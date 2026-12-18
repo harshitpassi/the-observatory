@@ -5,6 +5,7 @@ import { get, validate } from "./io";
 
 import { frame, type Frame } from "../../src/catalog";
 import europa from "../../data/curated/europa.json";
+import planets from "../../data/curated/planets.json";
 import pin from "../../data/curated/frame.json";
 const base = "public/cache/",
   manifest = base + "frames.json";
@@ -13,7 +14,7 @@ const read = (p: string, f: any = []) =>
   fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : f;
 const action = process.argv[2],
   frames: Frame[] = read(manifest).map((x: unknown) => frame.parse(x));
-async function ingest(x: Frame) {
+async function cache(x: Frame) {
   const path = base + x.sha256 + ".jpg";
   const b = fs.existsSync(path)
     ? fs.readFileSync(path)
@@ -23,20 +24,49 @@ async function ingest(x: Frame) {
     fs.writeFileSync(path + ".tmp", b);
     fs.renameSync(path + ".tmp", path);
   }
-
+}
+async function ingest(x: Frame) {
+  await cache(x);
   const next = [x, ...frames.filter((y) => y.id !== x.id)];
   save(manifest, next, true);
   frames.splice(0, frames.length, ...next);
 }
-if (action === "maps") {
+if (action === "planets") {
+  const reviewed = frame.array().parse(planets);
+  const ledger = [];
+  for (const x of reviewed) {
+    await cache(x);
+    ledger.push({
+      targetNaifId: x.targetNaifId,
+      productId: x.id,
+      source: x.publisherPage,
+      provider: "NASA Photojournal",
+      coverage: "manual item review",
+      reviewedUtc: x.checkedUtc,
+      capture: x.capture,
+      published: x.published,
+      verifiedUtc: new Date().toISOString(),
+    });
+  }
+  save(
+    manifest,
+    [
+      ...frames.filter((x) => !reviewed.some((m) => m.id === x.id)),
+      ...reviewed,
+    ],
+    true,
+  );
+  save("reports/planetary-observations.json", ledger);
+  console.log("Verified and imported", reviewed.length, "planetary products.");
+} else if (action === "maps") {
   await prepare();
 } else if (action === "verify") {
   if (
-    ![pin, europa].every((p) =>
+    ![pin, europa, ...planets].every((p) =>
       frames.some((x) => JSON.stringify(x) === JSON.stringify(frame.parse(p))),
     )
   )
-    throw Error("Missing Juno chapter frame");
+    throw Error("Missing or altered reviewed observation");
   for (const x of frames)
     await validate(x, fs.readFileSync(base + x.sha256 + ".jpg"));
   await prepare(true);
