@@ -393,6 +393,7 @@ export function pickSurvey(
         pos: p,
         span,
         kind: "Quasar · DR16Q",
+        redshift: z,
         note:
           "Catalog z = " +
           z +

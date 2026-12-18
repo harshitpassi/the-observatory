@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { renderSky, skyAt } from "./healpix";
 import provenance from "../../reports/wmap.json";
 import "./sky.css";
-export function Microwave({ close }: { close: () => void }) {
+export function Microwave({
+  close,
+  fromHorizon,
+}: {
+  close: () => void;
+  fromHorizon?: boolean;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [values, set] = useState<Float32Array>(),
     [error, fail] = useState(false),
@@ -42,7 +48,9 @@ export function Microwave({ close }: { close: () => void }) {
           <small>THE OBSERVATORY / MICROWAVE SKY</small>
           <h1>The oldest light we can see</h1>
         </div>
-        <button onClick={close}>← Cosmic atlas</button>
+        <button autoFocus onClick={close}>
+          ← {fromHorizon ? "Observable universe" : "Cosmic atlas"}
+        </button>
       </div>
       <p>
         About 380,000 years after the Big Bang, light began to travel freely. We

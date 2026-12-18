@@ -1,3 +1,4 @@
+import { Horizon } from "../sky/Horizon";
 import { loadQuasars, positions, distanceAt } from "./quasars";
 import { Microwave } from "../sky/Microwave";
 import { useSurvey } from "./useSurvey";
@@ -57,6 +58,7 @@ const sources = [
 ];
 export function Atlas({ exit }: { exit: () => void }) {
   const [sky, showSky] = useState(false);
+  const [horizon, showHorizon] = useState(false);
   const [album, showAlbum] = useState("");
   const [point, inspect] = useState<Mark | null>(null);
   const [catalog, load] = useState<Catalog | null>(null),
@@ -67,7 +69,7 @@ export function Atlas({ exit }: { exit: () => void }) {
     [open, toggle] = useState(false),
     [notes, explain] = useState(false);
   const local = 10 ** cam.log < 1000 * AU;
-  const motion = useMotion(local && !album && !sky);
+  const motion = useMotion(local && !album && !sky && !horizon);
   const followed = motion.marks.find((m) => m.name === cam.selected);
   const jp = motion.marks.find((m) => m.name === "Jupiter")!.pos;
   const drawCam = local
@@ -88,7 +90,7 @@ export function Atlas({ exit }: { exit: () => void }) {
     [minZ, filterZ] = useState(3),
     [missing, setMissing] = useState(false);
   useEffect(() => {
-    if (!distant || qs) return;
+    if ((!distant && !horizon) || qs) return;
     const controller = new AbortController();
     setMissing(false);
     loadQuasars(controller.signal)
@@ -99,7 +101,7 @@ export function Atlas({ exit }: { exit: () => void }) {
         if (!controller.signal.aborted) setMissing(true);
       });
     return () => controller.abort();
-  }, [distant, qs]);
+  }, [distant, horizon, qs]);
   const quasars = useMemo(
     () => qs?.filter((q) => q.z >= minZ) ?? [],
     [qs, minZ],
@@ -241,6 +243,10 @@ export function Atlas({ exit }: { exit: () => void }) {
         if (e.key === "Escape") showSky(false);
         return;
       }
+      if (horizon) {
+        if (e.key === "Escape") showHorizon(false);
+        return;
+      }
       if (album) {
         if (e.key === "Escape") showAlbum("");
         return;
@@ -325,8 +331,23 @@ export function Atlas({ exit }: { exit: () => void }) {
   );
   return (
     <div className="atlas">
-      {sky && <Microwave close={() => showSky(false)} />}
-      <div className="atlasWorld" inert={sky}>
+      {sky && <Microwave fromHorizon={horizon} close={() => showSky(false)} />}
+      {horizon && (
+        <div inert={sky}>
+          <Horizon
+            rows={qs}
+            missing={missing}
+            close={() => showHorizon(false)}
+            openSky={() => showSky(true)}
+            source={
+              selected?.redshift !== undefined
+                ? { name: selected.name, z: selected.redshift }
+                : undefined
+            }
+          />
+        </div>
+      )}
+      <div className="atlasWorld" inert={sky || horizon}>
         {album && (
           <Collection initialTarget={album} onClose={() => showAlbum("")} />
         )}
@@ -534,6 +555,16 @@ export function Atlas({ exit }: { exit: () => void }) {
           {selected && (
             <>
               <small>{selected.kind}</small>
+              {selected.redshift !== undefined && (
+                <button
+                  onClick={() => {
+                    stop();
+                    showHorizon(true);
+                  }}
+                >
+                  Trace light through time ↗
+                </button>
+              )}
               {albumId && (
                 <button
                   className="album"
@@ -628,6 +659,14 @@ export function Atlas({ exit }: { exit: () => void }) {
           </nav>
           <nav className="deep">
             <small>VISIT</small>
+            <button
+              onClick={() => {
+                stop();
+                showHorizon(true);
+              }}
+            >
+              Observable universe
+            </button>
             <button
               onClick={() => {
                 stop();

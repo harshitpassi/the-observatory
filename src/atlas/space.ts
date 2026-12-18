@@ -51,6 +51,7 @@ export type Mark = {
   url: string;
   span: number;
   radius?: number;
+  redshift?: number;
 };
 const solar = bodies.map((b) => ({
   ...b,

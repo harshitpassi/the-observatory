@@ -394,3 +394,37 @@ test("a quasar beyond the local surveys resolves to the correct redshift and ID"
   layers.quasars = [];
   expect(select()).toBeNull();
 });
+
+import {
+  epoch as lightCone,
+  today as nowModel,
+  lastScattering,
+} from "../src/sky/cosmology";
+test("past light cone matches Astropy FlatLambdaCDM including radiation and massless neutrinos", () => {
+  expect(nowModel.age).toBeCloseTo(13.790686825, 7);
+  expect(nowModel.distance).toBeCloseTo(14144.387019, 4);
+  for (const [z, d, age, angular, luminosity] of [
+    [0.1, 434.1068931, 12.440689504, 394.64263, 477.517582],
+    [3, 6504.586369, 2.13842546, 1626.146592, 26018.34547],
+    [7, 8806.64354, 0.7585219736, 1100.83044, 70453.1483],
+    [20, 10946.05869, 0.1775738721, 521.24089, 229867.23248],
+    [lastScattering, 13864.27757, 0.00037117261, 12.708794, 15124817.68686],
+  ]) {
+    const v = lightCone(z);
+    expect(v.comoving).toBeCloseTo(d, 4);
+    expect(v.age).toBeCloseTo(age, 8);
+    expect(v.angular).toBeCloseTo(angular, 4);
+    expect(v.luminosity).toBeCloseTo(luminosity, 2);
+  }
+  expect(lightCone(0).lookback).toEqual(0);
+  expect(() => lightCone(-1)).toThrow();
+});
+
+import { surveyRadius } from "../src/sky/cosmology";
+test("the quasar projection tracks the full radiation model across its radial grid", () => {
+  for (const z of [3, 3.0005, 3.1415926, 4.9821, 5.7005, 6.999438, 7])
+    expect(Math.abs(surveyRadius(z) - lightCone(z).comoving)).toBeLessThan(
+      0.0001,
+    );
+  expect(() => surveyRadius(7.1)).toThrow();
+});

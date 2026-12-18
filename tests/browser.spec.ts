@@ -144,3 +144,48 @@ test("deep universe · quasars and microwave sky", async ({ page }) => {
   await expect(canvas).toHaveCount(0);
   await expect(page.getByLabel("Minimum redshift")).toHaveValue("4");
 });
+
+test("observable universe · light cone to last scattering and back", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cosmic atlas ↗" }).click();
+  await page
+    .getByRole("button", { name: "Observable universe", exact: true })
+    .click();
+  const panel = page.getByRole("dialog", { name: "Observable universe" });
+  await expect(panel.getByText("z = 3.00", { exact: true })).toBeVisible();
+  const layer = panel.getByLabel(
+    "DR16Q quasars by right ascension and comoving radius",
+  );
+  await expect(layer).toBeVisible();
+  await page.screenshot({ path: "reports/horizon.jpg" });
+  const pixel = await layer.evaluate((node: HTMLCanvasElement) => {
+    const ctx = node.getContext("2d")!,
+      data = ctx.getImageData(0, 0, node.width, node.height).data;
+    for (let i = 3; i < data.length; i += 4)
+      if (data[i] > 0)
+        return {
+          x: (((i >> 2) % node.width) / node.width) * node.clientWidth,
+          y:
+            (Math.floor((i >> 2) / node.width) / node.height) *
+            node.clientHeight,
+        };
+    throw Error("Empty quasar projection");
+  });
+  await layer.click({ position: pixel });
+  await expect(panel.getByRole("button", { name: /SDSS J/ })).toBeVisible();
+  await panel.getByRole("button", { name: /Hide 39,623/ }).click();
+  await expect(layer).toHaveCount(0);
+  await panel.getByRole("button", { name: "Last scattering" }).click();
+  await expect(panel.getByText(/371,000 years after/)).toBeVisible();
+  await panel.getByRole("button", { name: /Explore the microwave/ }).click();
+  await expect(page.locator(".skyMap canvas")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel.getByText("z = 1089.92")).toBeVisible();
+  await panel.getByRole("button", { name: "Today" }).click();
+  await expect(panel.getByText("0 years", { exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: "← Cosmic atlas" }).click();
+  await expect(page.getByRole("heading", { name: "Cosmic web" })).toBeVisible();
+});
