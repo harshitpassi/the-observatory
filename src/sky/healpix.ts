@@ -60,6 +60,7 @@ export function renderSky(
   multiplier = 1000,
   maskOnly = false,
   native = false,
+  parentBits = 0,
 ) {
   const { width: w, height: h } = ctx.canvas,
     img = ctx.createImageData(w, h);
@@ -69,7 +70,7 @@ export function renderSky(
         ? { index: j * w + i }
         : skyAt((i + 0.5) / w, (j + 0.5) / h, offset);
       if (!sky) continue;
-      const v = values[sky.index] * multiplier;
+      const v = values[sky.index >> parentBits] * multiplier;
       if (maskOnly || !Number.isFinite(v)) {
         const k = 4 * (j * w + i);
         img.data.set(
@@ -101,4 +102,21 @@ export function patchAt(lon: number, lat: number, x: number, y: number) {
   const l = (lon + Math.atan2(east, a) / rad + 360) % 360;
   const latitude = Math.atan2(z, Math.hypot(a, east)) / rad;
   return { lon: l, lat: latitude, index: pixel(l, latitude, 11) };
+}
+
+// Solve the Mollweide latitude equation by bisection, stable near poles.
+export function skyPosition(lon: number, lat: number, offset: number) {
+  if (![lon, lat, offset].every(Number.isFinite) || Math.abs(lat) >= 90)
+    throw new RangeError("Longitude is undefined at a pole");
+  const target = pi * Math.sin((lat * pi) / 180);
+  let a = -pi / 2,
+    b = pi / 2;
+  for (let k = 0; k < 56; k++) {
+    const t = (a + b) / 2;
+    if (2 * t + Math.sin(2 * t) < target) a = t;
+    else b = t;
+  }
+  const theta = (a + b) / 2;
+  const delta = ((((lon - offset + 180) % 360) + 360) % 360) - 180;
+  return [0.5 - (delta * Math.cos(theta)) / 360, (1 - Math.sin(theta)) / 2];
 }

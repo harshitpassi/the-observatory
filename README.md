@@ -19,6 +19,7 @@ npm run data:atlas
 npm run data:quasars
 npm run data:sky
 npm run data:planck
+npm run data:matched
 npm run data:field
 npm run data:jades
 npm run data:voids
@@ -90,9 +91,22 @@ Choose Planck ΔT, Q or U in Microwave sky. Pick any direction, then Inspect 10�
 
 The [ESA Planck PR3 SMICA FITS product](https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/previews/COM_CMB_IQU-smica_2048_R3.00_full/index.html) uses Galactic NESTED NSIDE 2048. The local cache stores non-inpainted I, Q and U as thermodynamic K with rejected samples replaced by NaN. The interface converts to µK. The original FITS retains INT_BEAM, POL_BEAM and the native HEALPix pixelization. No beam or pixel-window deconvolution is applied to this display. For the NSIDE 512 overview only, we average each group of 16 native samples if all pass the relevant mask. Q and U previews average local components without parallel transport and are unsuitable for quantitative spin analysis. The native view reads the original components. Temperature and polarization masks are confidence selections, not per-pixel error estimates. Avoid interpreting a noisy patch as a detection.
 
-Angular power loads the [published Planck binned spectra](https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/) independently of the displayed sky maps. TT uses R3.01, TE and EE use R3.02. Each row carries effective multipole, Dℓ, lower and upper errors, and fit in the same bin. Subtract fit shows signed residuals. This is a comparison with the release model. Independent cross-mission estimation still requires matched sky cuts, beams, noise treatment and pixel windows.
+Angular power loads the [published Planck binned spectra](https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/) independently of the displayed sky maps. TT uses R3.01, TE and EE use R3.02. Each row carries effective multipole, Dℓ, lower and upper errors, and fit in the same bin. Subtract fit shows signed residuals. This is a comparison with the release model. Compare missions provides a separate measurement using both spacecraft.
 
 Run `npm run data:planck` with curl and the field Python environment to cache the 2.01 GB original and about 642 MB of derivatives. The builder checks source hashes and produces 192 tiles per native layer. `npm run data:verify` validates every tile, spectrum row and 128 directions per layer against original FITS records. The Astropy HEALPix references reuse the WMAP test directions at NSIDE 2048.
+
+### Comparing WMAP and Planck
+
+Open Microwave sky → Compare missions. Drag the split or enter Galactic coordinates. Planck − WMAP magnifies the difference by a factor of ten relative to the split view. Shared mask shows which directions survive. Cross-power compares the spacecraft at angular multipoles 2–17, approximately 90° to 10.6°. [NASA’s WMAP ILC documentation](https://lambda.gsfc.nasa.gov/product/wmap/dr5/ilc_map_info.html) cautions about foreground corrections on finer scales.
+
+Run `npm run data:matched` after preparing both original maps. With a custom FIELD_PYTHON environment, install healpy 1.17.3 alongside the field dependencies. The default setup installs it automatically. Cached derivatives occupy about 1.6 MB. The procedure in tools/atlas/matched.py uses the following steps.
+
+1. Transform the original nine-year WMAP ILC and Planck SMICA I_STOKES_INP in thermodynamic µK through ℓ 160 using HEALPix ring weights. Remove the monopole and dipole. Apply the ratio of target to input beam and pixel responses. The inputs use a nominal 1° Gaussian for WMAP and INT_BEAM for Planck. Both output maps have a 5° Gaussian beam and NSIDE 128 pixel window.
+2. Keep a NESTED pixel only if all 16 WMAP children pass [KQ75](https://lambda.gsfc.nasa.gov/product/wmap/dr5/masks_get.html) and all 256 Planck children pass TMASK and TMASKINP. Inpainted samples serve as support during the full-sky convolution. Their influence can extend across mask boundaries. This comparison is separate from the non-inpainted native inspector.
+3. Transform the two masked maps independently and compute the real cross-spectrum. The plotted quantity is ℓ(ℓ+1) times the masked Cℓ divided by 2π. Independent noise has zero expected cross contribution. The individual powers retain noise bias. Shared foregrounds, calibration uncertainty and effects of component separation remain. These are descriptive statistics without a detection significance.
+4. Predict the same masked statistic from the [Planck base ΛCDM spectrum](https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/). Apply the squared target response, multiply the resulting angular correlation function by the mask correlation function, then integrate against Legendre polynomials using Gauss–Legendre quadrature. Include mask multipoles through 177 for the truncated sky. The code checks the full-sky identity and the mean of 256 seeded Gaussian simulations. The shaded range shows the 16th–84th percentiles under that model, excluding instrumental systematics and noise.
+5. `npm run data:verify` checks the input and output hashes, common footprint and statistics. tools/atlas/verify-matched.mjs separately recovers all three spectra by summing spherical harmonics over the saved pixel centers to within 0.0001 µK². It runs without healpy.
+
 
 
 ## Run browser checks continuously

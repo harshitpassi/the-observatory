@@ -3,7 +3,7 @@ import wmap from "../../reports/wmap.json";
 import { patchAt } from "./healpix";
 export type Layer = keyof typeof planck.layers | "WMAP";
 export type Center = { lon: number; lat: number };
-async function read(hash: string, length: number, signal: AbortSignal) {
+export async function read(hash: string, length: number, signal: AbortSignal) {
   const url =
     hash === wmap.derivedSha256
       ? "/cache/wmap.bin"

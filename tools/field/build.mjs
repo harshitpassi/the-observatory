@@ -18,7 +18,11 @@ if (!process.env.FIELD_PYTHON)
     "-r",
     "tools/field/requirements.txt",
   ]);
-if (process.argv.includes("--planck"))
+if (process.argv.includes("--matched")) {
+  if (!process.env.FIELD_PYTHON)
+    run(python, ["-m", "pip", "install", "-q", "healpy==1.17.3"]);
+  run(python, ["-B", "tools/atlas/matched.py"]);
+} else if (process.argv.includes("--planck"))
   run(python, ["-B", "tools/atlas/planck.py"]);
 else if (process.argv.includes("--jades")) {
   run(python, ["-B", "tools/field/jades_catalog.py"]);

@@ -473,3 +473,17 @@ test("Planck native pixels, parent positions and gnomonic center agree with Astr
   expect(patchAt(0, 0, 1, 0.5).lon).toBeCloseTo(355);
   expect(patchAt(0, 0, 0.5, 0).lat).toBeCloseTo(5);
 });
+
+import { skyPosition } from "../src/sky/healpix";
+test("Sky directions round-trip through a rotated Mollweide projection", () => {
+  for (const [lon, lat, n] of samples) {
+    for (const offset of [0, 73, 180, 326]) {
+      const [x, y] = skyPosition(lon, lat, offset);
+      const sky = skyAt(x, y, offset)!;
+      expect(sky.index).toBe(n);
+      expect(sky.lon).toBeCloseTo((lon + 360) % 360, 8);
+      expect(sky.lat).toBeCloseTo(lat, 8);
+    }
+  }
+  expect(() => skyPosition(1, 90, 0)).toThrow();
+});

@@ -3,6 +3,7 @@ import { renderSky, skyAt, patchAt } from "./healpix";
 import { loadMap, size, type Layer, type Center } from "./planck";
 import wmap from "../../reports/wmap.json";
 import planck from "../../reports/planck.json";
+import { Matched } from "./Matched";
 import { Spectra } from "./Spectra";
 import "./sky.css";
 const layers = {
@@ -20,7 +21,7 @@ export function Microwave({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [layer, choose] = useState<Layer>("WMAP"),
-    [chart, plot] = useState(false),
+    [chart, plot] = useState<false | "power" | "matched">(false),
     [mask, showMask] = useState(false);
   const [center, zoom] = useState<Center>(),
     [local, move] = useState([0.5, 0.5]);
@@ -79,9 +80,11 @@ export function Microwave({
         <div>
           <small>THE OBSERVATORY / MICROWAVE SKY</small>
           <h1>
-            {chart
-              ? "The sound of the early universe"
-              : "The oldest light we can see"}
+            {chart === "matched"
+              ? "One sky, two missions"
+              : chart
+                ? "The sound of the early universe"
+                : "The oldest light we can see"}
           </h1>
         </div>
         <button autoFocus onClick={close}>
@@ -108,11 +111,19 @@ export function Microwave({
             {layers[key]}
           </button>
         ))}
-        <button aria-pressed={chart} onClick={() => plot(true)}>
+        <button
+          aria-pressed={chart === "matched"}
+          onClick={() => plot("matched")}
+        >
+          Compare missions
+        </button>
+        <button aria-pressed={chart === "power"} onClick={() => plot("power")}>
           Angular power
         </button>
       </div>
-      {chart ? (
+      {chart === "matched" ? (
+        <Matched xy={global} select={select} offset={offset} turn={turn} />
+      ) : chart ? (
         <Spectra />
       ) : (
         <>

@@ -437,3 +437,32 @@ test("Planck · confidence masks, native IQU, measured peaks and residuals", asy
   await button("WMAP · ΔT").click();
   await expect(map).toBeVisible();
 });
+
+test("Matched missions · common beam, masked residuals and cross-power", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Cosmic atlas ↗").click();
+  await page.getByRole("button", { name: "Microwave sky" }).click();
+  const sky = page.locator(".microwave"),
+    read = sky.locator(".skyread");
+  const button = (name: string) =>
+    sky.getByRole("button", { name, exact: true });
+  await button("Compare missions").click();
+  await expect(read).toContainText("Excluded by shared mask");
+  await sky.getByLabel("Mission split").fill("38");
+  await sky.getByLabel("Latitude", { exact: false }).fill("35.04297");
+  await button("Go to direction").click();
+  await expect(read).toContainText("Planck -30.09");
+  await expect(read).toContainText("WMAP -27.68");
+  await button("Planck − WMAP").click();
+  await expect(read).toContainText("Δ -2.40 µK");
+  await button("Shared mask").click();
+  await expect(read).toContainText("35.04°");
+  await button("Cross-power").click();
+  await sky.getByLabel("Shared sky multipole").fill("8");
+  await expect(read).toContainText("Cross 332.32");
+  await expect(read).toContainText("Model 474.73");
+  await button("WMAP · ΔT").click();
+  await expect(read).toContainText("35.043°");
+});
